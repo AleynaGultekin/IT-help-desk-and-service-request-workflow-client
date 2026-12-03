@@ -1,8 +1,8 @@
 # Kanban Policies – Group 9 IT Help Desk
 
 > Owner: Aleyna Gültekin (Kanban & process owner)
-> Status: **DRAFT v0.1** – to be reviewed and approved by the whole team in the Week 1 kick-off meeting.
-> Approved on: `YYYY-MM-DD` by: `Aleyna, Esra, Sinem` (fill in after the meeting, link the meeting note)
+> Status: v1.0 – based on `docs/working-agreement.md` (agreed on 3 Dec 2026 by Aleyna, Esra, Sinem).
+> If this file and the working agreement ever disagree, the working agreement wins and this file is fixed in a PR.
 
 Board: Jira, project key `HD`, Kanban template.
 Columns: **Backlog → Ready → In Progress → Review → Done**
@@ -21,7 +21,7 @@ A work item (card) is one of:
 | Documentation / process task | SRS v0, risk register | Task |
 
 Rules:
-- A card must be finishable in **at most 2–3 working days**. If it is larger, it is split before it enters Ready.
+- A card should take **3 days or less**. If it is larger, it is split before it enters Ready.
 - Every card has a Jira ID (`HD-n`), a short English title and a description.
 - A story card links to its requirement ID (e.g. `UR-1`, `SR-4`) once requirements exist.
 - All card text, comments, branch names and commit messages are in **English**.
@@ -67,18 +67,17 @@ Recorded weekly in `docs/flow-metrics.md`, using Jira reports (Cumulative Flow D
 
 ## 6. Definition of Done (DoD)
 
-Same as `docs/working-agreement.md`, section 1.1. A card is Done only when **all** apply:
+Same as `docs/working-agreement.md`. A card is Done only when **all** apply:
 
-1. Its acceptance criteria are met and are covered by automated tests.
-2. Core business rules were developed test-first (Red → Green → Refactor); representative cycles are recorded in `docs/tdd/`.
-3. All tests pass locally and in GitHub Actions on the pull request.
-4. The pull request was reviewed and approved by a member who did not write the change (the third member for paired work).
-5. Review comments are resolved or answered in writing.
-6. The change is merged into `main`, and `main` is green after the merge.
-7. Affected documentation is updated: SRS, traceability matrix, diagrams, README or setup guide.
-8. No unresolved critical defect prevents the intended use of the feature.
+1. Acceptance criteria are met.
+2. Related tests pass.
+3. The PR was reviewed by another member (by the third member for paired work).
+4. GitHub Actions CI is green.
+5. Affected documentation is updated.
+6. No open critical bug blocks use of the feature.
 
-If the DoD changes, both files are updated in the same PR and the change is recorded with its date.
+Unfinished cards are not moved to Done because a deadline has passed.
+If the DoD changes, `docs/working-agreement.md` is updated first and this file follows in the same PR.
 
 ## 7. Git conventions (linked to the board)
 
@@ -95,8 +94,7 @@ Full details: `docs/working-agreement.md`.
 
 | Meeting | When | Length | Content |
 |---|---|---|---|
-| Board walk | `<days/time – agree in kick-off>` | 10 min | Walk the board right to left; blocked and aged cards first. |
-| Improvement meeting | `<day/time – agree in kick-off>`, weekly | 30 min | Review metrics, WIP violations, pick 1 improvement action. |
+| Team meeting | Thursdays, 20:00, online | ~30 min | Walk the board (blocked and aged cards first), check flow metrics and WIP violations, pick 1 improvement action. |
 
 Notes go to `docs/meetings/YYYY-MM-DD-<type>.md` using `docs/meetings/TEMPLATE.md`.
 
@@ -104,4 +102,4 @@ Notes go to `docs/meetings/YYYY-MM-DD-<type>.md` using `docs/meetings/TEMPLATE.m
 
 | Version | Date | Change | Reason | Decided by |
 |---|---|---|---|---|
-| 0.1 | `YYYY-MM-DD` | Initial draft | Week 1 setup | Draft by Aleyna, pending team approval |
+| 1.0 | 2026-12-03 | Initial version, aligned with docs/working-agreement.md (DoD, card size, meetings) | Review feedback on PR (HD-14) | Aleyna, reviewed by Sinem |
