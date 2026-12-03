@@ -124,19 +124,12 @@ A release (v0.1, v0.2, v1.0) is ready when all its cards are Done, CI is green o
 
 ## Meetings
 
+## Meetings
+
 - Team meeting: every Friday at 20:00, online (about 30 minutes). We go through the board, look at the flow metrics and choose one improvement.
 - Client meeting: once a week with the client role-player.
 
 Between meetings we keep our Jira cards up to date and talk in our team chat. Meeting notes go into `docs/meetings/`.
-
-## Change history
-
-| Version | Date | Change |
-| --- | --- | --- |
-| 1.0 | 16 Nov 2026 | First version |
-| 1.1 | 3 Dec 2026 | Meetings reduced to one team meeting and one client meeting per week |
-
-Meeting notes go into `docs/meetings/`.
 
 ## Change history
 
