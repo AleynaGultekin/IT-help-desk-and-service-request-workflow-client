@@ -6,11 +6,11 @@
 
 ## 1. Team and method
 
-| Member | Student ID | Main responsibility |
-| --- | --- | --- |
-| Aleyna Gültekin | 220315013 | Kanban board, process policies, flow metrics |
-| Esra Sepik | 220315015 | CI/CD, infrastructure, Docker, releases |
-| Sinem Tanrıver | 220315073 | Requirements, elicitation, SRS, UML |
+| Member | Student ID | Process / tool ownership | Domain rules |
+| --- | --- | --- | --- |
+| Aleyna Gültekin | 220315013 | Kanban board, process policies, flow metrics | Role-based transitions, resolution criteria, assignment, Spring Security |
+| Esra Sepik | 220315015 | CI/CD, Docker, releases | Deadlines and overdue, `Clock`, escalation, dashboard |
+| Sinem Tanrıver | 220315073 | Requirements, elicitation, SRS, UML | Ticket creation and classification, reopen limit, auto-close |
 
 All three of us write requirements, tests and code, and review each other's pull requests.
 
@@ -21,7 +21,7 @@ We use **Kanban**, the method allowed for a three-person team. It also fits the 
 - **Policies:** each column has written entry and exit rules, and we have a shared Definition of Done.
 - **Metrics:** we record WIP, throughput, cycle time and work item age every week.
 - **XP practices:** test-driven development (Red → Green → Refactor) for business rules, and at least one pairing session per week.
-- **Meetings:** a weekly team meeting where we review the board and the metrics and choose one improvement, and a weekly meeting with the client role-player.
+- **Meetings:** as set in `docs/working-agreement.md` (team meetings where we walk the board, review the metrics and choose one improvement), plus a weekly meeting with the client role-player.
 
 ## 2. Client, problem and value
 
@@ -38,7 +38,7 @@ We use **Kanban**, the method allowed for a three-person team. It also fits the 
 
 | # | Capability | Used by | Priority |
 | --- | --- | --- | --- |
-| C1 | Create a ticket (title, description, category) | Requester | Must |
+| C1 | Create a ticket (title, description, category, contact information) | Requester | Must |
 | C2 | Classify and prioritise (Low / Medium / High / Critical) | Manager | Must |
 | C3 | Assign and reassign a technician | Manager | Must |
 | C4 | Role-based status changes, including a reopening limit | All roles | Must |
@@ -58,16 +58,18 @@ We use **Kanban**, the method allowed for a three-person team. It also fits the 
 
 ## 5. Risks
 
+Main risks are listed below; the full risk register with owner, likelihood and impact is kept in `docs/risks.md`.
+
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Rules stay unclear (reopen limit, deadlines) | Tests and code have to be rewritten | Confirm open decisions at the weekly client meeting; record changes in a change log |
 | A three-person team loses a member for some days | Cards get blocked | Small cards (≤ 3 days), pairing, every PR reviewed by another member |
 | Time-based rules are hard to test | Flaky tests | All code reads time from an injected `Clock`; tests use a fixed clock |
-| Tests pass on H2 but fail on PostgreSQL | Late surprises | Integration tests run against real PostgreSQL with Testcontainers |
+| Database behaviour differs between test and production setups | Bugs found late | Integration tests run against the same PostgreSQL version with Testcontainers |
 
 ## 6. Technology stack
 
-Java 21, Spring Boot, JUnit 5, Maven, PostgreSQL, Flyway, Docker Compose, GitHub Actions (CI) and Jira (Kanban board).
+Java 21, Spring Boot, Spring Security, JUnit 5, Testcontainers, Maven, PostgreSQL, Flyway, Docker Compose, GitHub Actions (CI) and Jira (Kanban board).
 
 ## 7. Candidate requirements, scenario and testable rule
 
@@ -77,7 +79,7 @@ These come from our first client interview (`docs/elicitation/interview-1-notes.
 
 - **RC-1:** The system shall allow a requester to create a ticket with a title, description, category and contact information.
 - **RC-6:** The system shall allow only the IT Unit Manager to assign or reassign a ticket to a technician.
-- **RC-11:** The system shall mark a ticket as overdue when its resolution deadline has passed and show it on the manager dashboard.
+- **RC-11:** The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline (a ticket is not overdue at the exact deadline time) and show it on the manager dashboard.
 
 **Scenario – normal flow**
 
