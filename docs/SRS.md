@@ -2,7 +2,7 @@
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
 **Version:** 0.1 (draft, Week 1)\
-**Owner:** Sinem Tanrıver (requirements); sections 2–3 reviewed by the whole team\
+**Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Draft. The baseline (v1.0) is planned for Week 2, after a requirements review with the client role-player.
 
 ---
@@ -73,9 +73,9 @@ Students and staff of a university ask the IT unit for help by e-mail, phone or 
 | Requester | The student or staff member who opened the ticket |
 | Assignee | The technician currently responsible for the ticket |
 | Priority | Low, Medium, High or Critical; set by the manager |
-| First response | The moment a technician is assigned to the ticket (document analysis DR-3) |
+| First response | The moment a technician is assigned to the ticket (document analysis DR-3; assumption – see open question 9) |
 | Resolution | The moment the technician sets the ticket to Resolved |
-| Deadline | The latest time for first response or resolution, calculated from creation time and priority |
+| Deadline | The latest time for first response or resolution, calculated from creation time and priority (behaviour before a priority is set and after it changes – see open question 8) |
 | Overdue | A ticket whose current time is later than a deadline that has not been met. Exactly at the deadline is not overdue. |
 | On Hold | Work is paused, e.g. waiting for the requester or a part |
 | Reopen | The requester moves a Resolved ticket back to Assigned because the problem is not solved |
@@ -155,7 +155,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 ### UR-6 See overdue tickets
 | Field | Value |
 | --- | --- |
-| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline, and the IT Unit Manager shall see overdue tickets on the dashboard. |
+| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager shall see overdue tickets on the dashboard. |
 | Type | User, functional |
 | Source | Interview Q27, Q28, Q31, Q32 (RC-10, RC-11); document analysis DR-2, DR-3 |
 | Rationale | Some requests take too long and nobody notices (Q2). |
@@ -163,7 +163,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Dependency | UR-3 (deadlines depend on priority) |
 | Status | Proposed; deadline values per priority to confirm (document analysis section 4) |
 | Version | 0.1 |
-| Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; dashboard lists the overdue ticket. |
+| Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket. |
 
 ## 6. Feasibility
 
@@ -196,6 +196,8 @@ Combined from interview notes (section 4), document analysis (section 5) and the
 5. Can a requester cancel an Assigned ticket before work starts?
 6. Can a manager reopen, and does it count toward the limit?
 7. Minimum length for the resolution note?
+8. A ticket gets its priority from the manager after it is created. Which deadline applies while it is New with no priority (e.g. a default of Medium)? If the priority changes later, are the deadlines recalculated from the creation time?
+9. Is the first-response deadline met when the manager assigns a technician, or only when the technician starts work (In Progress)?
 
 ## 9. Still to come (Week 2 → v1.0)
 
@@ -206,3 +208,4 @@ System requirements (≥ 12), measurable NFRs (≥ 4), form-based specifications
 | Version | Date | Change | By |
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | First draft: introduction, scope, stakeholders, glossary, out of scope, feasibility, 6 user requirements | Sinem |
+| 0.1.1 | 2026-12-03 | Review by Esra: UR-6 clarified (met deadlines are not overdue); open questions 8–9 added (deadline before priority is set, meaning of first response) | Sinem |
