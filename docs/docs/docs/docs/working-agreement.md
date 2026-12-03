@@ -4,7 +4,7 @@ Group 9 - IT Help Desk (Topic 4), Kanban
 
 Members: Aleyna Gültekin, Esra Sepik, Sinem Tanrıver
 
-Agreed on: 16 Nov 2026
+Agreed on: 3 Dec 2026
 
 ## Workflow
 
@@ -61,8 +61,7 @@ A release (v0.1, v0.2, v1.0) is ready when all its cards are Done, CI is green o
 
 ## Meetings
 
-- Team meeting: every Friday at 20:00, online (about 30 minutes). We go through the board, look at the flow metrics and choose one improvement.
-- Client meeting: once a week with the client role-player.
+- Team meeting: every Thursday at 20:00, online (about 30 minutes). We go through the board, look at the flow metrics and choose one improvement.
 
 Between meetings we keep our Jira cards up to date and talk in our team chat. Meeting notes go into `docs/meetings/`.
 
@@ -70,4 +69,4 @@ Between meetings we keep our Jira cards up to date and talk in our team chat. Me
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | 16 Nov 2026 | First version |
+| 1.0 | 3 Dec 2026 | First version |
