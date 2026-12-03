@@ -1,7 +1,7 @@
 # Project Proposal – Group 9
 
-**Topic 4: IT Help Desk and Service Request Workflow**
-**Method:** Kanban
+**Topic 4: IT Help Desk and Service Request Workflow**\
+**Method:** Kanban\
 **Date:** 3 December 2026
 
 ## 1. Team and method
@@ -33,7 +33,7 @@ We use **Kanban**, the method allowed for a three-person team. It also fits the 
 
 ## 3. System boundary, capabilities and deferred features
 
-**Inside the system:** tickets, users with roles (Requester, Technician, Manager), status changes, deadlines and the dashboard.
+**Inside the system:** tickets, users with roles (Requester, Technician, Manager), status changes, deadlines and the dashboard.\
 **Outside the system:** e-mail, campus login (SSO) and the equipment being repaired. Users are seeded test accounts and all data is synthetic.
 
 | # | Capability | Used by | Priority |
@@ -101,3 +101,4 @@ These come from our first client interview (`docs/elicitation/interview-1-notes.
 - **Requirements review:** the client reviews the SRS, and we record each problem found and the decision taken.
 - **Change log:** every change request is recorded with its reason, the requirements it affects, its impact and the decision.
 - **Acceptance:** at the end, the client runs the main scenarios and we record the results.
+- **Independent review:** a student from another group sets up the system from the README without our help (Week 5), and the client role-player (from outside the team) reviews the requirements and acceptance results.
