@@ -4,7 +4,7 @@ Group 9 - IT Help Desk (Topic 4), Kanban
 
 Members: Aleyna Gültekin, Esra Sepik, Sinem Tanrıver
 
-Agreed on: 2 Nov 2026
+Agreed on: 16 Nov 2026
 
 ## Workflow
 
@@ -70,4 +70,4 @@ Meeting notes go into `docs/meetings/`.
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2 Nov 2026 | First version |
+| 1.0 | 16 Nov 2026 | First version |
