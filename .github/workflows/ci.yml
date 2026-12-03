@@ -21,7 +21,7 @@ jobs:
           cache: maven
 
       - name: Build and test
-        run: mvn -B verify
+        run: ./mvnw -B verify
 
       - name: Upload test reports
         if: always()
