@@ -122,7 +122,6 @@ A release (v0.1, v0.2, v1.0) is ready when all its cards are Done, CI is green o
 - Releases are tagged (v0.1, v0.2, v1.0) on a green commit of main.
 - No passwords or real personal data are committed; we use .env.example and synthetic data.
 
-## Meetings
 
 ## Meetings
 
