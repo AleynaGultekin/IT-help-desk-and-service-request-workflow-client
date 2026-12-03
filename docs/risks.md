@@ -16,7 +16,7 @@
 | R9 | Commits reach `main` without a PR (direct push / force push rewrites history) | Medium | High | 6 | Branch protection on `main`: PR + 1 approval + required CI check `build`, no bypass, no force push (enabled 3 Dec 2026, HD-11) | Aleyna | Mitigated | 2026-12-03 |
 | R10 | Local environment differences block setup (port 5432 already in use, `source .env` not available on Windows) | Medium | Medium | 4 | Configurable `DB_PORT` and README setup notes (HD-12); add a Windows/PowerShell note | Esra | Open | 2026-12-03 |
 
-R8–R10 are not in the original plan. R9 comes from a real event on 3 Dec 2026 (bootstrap commit pushed directly to `main`, later a force push to remove a wrongly keyed commit); R10 from local setup problems found while testing HD-12.
+R8–R10 are not in the original plan. R9 comes from a real event on 3 Dec 2026 (bootstrap commit pushed directly to `main`, later a force push to later a commit with a wrong card key was pushed directly to `main` and its message was rewritten twice with force push (`2b560e1` → `89e072d` → `4df4ecb`)); R10 from local setup problems found while testing HD-12.
 
 ## Review log
 
