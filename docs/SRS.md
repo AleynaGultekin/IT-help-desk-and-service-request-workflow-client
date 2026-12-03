@@ -1,0 +1,208 @@
+# Software Requirements Specification – IT Help Desk
+
+**Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
+**Version:** 0.1 (draft, Week 1)\
+**Owner:** Sinem Tanrıver (requirements); sections 2–3 reviewed by the whole team\
+**Status:** Draft. The baseline (v1.0) is planned for Week 2, after a requirements review with the client role-player.
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+This document describes what the IT Help Desk system must do and the rules it must follow. It is written for the team, the instructor and the client role-player. It will be updated through the project; every change is recorded in the change history (section 10).
+
+### 1.2 Product overview
+
+Students and staff of a university ask the IT unit for help by e-mail, phone or walk-in. Requests get lost, nobody knows who is responsible, and some take too long (interview 1, Q1–Q5). The system gives every request a ticket with an owner, a status and deadlines, and gives the IT Unit Manager one view of open and overdue work.
+
+### 1.3 Sources
+
+| Source | File |
+| --- | --- |
+| Interview 1 (simulated client) | `docs/elicitation/interview-1-notes.md`, `docs/elicitation/interview-1-answers-raw.md` |
+| Document analysis of university IT service levels | `docs/elicitation/document-analysis.md` |
+| Project proposal | `docs/proposal.md` |
+| Transition permission table (draft) | `docs/transition-permissions-draft.md` |
+
+## 2. Scope
+
+### 2.1 In scope (MVP)
+
+| # | Capability | Used by | Priority |
+| --- | --- | --- | --- |
+| C1 | Create a ticket (title, description, category, contact information) | Requester | Must |
+| C2 | Classify and prioritise (Low / Medium / High / Critical) | Manager | Must |
+| C3 | Assign and reassign a technician | Manager | Must |
+| C4 | Role-based status changes, including a reopening limit | All roles | Must |
+| C5 | First-response and resolution deadlines, overdue detection | System | Must |
+| C6 | Dashboard of open and overdue tickets | Manager, Technician | Should |
+
+### 2.2 System boundary
+
+- **Inside:** tickets, users with roles (Requester, Technician, Manager), status changes and their history, deadlines, the dashboard.
+- **Outside:** e-mail, campus login (SSO), the equipment being repaired. Users are seeded test accounts; all data is synthetic. Time is read from an injected `Clock`.
+
+### 2.3 Out of scope
+
+| Item | Reason |
+| --- | --- |
+| External e-mail integration (creating tickets from e-mail, notifications) | Deferred in the proposal; not needed for the core workflow |
+| Automatic machine diagnosis | Deferred in the proposal |
+| Report export (PDF / Excel) | Deferred in the proposal; the dashboard covers the client's first need |
+| Working-hours calendar for deadlines | v1 uses calendar hours (decision D-6); see document analysis DR-8 |
+| Real campus login (SSO) | Users are simulated with Spring Security and seeded accounts |
+
+## 3. Stakeholders
+
+| Stakeholder | Goal | Possible conflict | Decision authority | Communication |
+| --- | --- | --- | --- | --- |
+| Requester (student / staff) | Get the problem solved quickly and follow its status | Wants every request treated as urgent; wants to reopen without limits | Suggests urgency; confirms or reopens own ticket | Through the system |
+| IT Technician | Clear assignments and enough information to work | Does not want to be overloaded; wants to pause the clock while waiting | Updates status of assigned tickets | Through the system |
+| IT Unit Manager (client) | Control workload, meet deadlines, see delays | Requester urgency vs team capacity | Sets priority, assigns, force-closes; final say on rules | Weekly client meeting (role-player) |
+| Department secretaries, lecturers, university administration (affected, not users) | IT problems in their units fixed without delay; administration interested in reports | Not represented in the system | None in the system | Through the IT Unit Manager |
+| Development team (Group 9) | Deliver a tested MVP in six weeks | Scope growth vs time | Proposes rules and assumptions | Team meeting, Jira, pull requests |
+| Instructor | Approves scope and feasibility | – | Approves scope | Checkpoints, e-mail |
+
+## 4. Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Ticket | One request for IT help, with a status, priority, owner and history |
+| Requester | The student or staff member who opened the ticket |
+| Assignee | The technician currently responsible for the ticket |
+| Priority | Low, Medium, High or Critical; set by the manager |
+| First response | The moment a technician is assigned to the ticket (document analysis DR-3) |
+| Resolution | The moment the technician sets the ticket to Resolved |
+| Deadline | The latest time for first response or resolution, calculated from creation time and priority |
+| Overdue | A ticket whose current time is later than a deadline that has not been met. Exactly at the deadline is not overdue. |
+| On Hold | Work is paused, e.g. waiting for the requester or a part |
+| Reopen | The requester moves a Resolved ticket back to Assigned because the problem is not solved |
+| Auto-close | The system closes a Resolved ticket when no one acts on it within 7 days |
+| Force close | The manager closes a non-terminal ticket directly |
+| Terminal status | Closed or Cancelled; no further changes allowed |
+
+## 5. User requirements
+
+Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependency · Status · Version · Verification.**
+
+### UR-1 Create a ticket
+| Field | Value |
+| --- | --- |
+| Statement | A requester shall be able to create a ticket with a title, a description, a category and contact information. |
+| Type | User, functional |
+| Source | Interview Q6, Q7 (RC-1); proposal C1 |
+| Rationale | Requests must not get lost in e-mails (Q2, Q5). |
+| Priority | Must |
+| Dependency | – |
+| Status | Proposed |
+| Version | 0.1 |
+| Verification | Acceptance test: a ticket with all fields is created with status New; a ticket with a missing required field is rejected. |
+
+### UR-2 Follow own tickets
+| Field | Value |
+| --- | --- |
+| Statement | A requester shall be able to see the status of their own tickets and shall not be able to see other people's tickets. |
+| Type | User, functional |
+| Source | Interview Q34, Q36, Q38 (RC-3) |
+| Rationale | The client's first priority is "submit and follow requests"; requests are private. |
+| Priority | Must |
+| Dependency | UR-1 |
+| Status | Proposed |
+| Version | 0.1 |
+| Verification | Test: requester A sees their tickets; requests for requester B's ticket return 403. |
+
+### UR-3 Set priority
+| Field | Value |
+| --- | --- |
+| Statement | The IT Unit Manager shall set and change the priority of a ticket (Low, Medium, High, Critical); the requester may only suggest an urgency. |
+| Type | User, functional |
+| Source | Interview Q10–Q12 (RC-4, RC-5, D-2); document analysis DR-1 |
+| Rationale | Users tend to mark every problem as urgent (Q10). |
+| Priority | Must |
+| Dependency | UR-1 |
+| Status | Proposed |
+| Version | 0.1 |
+| Verification | Test: manager changes priority and the change is recorded in history; requester or technician gets 403. |
+
+### UR-4 Assign a technician
+| Field | Value |
+| --- | --- |
+| Statement | Only the IT Unit Manager shall assign or reassign a ticket to a technician. |
+| Type | User, functional |
+| Source | Interview Q13, Q14, Q16 (RC-6); transition table T1, T3, T15, T16 |
+| Rationale | One person controls workload; unavailable technicians' tickets can be moved (Q16). |
+| Priority | Must |
+| Dependency | UR-1 |
+| Status | Proposed |
+| Version | 0.1 |
+| Verification | Parameterised permission test over the transition table (NFR-2). |
+
+### UR-5 Reopen a resolved ticket
+| Field | Value |
+| --- | --- |
+| Statement | The requester shall be able to reopen their resolved ticket at most 2 times, and only while the current time is not later than 7 days after resolution. |
+| Type | User, functional |
+| Source | Interview Q22–Q26 (RC-9, D-4, D-5); transition table T12; document analysis DR-5 |
+| Rationale | Problems sometimes come back (Q22), but a ticket must not stay open forever. |
+| Priority | Must |
+| Dependency | UR-4 |
+| Status | **Assumption – to confirm.** The client was unsure about the limit (Q23, Q24); no reviewed university limits the number of reopens. |
+| Version | 0.1 |
+| Verification | Boundary tests with a fixed `Clock`: 3rd reopen rejected; reopen at exactly 7 days allowed, 1 second later rejected (TDD cycles #3, #4). |
+
+### UR-6 See overdue tickets
+| Field | Value |
+| --- | --- |
+| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline, and the IT Unit Manager shall see overdue tickets on the dashboard. |
+| Type | User, functional |
+| Source | Interview Q27, Q28, Q31, Q32 (RC-10, RC-11); document analysis DR-2, DR-3 |
+| Rationale | Some requests take too long and nobody notices (Q2). |
+| Priority | Must |
+| Dependency | UR-3 (deadlines depend on priority) |
+| Status | Proposed; deadline values per priority to confirm (document analysis section 4) |
+| Version | 0.1 |
+| Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; dashboard lists the overdue ticket. |
+
+## 6. Feasibility
+
+| Aspect | Assessment |
+| --- | --- |
+| Technical | Feasible. Spring Boot, PostgreSQL, Flyway and Testcontainers are already set up and CI runs on every PR. Time rules are testable through the injected `Clock`. |
+| Schedule | Feasible for six weeks if C6 stays "Should" and cards stay ≤ 3 days (risk R2). Six capabilities, four "Must" rules. |
+| Operational | The client's top three needs (create and follow, assign and track, see delays) are covered by C1–C5. E-mail and reports are deferred. |
+| Main risk | The client cannot yet give exact rules (reopen limit, deadline times, working hours). Mitigation: documented assumptions, open questions for the next client meeting, change log. |
+
+## 7. Assumptions
+
+| # | Assumption | Source | Confirm with client |
+| --- | --- | --- | --- |
+| A1 | A requester can cancel only while the ticket is New | D-1, T2 | Yes (open question 1 in transition table) |
+| A2 | A resolved ticket auto-closes 7 days after resolution | D-3, DR-4 | Yes |
+| A3 | At most 2 reopens, within 7 days | D-4, UR-5 | Yes |
+| A4 | Deadlines use calendar hours | D-6, DR-8 | Yes |
+| A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Yes – likely change request |
+| A6 | Resolution note of at least 20 characters | P2, T7 | Yes (open question 7) |
+
+## 8. Open questions for the next client meeting
+
+Combined from interview notes (section 4), document analysis (section 5) and the transition table:
+
+1. Deadline times per priority – do you accept the proposed table?
+2. Working hours or all hours for deadlines?
+3. Should the clock pause while waiting for the requester? For a vendor?
+4. Is "2 reopens within 7 days" acceptable? Should reopening need a reason?
+5. Can a requester cancel an Assigned ticket before work starts?
+6. Can a manager reopen, and does it count toward the limit?
+7. Minimum length for the resolution note?
+
+## 9. Still to come (Week 2 → v1.0)
+
+System requirements (≥ 12), measurable NFRs (≥ 4), form-based specifications, decision table, detailed scenarios, use case / class / state diagrams, traceability matrix.
+
+## 10. Change history
+
+| Version | Date | Change | By |
+| --- | --- | --- | --- |
+| 0.1 | 2026-12-03 | First draft: introduction, scope, stakeholders, glossary, out of scope, feasibility, 6 user requirements | Sinem |
