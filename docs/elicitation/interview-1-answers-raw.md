@@ -1,3 +1,18 @@
+# Elicitation 1 – Client Interview: Raw Answers
+
+| | |
+| --- | --- |
+| Date | 3 December 2026 |
+| Client role | IT Unit Manager of a university IT unit |
+| Role-player | Sümeyye Nur Genç, Industrial Engineering student |
+| Interviewer | Sinem Tanrıver |
+| Method | Structured interview, answered in writing via messaging |
+| Summary and decisions | `interview-1-notes.md` |
+
+> **Note:** This is a simulated interview. There is no real client. The role-player answered as the IT Unit Manager of a university IT unit. The answers below are copied exactly as the role-player wrote them, without edits.
+
+---
+
 # IT HELP DESK – STAKEHOLDER INTERVIEW
 
 ## 1. Current Situation and Problems
