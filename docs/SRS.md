@@ -188,12 +188,16 @@ Each system requirement refines one user requirement. Times always come from the
 
 | ID | Category | Statement |
 | --- | --- | --- |
-| NFR-1 | Performance | The system shall create a ticket within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
-| NFR-2 | Performance | The system shall return the ticket list within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
-| NFR-3 | Security | The system shall store all user passwords using the BCrypt password-hashing algorithm and shall never store passwords in plain text. |
-| NFR-4 | Security | The system shall return HTTP 401 Unauthorized when a request is made to a protected endpoint without valid authentication credentials. |
-| NFR-5 | Testability | The system shall use an injectable `Clock` for all time-dependent business rules, allowing tests to provide a fixed clock and verify time-dependent behavior deterministically. |
-| NFR-6 | Maintainability | Every change shall maintain at least 80% test coverage for domain business logic, measured by JaCoCo during the CI pipeline. (JaCoCo is not yet configured; to be added to CI.) |
+| NFR-1 | Performance | The dashboard endpoint shall respond within 500 ms at the 95th percentile, measured with 5,000 seeded tickets and 20 concurrent requests in the local Docker Compose environment. |
+| NFR-2 | Security | For 100% of status transitions attempted by a role without permission, the system shall return HTTP 403 and leave the status unchanged, verified by one parameterised test over every cell of the transition matrix. |
+| NFR-3 | Usability | At least 4 of 5 test users shall complete the "create a ticket" task without help within 2 minutes, measured with students from another group using a written task card. |
+| NFR-4 | Reliability / operations | `/actuator/health` shall return UP within 60 seconds after `docker compose up` on a clean machine, following only the README steps. |
+| NFR-5 | Performance | The system shall create a ticket within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
+| NFR-6 | Performance | The system shall return the ticket list within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
+| NFR-7 | Security | The system shall store all user passwords using the BCrypt password-hashing algorithm and shall never store passwords in plain text. |
+| NFR-8 | Security | The system shall return HTTP 401 Unauthorized when a request is made to a protected endpoint without valid authentication credentials. |
+| NFR-9 | Testability | The system shall use an injectable `Clock` for all time-dependent business rules, allowing tests to provide a fixed clock and verify time-dependent behavior deterministically. |
+| NFR-10 | Maintainability | Every change shall maintain at least 80% test coverage for domain business logic, measured by JaCoCo during the CI pipeline. (JaCoCo is not yet configured; to be added to CI.) |
 
 ## 7. Feasibility
 
@@ -240,3 +244,4 @@ Form-based specifications, decision table, detailed scenarios, traceability matr
 | 0.1 | 2026-12-03 | First draft: introduction, scope, stakeholders, glossary, out of scope, feasibility, 6 user requirements | Sinem |
 | 0.1.1 | 2026-12-03 | Review by Esra: UR-6 clarified (met deadlines are not overdue); open questions 8–9 added (deadline before priority is set, meaning of first response) | Sinem |
 | 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12 and non-functional requirements NFR-1 – NFR-6; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11; UML drafts (state, class, use case) added in docs/uml/ | Sinem |
+| 0.2.1 | 2026-12-09 | Review by Esra: NFRs renumbered to match the project plan (NFR-1 – NFR-4 taken from the plan; previous NFR-1 – NFR-6 are now NFR-5 – NFR-10); class diagram: firstRespondedAt, version, DeadlineCalculator; state diagram: note on T13/T14 | Sinem |

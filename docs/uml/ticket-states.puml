@@ -31,6 +31,13 @@ note right of New
   any non-terminal ticket.
 end note
 
+note bottom of Closed
+  T13: Closed / Cancelled are terminal
+  (no transition out; open a new ticket).
+  T14 (change priority) is not a state
+  change, so it is not drawn here.
+end note
+
 Closed --> [*]
 Cancelled --> [*]
 

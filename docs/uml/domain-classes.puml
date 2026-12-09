@@ -43,8 +43,10 @@ class Ticket {
     - createdAt: Instant
     - firstResponseDeadline: Instant
     - resolutionDeadline: Instant
+    - firstRespondedAt: Instant
     - resolvedAt: Instant
     - reopenCount: int
+    - version: long
 }
 
 class TicketHistory {
@@ -55,9 +57,15 @@ class TicketHistory {
     - newValue: String
 }
 
+class DeadlineCalculator {
+    - clock: Clock
+    + responseDeadline(priority: Priority, createdAt: Instant): Instant
+    + isResponseOverdue(priority: Priority, createdAt: Instant): boolean
+}
+
 class ReopenPolicy {
     {static} MAX_REOPENS: int = 2
-    + canReopen(reopenCount: int): boolean
+    + canReopen(previousReopens: int): boolean
 }
 
 Ticket "*" --> "1" User : requester
@@ -70,5 +78,14 @@ Ticket --> Priority
 User --> Role
 
 Ticket ..> ReopenPolicy : uses on reopen (T12)
+Ticket ..> DeadlineCalculator : sets deadlines
+
+note right of Ticket
+  firstRespondedAt = assignment time for now
+  (SRS glossary, open question 9).
+  Deadlines are recalculated when the
+  priority changes (open question 8).
+  version: optimistic locking (plan rule 7).
+end note
 
 @enduml
