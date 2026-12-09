@@ -5,6 +5,6 @@ public class ReopenPolicy {
     public static final int MAX_REOPENS = 2;
 
     public boolean canReopen(int previousReopens) {
-        return true; // not implemented yet
+        return previousReopens < MAX_REOPENS;
     }
 }
