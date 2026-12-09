@@ -137,7 +137,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Dependency | UR-1 |
 | Status | Proposed |
 | Version | 0.1 |
-| Verification | Parameterised permission test over the transition table (NFR-2). |
+| Verification | Parameterised permission test over the transition table (SR-8). |
 
 ### UR-5 Reopen a resolved ticket
 | Field | Value |
@@ -184,6 +184,17 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-11 | The system shall classify a ticket as overdue if its first-response or resolution deadline has passed and the corresponding obligation has not been fulfilled by that deadline. A ticket shall not be classified as overdue at the exact deadline time or if the corresponding obligation was fulfilled on or before the deadline. Resolved and Closed tickets shall not be classified as overdue for resolution. | UR-6 |
 | SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets. | UR-6 |
 
+### Non-functional requirements
+
+| ID | Category | Statement |
+| --- | --- | --- |
+| NFR-1 | Performance | The system shall create a ticket within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
+| NFR-2 | Performance | The system shall return the ticket list within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
+| NFR-3 | Security | The system shall store all user passwords using the BCrypt password-hashing algorithm and shall never store passwords in plain text. |
+| NFR-4 | Security | The system shall return HTTP 401 Unauthorized when a request is made to a protected endpoint without valid authentication credentials. |
+| NFR-5 | Testability | The system shall use an injectable `Clock` for all time-dependent business rules, allowing tests to provide a fixed clock and verify time-dependent behavior deterministically. |
+| NFR-6 | Maintainability | Every change shall maintain at least 80% test coverage for domain business logic, measured by JaCoCo during the CI pipeline. (JaCoCo is not yet configured; to be added to CI.) |
+
 ## 7. Feasibility
 
 | Aspect | Assessment |
@@ -220,7 +231,7 @@ Combined from interview notes (section 4), document analysis (section 5) and the
 
 ## 10. Still to come (Week 2 → v1.0)
 
-Measurable NFRs (≥ 4), form-based specifications, decision table, detailed scenarios, use case / class / state diagrams, traceability matrix.
+Form-based specifications, decision table, detailed scenarios, use case / class / state diagrams, traceability matrix.
 
 ## 11. Change history
 
@@ -228,4 +239,4 @@ Measurable NFRs (≥ 4), form-based specifications, decision table, detailed sce
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | First draft: introduction, scope, stakeholders, glossary, out of scope, feasibility, 6 user requirements | Sinem |
 | 0.1.1 | 2026-12-03 | Review by Esra: UR-6 clarified (met deadlines are not overdue); open questions 8–9 added (deadline before priority is set, meaning of first response) | Sinem |
-| 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11 | Sinem |
+| 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12 and non-functional requirements NFR-1 – NFR-6; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11 | Sinem |
