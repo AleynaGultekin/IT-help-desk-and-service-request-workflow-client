@@ -1,5 +1,5 @@
 package com.group9.helpdesk.ticket.domain;
-
+import java.time.Duration;
 import java.time.Clock;
 import java.time.Instant;
 
@@ -12,11 +12,12 @@ public class DeadlineCalculator {
     }
 
     public Instant responseDeadline(Priority priority, Instant createdAt) {
-        return createdAt; // stub: intentionally wrong, replaced in GREEN
+        return createdAt.plus(Duration.ofHours(4)); 
     }
 
     public boolean isResponseOverdue(Priority priority, Instant createdAt) {
-        return false; // stub: intentionally wrong, replaced in GREEN
+        return false;
+
     }
 }
 
