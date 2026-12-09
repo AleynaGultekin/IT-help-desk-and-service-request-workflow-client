@@ -16,8 +16,7 @@ public class DeadlineCalculator {
     }
 
     public boolean isResponseOverdue(Priority priority, Instant createdAt) {
-        return false;
-
+        return clock.instant().isAfter(responseDeadline(priority, createdAt));
     }
 }
 
