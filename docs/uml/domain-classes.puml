@@ -1,0 +1,74 @@
+@startuml ticket-class-diagram
+title Help Desk - Class Diagram
+
+enum Status {
+    NEW
+    ASSIGNED
+    IN_PROGRESS
+    ON_HOLD
+    RESOLVED
+    CLOSED
+    CANCELLED
+}
+
+enum Role {
+    REQUESTER
+    TECHNICIAN
+    MANAGER
+}
+
+enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}
+
+class User {
+    - id: Long
+    - name: String
+    - email: String
+    - role: Role
+}
+
+class Ticket {
+    - id: Long
+    - title: String
+    - description: String
+    - category: String
+    - contactInfo: String
+    - resolutionNote: String
+    - status: Status
+    - priority: Priority
+    - createdAt: Instant
+    - firstResponseDeadline: Instant
+    - resolutionDeadline: Instant
+    - resolvedAt: Instant
+    - reopenCount: int
+}
+
+class TicketHistory {
+    - id: Long
+    - changedAt: Instant
+    - fieldName: String
+    - oldValue: String
+    - newValue: String
+}
+
+class ReopenPolicy {
+    {static} MAX_REOPENS: int = 2
+    + canReopen(reopenCount: int): boolean
+}
+
+Ticket "*" --> "1" User : requester
+Ticket "*" --> "0..1" User : assignee
+Ticket "1" *-- "0..*" TicketHistory : history
+TicketHistory "*" --> "1" User : changedBy
+
+Ticket --> Status
+Ticket --> Priority
+User --> Role
+
+Ticket ..> ReopenPolicy : uses on reopen (T12)
+
+@enduml
