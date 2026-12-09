@@ -1,0 +1,71 @@
+package com.group9.helpdesk.ticket.domain;
+
+public class Ticket {
+
+    private final String title;
+    private final String description;
+    private final String category;
+    private final String contactInfo;
+    private final Long requesterId;
+
+    private Status status;
+    private Priority priority;
+    private Long assigneeId;
+    private String resolutionNote;
+    private String resolutionCategory;
+    private int reopenCount;
+
+    public Ticket(String title, String description, String category,
+                  String contactInfo, Long requesterId) {
+        this.title = title;
+        this.description = description;
+        this.category = category;
+        this.contactInfo = contactInfo;
+        this.requesterId = requesterId;
+        this.status = Status.NEW;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public String getContactInfo() {
+        return contactInfo;
+    }
+
+    public Long getRequesterId() {
+        return requesterId;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public Long getAssigneeId() {
+        return assigneeId;
+    }
+
+    public String getResolutionNote() {
+        return resolutionNote;
+    }
+
+    public String getResolutionCategory() {
+        return resolutionCategory;
+    }
+
+    public int getReopenCount() {
+        return reopenCount;
+    }
+}
