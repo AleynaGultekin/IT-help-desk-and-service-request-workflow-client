@@ -1,0 +1,37 @@
+@startuml ticket-states
+title Ticket lifecycle
+
+state "In Progress" as InProgress
+state "On Hold" as OnHold
+
+[*] --> New : requester creates (SR-1)
+
+New --> Assigned : T1 manager assigns
+New --> Cancelled : T2 requester cancels
+
+Assigned --> Assigned : T3 manager reassigns
+Assigned --> InProgress : T4 technician starts work
+
+InProgress --> OnHold : T5 technician puts on hold
+OnHold --> InProgress : T6 technician resumes work
+
+InProgress --> Resolved : T7 technician resolves
+OnHold -[dashed]-> Resolved : T8 (open question, currently not allowed)
+
+Resolved --> Closed : T9 requester confirms
+Resolved --> Closed : T10 system auto-closes [now > resolvedAt + 7 days]
+
+Resolved --> Assigned : T12 requester reopens [reopens < 2 and now <= resolvedAt + 7 days]
+
+InProgress --> Assigned : T15 manager reassigns
+OnHold --> Assigned : T16 manager reassigns
+
+note right of New
+  T11: IT Unit Manager can force close
+  any non-terminal ticket.
+end note
+
+Closed --> [*]
+Cancelled --> [*]
+
+@enduml
