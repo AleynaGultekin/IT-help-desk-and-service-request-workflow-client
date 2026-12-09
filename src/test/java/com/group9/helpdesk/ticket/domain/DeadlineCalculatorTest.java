@@ -7,16 +7,15 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 class DeadlineCalculatorTest {
-
+    private static final Instant CREATED_AT = Instant.parse("2026-12-09T10:00:00Z");
     @Test
     void highPriorityResponseDeadlineIsFourHoursAfterCreation() {
         // Given
-        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");   
-        Clock clock = Clock.fixed(createdAt, ZoneOffset.UTC);           
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);           
         DeadlineCalculator calculator = new DeadlineCalculator(clock);
 
         // When
-        Instant deadline = calculator.responseDeadline(Priority.HIGH, createdAt);   
+        Instant deadline = calculator.responseDeadline(Priority.HIGH, CREATED_AT);   
 
         // Then
         assertThat(deadline).isEqualTo(Instant.parse("2026-12-09T14:00:00Z"));     
@@ -25,12 +24,11 @@ class DeadlineCalculatorTest {
     @Test
     void highPriorityTicketIsOverdueOneSecondAfterResponseDeadline() {
         // Given
-        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");
         Clock clock = Clock.fixed(Instant.parse("2026-12-09T14:00:01Z"), ZoneOffset.UTC);
         DeadlineCalculator calculator = new DeadlineCalculator(clock);
 
         // When
-        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, createdAt);
+        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, CREATED_AT);
 
         // Then
         assertThat(overdue).isTrue();
@@ -38,12 +36,11 @@ class DeadlineCalculatorTest {
 @Test
     void highPriorityTicketIsNotOverdueExactlyAtResponseDeadline() {
         // Given
-        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");
         Clock clock = Clock.fixed(Instant.parse("2026-12-09T14:00:00Z"), ZoneOffset.UTC);
         DeadlineCalculator calculator = new DeadlineCalculator(clock);
 
         // When
-        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, createdAt);
+        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, CREATED_AT);
 
         // Then
         assertThat(overdue).isFalse();
