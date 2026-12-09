@@ -1,0 +1,53 @@
+@startuml use-cases
+title Help Desk - Use Cases
+left to right direction
+
+actor Requester
+actor Technician
+actor "IT Unit Manager" as Manager
+actor Scheduler
+
+rectangle "Help Desk System" {
+
+  usecase "Create ticket\n(SR-1, SR-2)" as UC1
+  usecase "View own tickets\n(SR-3)" as UC2
+  usecase "Cancel ticket\n(T2)" as UC3
+  usecase "Confirm resolution\n(T9)" as UC4
+  usecase "Reopen ticket\n(SR-9, SR-10)" as UC5
+  usecase "Check reopen limit\n(SR-9, SR-10)" as UCR
+
+  usecase "Start work\n(T4)" as UC6
+  usecase "Put on hold\n(T5)" as UC7
+  usecase "Resume work\n(T6)" as UC8
+  usecase "Resolve ticket\n(T7)" as UC9
+
+  usecase "Set priority\n(SR-5, SR-6)" as UC10
+  usecase "Assign / reassign technician\n(T1, T3, T15, T16)" as UC11
+  usecase "Force close ticket\n(T11)" as UC12
+
+  usecase "View dashboard\n(SR-12)" as UC13
+  usecase "Auto-close resolved ticket\n(T10)" as UC14
+}
+
+Requester --> UC1
+Requester --> UC2
+Requester --> UC3
+Requester --> UC4
+Requester --> UC5
+
+Technician --> UC6
+Technician --> UC7
+Technician --> UC8
+Technician --> UC9
+Technician --> UC13
+
+Manager --> UC10
+Manager --> UC11
+Manager --> UC12
+Manager --> UC13
+
+Scheduler --> UC14
+
+UC5 ..> UCR : <<include>>
+
+@enduml

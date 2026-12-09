@@ -231,7 +231,7 @@ Combined from interview notes (section 4), document analysis (section 5) and the
 
 ## 10. Still to come (Week 2 → v1.0)
 
-Form-based specifications, decision table, detailed scenarios, use case / class / state diagrams, traceability matrix.
+Form-based specifications, decision table, detailed scenarios, traceability matrix.
 
 ## 11. Change history
 
@@ -239,4 +239,4 @@ Form-based specifications, decision table, detailed scenarios, use case / class 
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | First draft: introduction, scope, stakeholders, glossary, out of scope, feasibility, 6 user requirements | Sinem |
 | 0.1.1 | 2026-12-03 | Review by Esra: UR-6 clarified (met deadlines are not overdue); open questions 8–9 added (deadline before priority is set, meaning of first response) | Sinem |
-| 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12 and non-functional requirements NFR-1 – NFR-6; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11 | Sinem |
+| 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12 and non-functional requirements NFR-1 – NFR-6; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11; UML drafts (state, class, use case) added in docs/uml/ | Sinem |
