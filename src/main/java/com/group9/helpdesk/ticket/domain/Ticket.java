@@ -25,6 +25,9 @@ public class Ticket {
         this.status = Status.NEW;
     }
 
+    public void assign(Long technicianId){
+    }
+
     public String getTitle() {
         return title;
     }
