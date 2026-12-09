@@ -35,4 +35,17 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(overdue).isTrue();
     }
+@Test
+    void highPriorityTicketIsNotOverdueExactlyAtResponseDeadline() {
+        // Given
+        Instant createdAt = Instant.parse("2026-12-09T10:00:00Z");
+        Clock clock = Clock.fixed(Instant.parse("2026-12-09T14:00:00Z"), ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, createdAt);
+
+        // Then
+        assertThat(overdue).isFalse();
+    }
 }
