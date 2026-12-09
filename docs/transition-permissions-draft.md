@@ -1,4 +1,4 @@
-# Ticket Transition Permissions – Decision Table (DRAFT v0.3)
+# Ticket Transition Permissions – Decision Table (DRAFT v0.4)
 
 > Owner: Aleyna Gültekin. Status: **draft for Week 2** – assumptions still to be confirmed with the client (role-player).
 > Sources: project plan "Initial rules" 1–4 (P1–P4) and Elicitation 1 interview answers (`docs/elicitation/interview-1-answers-raw.md`, Q = question number).
@@ -23,7 +23,7 @@ The client listed New, Assigned, In Progress, Resolved, Closed and "something li
 
 ## Decision table
 
-✅ = allowed · ❌ = 403, status unchanged · ❓ = open question (current assumption in brackets). Every cell is ✅, ❌ or ❓ – no empty cells, so the table can drive a parameterised test.
+✅ = allowed · ❌ = **403**, status unchanged (wrong role or not the owner/assignee) · ⛔ = **409**, status unchanged (transition not valid from the current status) · ❓ = open question (current assumption in brackets). Every cell is ✅, ❌, ⛔ or ❓ – no empty cells, so the table can drive a parameterised test. Response codes follow SR-8 in `docs/SRS.md`.
 
 | # | Current → Target | RQ-own | RQ-other | TE-asg | TE-other | MG | SYS | Extra conditions | Source |
 |---|---|---|---|---|---|---|---|---|---|
@@ -36,15 +36,26 @@ The client listed New, Assigned, In Progress, Resolved, Closed and "something li
 | T5 | In Progress → On Hold | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | Waiting for requester info or a part | P1, Q21 |
 | T6 | On Hold → In Progress | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | | P1 |
 | T7 | In Progress → Resolved | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | Resolution note + resolution category; ❓ note ≥ 20 chars (assumption) | P1, P2 (20 chars), Q19 (note required, no minimum length decided) |
-| T8 | On Hold → Resolved | ❌ | ❌ | ❓ (❌) | ❌ | ❌ | ❌ | Assumption: back to In Progress first | Team assumption, open question 2 |
+| T8 | On Hold → Resolved | ❌ | ❌ | ❓ (⛔) | ❌ | ❌ | ❌ | Assumption: back to In Progress first, so for TE-asg this is a status problem (409), not a role problem | Team assumption, open question 2 |
 | T9 | Resolved → Closed (confirm) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | Manager closes via T11 instead | P1, Q18 |
 | T10 | Resolved → Closed (auto) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | When now > resolvedAt + 7 days (see time boundaries) | P4, Q20 |
 | T11 | Any non-terminal → Closed (force close) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❓ reason required? (yes) | P1, Q18 |
 | T12 | Resolved → Assigned (reopen) | ✅ | ❌ | ❌ | ❌ | ❓ (❌) | ❌ | Reopen count < 2 **and** now ≤ resolvedAt + 7 days (see time boundaries) | P3, Q22–Q25 |
-| T13 | Closed / Cancelled → any | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | Terminal; open a new ticket | P3, Q26 |
+| T13 | Closed / Cancelled → any | ⛔ | ❌ | ⛔ | ❌ | ⛔ | ⛔ | Terminal; open a new ticket. RQ-other / TE-other get 403 because they may not act on this ticket at all (403 is checked first) | P3, Q26, SR-8 |
 | T14 | Change priority (no state change) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | Not a transition, same 403 rule | Q10, Q12 |
 
-Every ❌ cell: response **403** and the status does **not** change (NFR-2: one parameterised test over all cells).
+Every ❌ cell: response **403**; every ⛔ cell: response **409**. In both cases the status does **not** change (NFR-2: one parameterised test over all cells).
+
+## 403 or 409? (SR-8)
+
+| Situation | Code | Example |
+|---|---|---|
+| Actor has the wrong role, or is not the owner/assignee | 403 | TE-other tries T7 (In Progress → Resolved) |
+| Transition is not defined from the current status | 409 | The owner, the assignee or the manager tries Closed → Assigned (T13); a pair that is not a row in this table, e.g. New → Resolved |
+
+Order of checks (team assumption, to confirm in review): **403 first, then 409**. If an actor may never perform the transition, they get 403 whatever the current status is, so the response does not reveal the ticket's status to someone who should not see it.
+
+Not covered yet: the code for a business-rule failure on an otherwise valid transition (note shorter than 20 characters on T7, reopen limit or 7-day window on T12). To be agreed with Sinem in SR-8 before TDD #2.
 
 ## Time boundaries (Resolved + 7 days)
 
