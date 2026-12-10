@@ -4,7 +4,7 @@ Group 9 - IT Help Desk (Topic 4), Kanban
 
 Members: Aleyna Gültekin, Esra Sepik, Sinem Tanrıver
 
-Agreed on: 3 Dec 2026 · Updated: 10 Dec 2026 (team meeting, decisions D2, D4, D6, D8, D9, D11)
+Agreed on: 3 Dec 2026 · Updated: 10 Dec 2026 (team meeting, decisions D1, D2, D4, D5, D6, D8, D9, D11)
 
 ## Workflow
 
@@ -39,6 +39,10 @@ Board: Backlog -> Ready -> In Progress -> Review -> Done
 
 - New tests use AssertJ and Given / When / Then. Existing tests are not rewritten only for style; they are aligned when they are changed anyway. (D2)
 - TDD: Red, Green and Refactor are separate commits, and each cycle has an evidence file in `docs/tdd/HD-<number>.md`.
+
+## API conventions
+
+- 400, 403 and 409 errors use one format: Spring `ProblemDetail` (`status`, `title`, `detail`); validation errors add an `errors` map (field → message). (D1)
 
 ## AI use
 
@@ -75,6 +79,7 @@ A release (v0.1, v0.2, v1.0) is ready when all its cards are Done, CI is green o
 - One short-lived branch per card: `HD-<number>-<short-name>`, e.g. `HD-12-reopen-limit`
 - Commit messages start with the card key: `HD-12: Reject third reopen attempt`
 - Merge commit titles start with the card key and contain the PR number: `HD-12: Merge pull request #40 – <title>`. (D4)
+    - How: edit the title in GitHub before pressing "Confirm merge", or use `gh pr merge <PR number> --merge --subject "HD-<number>: Merge pull request #<PR number> – <title>"`.
 - Changes go into main only through a pull request. main is protected: CI must pass and 1 approval is required.
 - Every PR is reviewed by another member. If two of us paired on it, the third member reviews.
 - We merge without squashing so TDD (Red/Green/Refactor) commits stay in the history.
@@ -94,4 +99,4 @@ Between meetings we keep our Jira cards up to date and talk in our team chat.
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 3 Dec 2026 | First version |
-| 1.1 | 10 Dec 2026 | Team meeting decisions: review slot and full-Review rule (D8), weekly pairing and shared pairing log (D5, D9), test style (D2), AI use section (D6), merge titles (D4), meeting notes and rotating note taker (D11) – see `docs/meetings/2026-12-10-team.md` |
+| 1.1 | 10 Dec 2026 | Team meeting decisions: review slot and full-Review rule (D8), weekly pairing and shared pairing log (D5, D9), test style (D2), AI use section (D6), merge titles and how to set them (D4), error format under API conventions (D1), meeting notes and rotating note taker (D11) – see `docs/meetings/2026-12-10-team.md` |
