@@ -1,9 +1,9 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 0.4 (reviewed with the client, Week 2)\
+**Version:** 1.0 (baseline, Week 2)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
-**Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). The baseline (v1.0) follows when section 10 is complete.
+**Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
 ---
 
@@ -216,8 +216,9 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-15 | The system shall calculate deadlines in calendar hours from the creation time: first response / resolution = Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h. | UR-6 |
 | SR-16 | The system shall allow the assigned technician to set an In Progress ticket to Resolved only with a resolution note of at least 20 characters and a resolution category; otherwise it shall return HTTP 400 Bad Request and leave the status unchanged. | UR-7 |
 | SR-17 | The system shall allow a requester to cancel their own ticket only while its status is New and only with a non-empty reason. A missing reason shall return HTTP 400 Bad Request; any other status shall return HTTP 409 Conflict. | UR-8 |
-| SR-18 | The system shall allow the IT Unit Manager to close any non-terminal ticket with a non-empty reason, and shall record the closing in the ticket history with the manager, the reason and the time obtained from the configured `Clock`. | UR-8 |
+| SR-18 | The system shall allow the IT Unit Manager to close any non-terminal ticket with a non-empty reason, and shall record the closing in the ticket history with the manager, the reason and the time obtained from the configured `Clock`. A force close without a reason shall be rejected with HTTP 400 Bad Request. | UR-8 |
 | SR-19 | The system shall allow only the technician assigned to a ticket to start work on it (Assigned → In Progress), put it on hold, resume it and resolve it. Any other technician shall receive HTTP 403 Forbidden and the status shall remain unchanged. | UR-4, UR-7 |
+| SR-20 | When two users update the same ticket at the same time, the system shall save only the first update; the second shall receive HTTP 409 Conflict and change nothing (optimistic locking with a version number). | UR-4 |
 
 ### Non-functional requirements
 
@@ -253,14 +254,25 @@ Each system requirement refines one user requirement. Times always come from the
 | A4 | Deadlines use calendar hours | D-6, DR-8 | Confirmed (review 1, F1) |
 | A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Client wants a pause (review 2, G1) – handled as change request CR-2 after the v1.0 baseline |
 | A6 | Resolution note of at least 20 characters | P2, T7 | Confirmed (review 2, G2) |
+| A7 | The 7-day reopen window counts from the latest resolution | Specifications, scenario 2 | Yes – next client review |
 
 ## 9. Open questions for the next client meeting
 
-All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and 2. No open client questions for v1. The On Hold pause (review 2, G1) will be handled as change request CR-2.
+All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and 2. The On Hold pause (review 2, G1) will be handled as change request CR-2. Still open for the next client review (team assumptions in brackets):
 
-## 10. Still to come (Week 2 → v1.0)
+1. Does the 7-day reopen window count from the latest resolution? (yes – A7)
+2. Can a technician resolve directly from On Hold? (no – back to In Progress first; decision table T8)
+3. Does reassigning an In Progress or On Hold ticket reset it to Assigned? (yes – decision table T15, T16)
 
-Form-based specifications, decision table (draft: `docs/transition-permissions-draft.md`), detailed scenarios. Traceability matrix: `docs/traceability.md` (draft, updated as cards are finished).
+## 10. Specifications, models and traceability
+
+| Item | File |
+| --- | --- |
+| Form-based specifications (Change ticket status, Reopen ticket) and 3 scenarios | `docs/specifications.md` |
+| Decision table (role × current status × target status) | `docs/transition-permissions-draft.md` |
+| UML: use case, class and state diagrams | `docs/uml/` |
+| Traceability matrix | `docs/traceability.md` |
+| Change log (from v1.0) | `docs/change-log.md` |
 
 ## 11. Change history
 
@@ -277,3 +289,5 @@ Form-based specifications, decision table (draft: `docs/transition-permissions-d
 | 0.4.1 | 2026-12-10 | Review by Aleyna: UR-6 verification covers dashboard visibility; UML state and use case diagrams show manager reopen and the reasons for cancel, reopen and force close | Sinem |
 | 0.4.2 | 2026-12-10 | Section 10: traceability matrix added as `docs/traceability.md` | Sinem |
 | 0.4.3 | 2026-12-10 | Review by Aleyna (HD-73): SR-8 covers the owner / assignee relation; SR-19 added (only the assigned technician starts, holds, resumes and resolves – T4 – T7) | Sinem |
+| 1.0 | 2026-12-10 | **Baseline.** SR-20 added (concurrent updates, plan rule 7); SR-18 states 400 for a missing reason (HD-62 v0.6 review); section 10 lists specifications, scenarios, decision table, UML, traceability and change log; A7 added | Sinem |
+| 1.0.1 | 2026-12-10 | Review by Aleyna (HD-74): section 9 lists the three remaining team assumptions (A7, T8, T15/T16) | Sinem |
