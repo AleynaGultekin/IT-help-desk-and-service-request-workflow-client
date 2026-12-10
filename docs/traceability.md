@@ -38,7 +38,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-12 Dashboard (manager all, technician own) | C6 / HD-6 (Esra, week 3) | – | – | – | – | ⏳ |
 | SR-13 Reopen reason + history | to open | – | – | – | – | ⏳ |
 | SR-14 Default Medium, recalculation | to open (Esra) | – | – | – | – | ⏳ |
-| SR-15 Deadline values per priority | HD-56 | `DeadlineCalculatorTest.highPriorityResponseDeadlineIsFourHoursAfterCreation` | `8988329` (Red), `19baf7d` (Green) | #25 | – | 🟡 – High first response only |
+| SR-15 Deadline values per priority | HD-56, HD-79 | `DeadlineCalculatorTest.highPriorityResponseDeadlineIsFourHoursAfterCreation`, `DeadlineCalculatorTest.criticalPriorityResponseDeadlineIsOneHourAfterCreation` | `8988329` / `19baf7d` (HD-56), `2f601a7` / `8d6d8f7` (HD-79) | #25, #42 | – | 🟡 – High and Critical first response only |
 | SR-16 Resolution note ≥ 20 + category | TDD #2 (Aleyna, card to open) | planned: 19 characters → 400, 20 → accepted | – | – | – | ⏳ |
 | SR-17 Cancel only while New, with reason | to open | – | – | – | – | ⏳ |
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
