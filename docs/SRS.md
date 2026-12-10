@@ -258,7 +258,11 @@ Each system requirement refines one user requirement. Times always come from the
 
 ## 9. Open questions for the next client meeting
 
-All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and 2. No open client questions for v1. The On Hold pause (review 2, G1) will be handled as change request CR-2.
+All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and 2. The On Hold pause (review 2, G1) will be handled as change request CR-2. Still open for the next client review (team assumptions in brackets):
+
+1. Does the 7-day reopen window count from the latest resolution? (yes – A7)
+2. Can a technician resolve directly from On Hold? (no – back to In Progress first; decision table T8)
+3. Does reassigning an In Progress or On Hold ticket reset it to Assigned? (yes – decision table T15, T16)
 
 ## 10. Specifications, models and traceability
 
@@ -286,3 +290,4 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 0.4.2 | 2026-12-10 | Section 10: traceability matrix added as `docs/traceability.md` | Sinem |
 | 0.4.3 | 2026-12-10 | Review by Aleyna (HD-73): SR-8 covers the owner / assignee relation; SR-19 added (only the assigned technician starts, holds, resumes and resolves – T4 – T7) | Sinem |
 | 1.0 | 2026-12-10 | **Baseline.** SR-20 added (concurrent updates, plan rule 7); SR-18 states 400 for a missing reason (HD-62 v0.6 review); section 10 lists specifications, scenarios, decision table, UML, traceability and change log; A7 added | Sinem |
+| 1.0.1 | 2026-12-10 | Review by Aleyna (HD-74): section 9 lists the three remaining team assumptions (A7, T8, T15/T16) | Sinem |

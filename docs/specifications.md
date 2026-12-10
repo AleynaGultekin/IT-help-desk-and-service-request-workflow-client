@@ -1,7 +1,7 @@
 # Specifications and Scenarios
 
 > Owner: Sinem Tanrıver. Part of SRS v1.0 (`docs/SRS.md`, section 10).
-> Inputs: SRS v0.4 (UR-1 – UR-8, SR-1 – SR-20), decision table `docs/transition-permissions-draft.md` v0.5, project plan rules.
+> Inputs: SRS v1.0 (UR-1 – UR-8, SR-1 – SR-20), the decision table `docs/transition-permissions-draft.md`, project plan rules.
 > All times come from the injected `Clock` (NFR-9). Times in examples are UTC.
 
 ## 1. Form-based specification: Change ticket status
@@ -15,7 +15,7 @@
 | Outputs | Success: the updated ticket (status, assignee, timestamps). Failure: HTTP 400, 403 or 409 with a message; nothing changes. |
 | Destination | The caller; the ticket history. |
 | Action | 1. **403** if the actor has no ✅ row with this target status in the decision table, or lacks the required relation (requester not the owner, technician not the assignee) – SR-8, SR-19. 2. **409** if the transition is not valid from the current status – SR-8. 3. **400** if required input is missing or invalid: resolution note under 20 characters or no category (SR-16), empty reason (SR-13, SR-17, SR-18). 4. **409** if a business rule on the ticket's state fails (reopen limit or window – section 2). 5. Otherwise set the new status and the related fields: assignee and first-response time on assignment (glossary "First response"), resolution time on Resolved. 6. Record the change in the history with the user, the reason (if any) and the `Clock` time. |
-| Requires | Decision table v0.5; `Clock`; the ticket's version number for concurrent updates (SR-20). |
+| Requires | The decision table; `Clock`; the ticket's version number for concurrent updates (SR-20). |
 | Pre-condition | The user is authenticated (otherwise 401, NFR-8). The ticket exists. |
 | Post-condition | Success: status = target status, one new history entry. Failure: status, fields and history unchanged. |
 | Side effects | Assignment meets the first-response deadline (SR-11). A priority change recalculates both deadlines (SR-14). |
@@ -40,7 +40,7 @@
 
 ## 3. Decision table
 
-The transition decision table (role × current status × target status) is kept in `docs/transition-permissions-draft.md` (v0.5, owner Aleyna). It drives the parameterised permission test (NFR-2, SR-8).
+The transition decision table (role × current status × target status) is kept in `docs/transition-permissions-draft.md` (owner Aleyna). It drives the parameterised permission test (NFR-2, SR-8).
 
 ## 4. Scenarios
 
@@ -59,7 +59,7 @@ The transition decision table (role × current status × target status) is kept 
 | --- | --- |
 | Initial state | A ticket owned by Ayşe, assigned to Mert, resolved on 1 Dec 10:00, reopen count 0. |
 | Normal flow | 1. 2 Dec – Ayşe reopens with the reason "Wi-Fi drops again" → Assigned, count 1. 2. 3 Dec 10:00 – Mert resolves again. 3. 4 Dec – Deniz (manager) reopens with a reason → Assigned, count 2 (manager reopens count, SR-9). 4. 5 Dec 10:00 – Mert resolves again. 5. 6 Dec – Ayşe tries a third reopen → **409**, status stays Resolved, count stays 2. |
-| What can go wrong | Reopen without a reason → 400 (SR-13). Reopen on 12 Dec 10:00:01 (more than 7 days after 5 Dec 10:00) → 409 (SR-10). |
+| What can go wrong | Reopen without a reason → 400 (SR-13). Window: after step 2 (count 1, resolved 3 Dec 10:00), a reopen on 10 Dec 10:00:00 is still allowed, on 10 Dec 10:00:01 → 409 (SR-10). At step 5 the window does not matter: the limit is checked first (section 2, step 4), so any third reopen gets 409 because of SR-9. |
 | Final state | Resolved; auto-close at 12 Dec 10:00:01 (T10). Ayşe must open a new ticket if the problem comes back. |
 | Assumption | The 7-day window counts from the latest resolution. To confirm in the next client review. |
 

@@ -17,7 +17,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | UR-4 Assign a technician | C3 / HD-3, C4 / HD-4 | SR-7, SR-8, SR-19, SR-20 | 🟡 |
 | UR-5 Reopen a resolved ticket | C4 / HD-4 | SR-9, SR-10, SR-13 | 🟡 |
 | UR-6 See overdue tickets | C5 / HD-5, C6 / HD-6 | SR-11, SR-12, SR-14, SR-15 | 🟡 |
-| UR-7 Resolve a ticket | C4 / HD-4 | SR-16, SR-19 | ⏳ |
+| UR-7 Resolve a ticket | C4 / HD-4 | SR-16, SR-19 | 🟡 |
 | UR-8 Cancel or close a ticket | C4 / HD-4 | SR-17, SR-18 | ⏳ |
 
 ## 2. System requirements
@@ -42,7 +42,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-16 Resolution note ≥ 20 + category | TDD #2 (Aleyna, card to open) | planned: 19 characters → 400, 20 → accepted | – | – | – | ⏳ |
 | SR-17 Cancel only while New, with reason | to open | – | – | – | – | ⏳ |
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
-| SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by TE-other → 403, TDD #1) | planned | – | – | – | ⏳ |
+| SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by TE-other → 403, TDD #1) | `TicketTest.assignedTechnicianStartsWorkAndStatusChangesToInProgress` (happy path); 403 part planned in HD-64 | `8b6b775` (Red), `8d5f618` (Green) | #35 | – | 🟡 |
 | SR-20 Concurrent updates → second gets 409 | Optimistic locking card (Aleyna, CR-3 concurrency test in week 4) | planned: two managers assign at once (scenario 3) | – | – | – | ⏳ |
 
 ## 3. Non-functional requirements
@@ -62,6 +62,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (10 Dec 2026)
 
-- System requirements: 1 ✅, 3 🟡, 16 ⏳ of 20.
+- System requirements: 1 ✅, 4 🟡, 15 ⏳ of 20.
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
 - Cards still to open: ticket creation API (SR-1 – SR-4), priority (SR-5, SR-6, SR-14), TDD #2 and #4, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
