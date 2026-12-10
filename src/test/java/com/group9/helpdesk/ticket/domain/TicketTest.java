@@ -10,14 +10,7 @@ class TicketTest {
     @Test
     void assignTechnicianSetsStatusAndAssignee() {
         // Arrange
-        Ticket ticket = new Ticket(
-                "Printer broken",
-                "Printer does not work",
-                "Hardware",
-                "test@example.com",
-                1L
-        );
-
+        Ticket ticket = newTicket();
         Long technicianId = 2L;
 
         // Act
@@ -31,13 +24,7 @@ class TicketTest {
     @Test
     void assignedTechnicianStartsWorkAndStatusChangesToInProgress() {
         // Arrange
-        Ticket ticket = new Ticket(
-                "Printer broken",
-                "Printer does not work",
-                "Hardware",
-                "test@example.com",
-                1L
-        );
+        Ticket ticket = newTicket();
         Long technicianId = 2L;
         ticket.assign(technicianId);
 
@@ -52,17 +39,9 @@ class TicketTest {
     @Test
     void differentTechnicianCannotResolveTicketAndStatusRemainsInProgress() {
         // Arrange
-        Ticket ticket = new Ticket(
-                "Printer broken",
-                "Printer does not work",
-                "Hardware",
-                "test@example.com",
-                1L
-        );
-
+        Ticket ticket = newTicket();
         Long assignedTechnicianId = 2L;
         Long otherTechnicianId = 3L;
-
         ticket.assign(assignedTechnicianId);
         ticket.start(assignedTechnicianId);
 
@@ -71,7 +50,16 @@ class TicketTest {
                 TransitionNotPermittedException.class,
                 () -> ticket.resolve(otherTechnicianId)
         );
-
         assertEquals(Status.IN_PROGRESS, ticket.getStatus());
+    }
+
+    private Ticket newTicket() {
+        return new Ticket(
+                "Printer broken",
+                "Printer does not work",
+                "Hardware",
+                "test@example.com",
+                1L
+        );
     }
 }

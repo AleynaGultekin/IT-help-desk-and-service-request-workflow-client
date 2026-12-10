@@ -1,4 +1,5 @@
 package com.group9.helpdesk.ticket.domain;
+import java.util.Objects;
 
 public class Ticket {
 
@@ -39,7 +40,7 @@ public class Ticket {
     }
 
     public void resolve(Long technicianId){
-        if (!java.util.Objects.equals(technicianId, this.assigneeId)) {
+        if (!Objects.equals(technicianId, this.assigneeId)) {
             throw new TransitionNotPermittedException(
                         "Only the assigned technician can resolve this ticket."
                 );
