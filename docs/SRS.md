@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 0.1 (draft, Week 1)\
+**Version:** 0.2 (draft, Week 2)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Draft. The baseline (v1.0) is planned for Week 2, after a requirements review with the client role-player.
 
@@ -11,7 +11,7 @@
 
 ### 1.1 Purpose
 
-This document describes what the IT Help Desk system must do and the rules it must follow. It is written for the team, the instructor and the client role-player. It will be updated through the project; every change is recorded in the change history (section 10).
+This document describes what the IT Help Desk system must do and the rules it must follow. It is written for the team, the instructor and the client role-player. It will be updated through the project; every change is recorded in the change history (section 11).
 
 ### 1.2 Product overview
 
@@ -137,7 +137,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Dependency | UR-1 |
 | Status | Proposed |
 | Version | 0.1 |
-| Verification | Parameterised permission test over the transition table (NFR-2). |
+| Verification | Parameterised permission test over the transition table (SR-8). |
 
 ### UR-5 Reopen a resolved ticket
 | Field | Value |
@@ -155,7 +155,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 ### UR-6 See overdue tickets
 | Field | Value |
 | --- | --- |
-| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager shall see overdue tickets on the dashboard. |
+| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager and Technicians shall see open and overdue tickets on the dashboard. |
 | Type | User, functional |
 | Source | Interview Q27, Q28, Q31, Q32 (RC-10, RC-11); document analysis DR-2, DR-3 |
 | Rationale | Some requests take too long and nobody notices (Q2). |
@@ -165,7 +165,41 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Version | 0.1 |
 | Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket. |
 
-## 6. Feasibility
+## 6. System requirements
+
+Each system requirement refines one user requirement. Times always come from the injected `Clock`.
+
+| ID | Statement | From |
+| --- | --- | --- |
+| SR-1 | When a requester submits a ticket with a title, a description, a category and contact information, the system shall save it with status New and the current time from the configured `Clock` as its creation time. | UR-1 |
+| SR-2 | The system shall reject a ticket with a missing or invalid required field and return HTTP 400 Bad Request with the name of each invalid field. | UR-1 |
+| SR-3 | The system shall allow requesters to view only the tickets they have created. | UR-2 |
+| SR-4 | The system shall return HTTP 403 Forbidden when a requester attempts to access a ticket created by another requester. | UR-2 |
+| SR-5 | The system shall allow only IT Unit Managers to set or modify ticket priority and shall return HTTP 403 Forbidden when a requester or technician attempts this operation. | UR-3 |
+| SR-6 | The system shall record every priority change in the ticket history, including the previous priority, the new priority, the user who made the change, and the change time obtained from the configured `Clock`. | UR-3 |
+| SR-7 | The system shall allow only IT Unit Managers to assign or reassign tickets to users with the Technician role and shall set the ticket status to Assigned after a successful assignment. | UR-4 |
+| SR-8 | The system shall return HTTP 403 Forbidden when a user attempts a status transition without the required role. The system shall return HTTP 409 Conflict when a status transition is invalid for the ticket's current status, even if the user has the required role. In both cases, the ticket status shall remain unchanged. | UR-4 |
+| SR-9 | The system shall reject any reopening attempt when a ticket has already been reopened twice. | UR-5 |
+| SR-10 | The system shall allow a resolved ticket to be reopened not later than 7 days after its resolution time, using the configured `Clock` as the time source. | UR-5 |
+| SR-11 | The system shall classify a ticket as overdue if its first-response or resolution deadline has passed and the corresponding obligation has not been fulfilled by that deadline. A ticket shall not be classified as overdue at the exact deadline time or if the corresponding obligation was fulfilled on or before the deadline. Resolved and Closed tickets shall not be classified as overdue for resolution. | UR-6 |
+| SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets. | UR-6 |
+
+### Non-functional requirements
+
+| ID | Category | Statement |
+| --- | --- | --- |
+| NFR-1 | Performance | The dashboard endpoint shall respond within 500 ms at the 95th percentile, measured with 5,000 seeded tickets and 20 concurrent requests in the local Docker Compose environment. |
+| NFR-2 | Security | For 100% of status transitions attempted by a role without permission, the system shall return HTTP 403 and leave the status unchanged, verified by one parameterised test over every cell of the transition matrix. |
+| NFR-3 | Usability | At least 4 of 5 test users shall complete the "create a ticket" task without help within 2 minutes, measured with students from another group using a written task card. |
+| NFR-4 | Reliability / operations | `/actuator/health` shall return UP within 60 seconds after `docker compose up` on a clean machine, following only the README steps. |
+| NFR-5 | Performance | The system shall create a ticket within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
+| NFR-6 | Performance | The system shall return the ticket list within 1 second for at least 95% of 100 consecutive requests, measured by an integration test using Testcontainers PostgreSQL with 1,000 existing tickets. |
+| NFR-7 | Security | The system shall store all user passwords using the BCrypt password-hashing algorithm and shall never store passwords in plain text. |
+| NFR-8 | Security | The system shall return HTTP 401 Unauthorized when a request is made to a protected endpoint without valid authentication credentials. |
+| NFR-9 | Testability | The system shall use an injectable `Clock` for all time-dependent business rules, allowing tests to provide a fixed clock and verify time-dependent behavior deterministically. |
+| NFR-10 | Maintainability | Every change shall maintain at least 80% test coverage for domain business logic, measured by JaCoCo during the CI pipeline. (JaCoCo is not yet configured; to be added to CI.) |
+
+## 7. Feasibility
 
 | Aspect | Assessment |
 | --- | --- |
@@ -174,7 +208,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Operational | The client's top three needs (create and follow, assign and track, see delays) are covered by C1–C5. E-mail and reports are deferred. |
 | Main risk | The client cannot yet give exact rules (reopen limit, deadline times, working hours). Mitigation: documented assumptions, open questions for the next client meeting, change log. |
 
-## 7. Assumptions
+## 8. Assumptions
 
 | # | Assumption | Source | Confirm with client |
 | --- | --- | --- | --- |
@@ -185,7 +219,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Yes – likely change request |
 | A6 | Resolution note of at least 20 characters | P2, T7 | Yes (open question 7) |
 
-## 8. Open questions for the next client meeting
+## 9. Open questions for the next client meeting
 
 Combined from interview notes (section 4), document analysis (section 5) and the transition table:
 
@@ -199,13 +233,16 @@ Combined from interview notes (section 4), document analysis (section 5) and the
 8. A ticket gets its priority from the manager after it is created. Which deadline applies while it is New with no priority (e.g. a default of Medium)? If the priority changes later, are the deadlines recalculated from the creation time?
 9. Is the first-response deadline met when the manager assigns a technician, or only when the technician starts work (In Progress)?
 
-## 9. Still to come (Week 2 → v1.0)
+## 10. Still to come (Week 2 → v1.0)
 
-System requirements (≥ 12), measurable NFRs (≥ 4), form-based specifications, decision table, detailed scenarios, use case / class / state diagrams, traceability matrix.
+Form-based specifications, decision table (draft: `docs/transition-permissions-draft.md`), detailed scenarios, traceability matrix.
 
-## 10. Change history
+## 11. Change history
 
 | Version | Date | Change | By |
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | First draft: introduction, scope, stakeholders, glossary, out of scope, feasibility, 6 user requirements | Sinem |
 | 0.1.1 | 2026-12-03 | Review by Esra: UR-6 clarified (met deadlines are not overdue); open questions 8–9 added (deadline before priority is set, meaning of first response) | Sinem |
+| 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12 and non-functional requirements NFR-1 – NFR-6; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11; UML drafts (state, class, use case) added in docs/uml/ | Sinem |
+| 0.2.1 | 2026-12-09 | Review by Esra: NFRs renumbered to match the project plan (NFR-1 – NFR-4 taken from the plan; previous NFR-1 – NFR-6 are now NFR-5 – NFR-10); class diagram: firstRespondedAt, version, DeadlineCalculator; state diagram: note on T13/T14 | Sinem |
+| 0.2.2 | 2026-12-10 | Review by Aleyna: resolutionCategory added to Ticket in the class diagram (T7); enum name kept as Status (matches the code); section 10 links the transition table draft | Sinem |
