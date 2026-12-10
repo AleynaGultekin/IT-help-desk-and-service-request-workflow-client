@@ -39,9 +39,13 @@ public class Ticket {
     }
 
     public void resolve(Long technicianId){
-
+        if (!java.util.Objects.equals(technicianId, this.assigneeId)) {
+            throw new TransitionNotPermittedException(
+                        "Only the assigned technician can resolve this ticket."
+                );
+        }
     }
-    
+
     public String getDescription() {
         return description;
     }
