@@ -6,6 +6,8 @@ import java.util.Objects;
 
 public class Ticket {
 
+    private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
+
     private final String title;
     private final String description;
     private final String category;
@@ -52,9 +54,9 @@ public class Ticket {
                     "Only the assigned technician can resolve this ticket."
             );
         }
-        if (note == null || note.length() < 20) {
+        if (note == null || note.length() < MIN_RESOLUTION_NOTE_LENGTH) {
             throw new InvalidTicketInputException(
-                    "Resolution note must be at least 20 characters."
+                    "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
             );
         }
         this.resolutionNote = note;
