@@ -47,6 +47,7 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(overdue).isFalse();
     }
+
     @Test
     void criticalPriorityResponseDeadlineIsOneHourAfterCreation() {
         // Given

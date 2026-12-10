@@ -1,8 +1,8 @@
 
 package com.group9.helpdesk.ticket.domain;
 
-import java.time.Duration;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 
 public class DeadlineCalculator {
