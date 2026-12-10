@@ -30,6 +30,10 @@ public class Ticket {
         this.status = Status.ASSIGNED;
     }
 
+    public void start(Long technicianId){
+        this.status = Status.IN_PROGRESS;
+    }
+
     public String getTitle() {
         return title;
     }
