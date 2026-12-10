@@ -48,9 +48,45 @@ class TicketTest {
         // Act + Assert
         assertThrows(
                 TransitionNotPermittedException.class,
-                () -> ticket.resolve(otherTechnicianId)
+                () -> ticket.resolve(otherTechnicianId, "Replaced the toner cartridge", "Hardware")
         );
         assertEquals(Status.IN_PROGRESS, ticket.getStatus());
+    }
+
+    @Test
+    void noteShorterThan20CharactersIsRejectedAndStatusRemainsInProgress() {
+        // Arrange
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+        String shortNote = "a".repeat(19);
+
+        // Act + Assert
+        assertThrows(
+                InvalidTicketInputException.class,
+                () -> ticket.resolve(technicianId, shortNote, "Hardware")
+        );
+
+        assertEquals(Status.IN_PROGRESS, ticket.getStatus());
+    }
+
+    @Test
+    void noteWith20CharactersResolvesTicketAndStoresNoteAndCategory() {
+        // Arrange
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+        String note = "a".repeat(20);
+
+        // Act
+        ticket.resolve(technicianId, note, "Hardware");
+
+        // Assert
+        assertEquals(Status.RESOLVED, ticket.getStatus());
+        assertEquals(note, ticket.getResolutionNote());
+        assertEquals("Hardware", ticket.getResolutionCategory());
     }
 
     private Ticket newTicket() {

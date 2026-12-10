@@ -6,6 +6,8 @@ import java.util.Objects;
 
 public class Ticket {
 
+    private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
+
     private final String title;
     private final String description;
     private final String category;
@@ -46,12 +48,20 @@ public class Ticket {
         this.status = Status.IN_PROGRESS;
     }
 
-    public void resolve(Long technicianId) {
+    public void resolve(Long technicianId, String note, String resolutionCategory) {
         if (!Objects.equals(technicianId, this.assigneeId)) {
             throw new TransitionNotPermittedException(
                     "Only the assigned technician can resolve this ticket."
             );
         }
+        if (note == null || note.length() < MIN_RESOLUTION_NOTE_LENGTH) {
+            throw new InvalidTicketInputException(
+                    "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
+            );
+        }
+        this.resolutionNote = note;
+        this.resolutionCategory = resolutionCategory;
+        this.status = Status.RESOLVED;
     }
 
     public String getTitle() {
