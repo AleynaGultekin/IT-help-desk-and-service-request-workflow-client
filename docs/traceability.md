@@ -11,7 +11,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 | UR | Capability / story | System requirements | Status |
 | --- | --- | --- | --- |
-| UR-1 Create a ticket | C1 / HD-1 | SR-1, SR-2 | ⏳ |
+| UR-1 Create a ticket | C1 / HD-1 | SR-1, SR-2 | 🟡 |
 | UR-2 Follow own tickets | C1 / HD-1 | SR-3, SR-4 | ⏳ |
 | UR-3 Set priority | C2 / HD-2 | SR-5, SR-6, SR-14 | ⏳ |
 | UR-4 Assign a technician | C3 / HD-3, C4 / HD-4 | SR-7, SR-8, SR-19, SR-20 | 🟡 |
@@ -24,8 +24,8 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 | SR | Jira card | Test class / method | Commits | PR | Tag | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| SR-1 Create with status New + Clock time | Ticket creation API (Sinem, card to open); HD-67 (`createdAt` from Clock, Aleyna) | – | – | – | – | ⏳ |
-| SR-2 400 with invalid field names | same card | – | – | – | – | ⏳ |
+| SR-1 Create with status New + Clock time | HD-67 (domain), HD-78 (API) | `TicketCreationTest.newTicketHasStatusNewAndCreationTimeFromClock` | `6f52c23` (Red), `97cb311` (Green) | #38 | – | 🟡 – domain only; 201 from the API comes in HD-78 cycle 2 |
+| SR-2 400 with invalid field names | HD-78 | `TicketControllerTest.blankTitleIsRejectedWith400AndFieldName` | `8d888ce` (Red), `8acc794` (Green) | #40 | – | 🟡 – blank title only; other required fields planned as a parameterised test |
 | SR-3 Requester sees only own tickets | to open | – | – | – | – | ⏳ |
 | SR-4 403 for another requester's ticket | to open | – | – | – | – | ⏳ |
 | SR-5 Only manager sets priority | to open | – | – | – | – | ⏳ |
@@ -38,7 +38,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-12 Dashboard (manager all, technician own) | C6 / HD-6 (Esra, week 3) | – | – | – | – | ⏳ |
 | SR-13 Reopen reason + history | to open | – | – | – | – | ⏳ |
 | SR-14 Default Medium, recalculation | to open (Esra) | – | – | – | – | ⏳ |
-| SR-15 Deadline values per priority | HD-56 | `DeadlineCalculatorTest.highPriorityResponseDeadlineIsFourHoursAfterCreation` | `8988329` (Red), `19baf7d` (Green) | #25 | – | 🟡 – High first response only |
+| SR-15 Deadline values per priority | HD-56, HD-79 | `DeadlineCalculatorTest.highPriorityResponseDeadlineIsFourHoursAfterCreation`, `DeadlineCalculatorTest.criticalPriorityResponseDeadlineIsOneHourAfterCreation` | `8988329` / `19baf7d` (HD-56), `2f601a7` / `8d6d8f7` (HD-79) | #25, #42 | – | 🟡 – High and Critical first response only |
 | SR-16 Resolution note ≥ 20 + category | TDD #2 (Aleyna, card to open) | planned: 19 characters → 400, 20 → accepted | – | – | – | ⏳ |
 | SR-17 Cancel only while New, with reason | to open | – | – | – | – | ⏳ |
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
@@ -62,6 +62,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (10 Dec 2026)
 
-- System requirements: 1 ✅, 4 🟡, 15 ⏳ of 20.
+- System requirements: 1 ✅, 6 🟡, 13 ⏳ of 20.
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
-- Cards still to open: ticket creation API (SR-1 – SR-4), priority (SR-5, SR-6, SR-14), TDD #2 and #4, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
+- Cards still to open: ticket creation API cycle 2 and SR-3, SR-4 (HD-78 continues), priority (SR-5, SR-6, SR-14), TDD #2 and #4, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
