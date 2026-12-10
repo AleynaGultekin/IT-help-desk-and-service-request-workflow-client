@@ -259,7 +259,7 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 
 ## 10. Still to come (Week 2 → v1.0)
 
-Form-based specifications, decision table (draft: `docs/transition-permissions-draft.md`), detailed scenarios, traceability matrix.
+Form-based specifications, decision table (draft: `docs/transition-permissions-draft.md`), detailed scenarios. Traceability matrix: `docs/traceability.md` (draft, updated as cards are finished).
 
 ## 11. Change history
 
@@ -274,3 +274,4 @@ Form-based specifications, decision table (draft: `docs/transition-permissions-d
 | 0.3.1 | 2026-12-10 | SR-8: response codes for business-rule failures (400 for a too-short resolution note, 409 for reopen limit or window), agreed in the HD-62 review with Aleyna | Sinem |
 | 0.4 | 2026-12-10 | Requirements review 2: UR-5 (reopen reason, same window for the manager), new UR-7 (resolve) and UR-8 (cancel / close); SR-12 (deadlines on the dashboard) and SR-13 (reopen reason) updated; SR-16 – SR-18 added; A6 confirmed; On Hold pause recorded as future CR-2 (A5); all open questions answered | Sinem |
 | 0.4.1 | 2026-12-10 | Review by Aleyna: UR-6 verification covers dashboard visibility; UML state and use case diagrams show manager reopen and the reasons for cancel, reopen and force close | Sinem |
+| 0.4.2 | 2026-12-10 | Section 10: traceability matrix added as `docs/traceability.md` | Sinem |
