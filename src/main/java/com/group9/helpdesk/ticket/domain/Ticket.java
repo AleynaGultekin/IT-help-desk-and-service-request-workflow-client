@@ -46,7 +46,7 @@ public class Ticket {
         this.status = Status.IN_PROGRESS;
     }
 
-    public void resolve(Long technicianId) {
+    public void resolve(Long technicianId, String note, String resolutionCategory) {
         if (!Objects.equals(technicianId, this.assigneeId)) {
             throw new TransitionNotPermittedException(
                     "Only the assigned technician can resolve this ticket."
