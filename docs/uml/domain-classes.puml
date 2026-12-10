@@ -38,6 +38,7 @@ class Ticket {
     - category: String
     - contactInfo: String
     - resolutionNote: String
+    - resolutionCategory: String
     - status: Status
     - priority: Priority
     - createdAt: Instant

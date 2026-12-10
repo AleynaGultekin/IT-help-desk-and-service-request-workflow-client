@@ -14,13 +14,13 @@
 
 | Date | In Progress | Review | WIP total | Blocked cards | Note |
 |---|---|---|---|---|---|
-| 2026-12-03 | | | | | Fill in from the board at the end of the day |
+| 2026-12-03 | 0 | 0 | 0 | 0 | See WIP violations below for the 20/3 CSV violation during the day. |
 
 ## Weekly summary
 
 | Week | Dates | Throughput | Avg cycle time (days) | Max cycle time (days) | Avg WIP | Oldest open item (ID, age) | WIP violations |
 |---|---|---|---|---|---|---|---|
-| 1 | | | | | | | |
+| 1 | 2026-12-01 – 2026-12-07 | 21 | 0 (Jira: 49.97 min) | < 1 | 0 (end of day) | – | 1 |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
 | 4 | | | | | | | |
@@ -31,7 +31,9 @@
 
 | Card | Type | Entered In Progress | Entered Done | Cycle time (days) |
 |---|---|---|---|---|
-| | | | | |
+| HD-7 … HD-22, HD-45, HD-51–54 (21 cards) | Task (HD-52: Task) | 2026-12-03 | 2026-12-03 | 0 |
+
+**Cycle Time Source:** The average cycle time is based on Jira's *Reports → Cycle Time* chart, specifically the data point for December 3. All 21 Week 1 cards were both created and moved to Done on December 3, confirming that they were completed on the same day. Jira reports an average cycle time of 49.97 minutes, which is less than one day and is therefore represented as 0 days in the table. HD-7 and HD-8 are included in Jira's reported average; they are excluded only from calculations based on commit timestamps.
 
 ## WIP violations
 

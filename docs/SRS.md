@@ -235,7 +235,7 @@ Combined from interview notes (section 4), document analysis (section 5) and the
 
 ## 10. Still to come (Week 2 → v1.0)
 
-Form-based specifications, decision table, detailed scenarios, traceability matrix.
+Form-based specifications, decision table (draft: `docs/transition-permissions-draft.md`), detailed scenarios, traceability matrix.
 
 ## 11. Change history
 
@@ -245,3 +245,4 @@ Form-based specifications, decision table, detailed scenarios, traceability matr
 | 0.1.1 | 2026-12-03 | Review by Esra: UR-6 clarified (met deadlines are not overdue); open questions 8–9 added (deadline before priority is set, meaning of first response) | Sinem |
 | 0.2 | 2026-12-09 | Section 6 added: system requirements SR-1 – SR-12 and non-functional requirements NFR-1 – NFR-6; UR-6 now includes Technicians (dashboard access, as in C6); sections 6–10 renumbered to 7–11; UML drafts (state, class, use case) added in docs/uml/ | Sinem |
 | 0.2.1 | 2026-12-09 | Review by Esra: NFRs renumbered to match the project plan (NFR-1 – NFR-4 taken from the plan; previous NFR-1 – NFR-6 are now NFR-5 – NFR-10); class diagram: firstRespondedAt, version, DeadlineCalculator; state diagram: note on T13/T14 | Sinem |
+| 0.2.2 | 2026-12-10 | Review by Aleyna: resolutionCategory added to Ticket in the class diagram (T7); enum name kept as Status (matches the code); section 10 links the transition table draft | Sinem |
