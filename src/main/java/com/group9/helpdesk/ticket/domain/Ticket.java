@@ -38,6 +38,10 @@ public class Ticket {
         return title;
     }
 
+    public void resolve(Long technicianId){
+
+    }
+    
     public String getDescription() {
         return description;
     }
