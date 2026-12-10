@@ -1,9 +1,9 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 0.3 (reviewed with the client, Week 2)\
+**Version:** 0.4 (reviewed with the client, Week 2)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
-**Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`). The baseline (v1.0) follows when section 10 is complete.
+**Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). The baseline (v1.0) follows when section 10 is complete.
 
 ---
 
@@ -24,6 +24,7 @@ Students and staff of a university ask the IT unit for help by e-mail, phone or 
 | Interview 1 (simulated client) | `docs/elicitation/interview-1-notes.md`, `docs/elicitation/interview-1-answers-raw.md` |
 | Document analysis of university IT service levels | `docs/elicitation/document-analysis.md` |
 | Requirements review 1 (simulated client) | `docs/elicitation/requirements-review-1.md`, `docs/elicitation/review-1-answers-raw.md` |
+| Requirements review 2 (simulated client) | `docs/elicitation/requirements-review-2.md`, `docs/elicitation/review-2-answers-raw.md` |
 | Project proposal | `docs/proposal.md` |
 | Transition permission table (draft) | `docs/transition-permissions-draft.md` |
 
@@ -143,14 +144,14 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 ### UR-5 Reopen a resolved ticket
 | Field | Value |
 | --- | --- |
-| Statement | The requester or the IT Unit Manager shall be able to reopen a resolved ticket, at most 2 times in total, and only while the current time is not later than 7 days after resolution. |
+| Statement | The requester or the IT Unit Manager shall be able to reopen a resolved ticket with a reason, at most 2 times in total, and only while the current time is not later than 7 days after resolution. |
 | Type | User, functional |
 | Source | Interview Q22–Q26 (RC-9, D-4, D-5); transition table T12; document analysis DR-5; review 1 (F4, F5) |
 | Rationale | Problems sometimes come back (Q22), but a ticket must not stay open forever. |
 | Priority | Must |
 | Dependency | UR-4 |
-| Status | Confirmed by the client (review 1, F4). Whether the 7-day window also applies to the manager is still open. |
-| Version | 0.3 |
+| Status | Confirmed by the client (review 1, F4; review 2, G5, G8 – reason required, same window for the manager). |
+| Version | 0.4 |
 | Verification | Boundary tests with a fixed `Clock`: 3rd reopen rejected; reopen at exactly 7 days allowed, 1 second later rejected (TDD cycles #3, #4). |
 
 ### UR-6 See overdue tickets
@@ -165,6 +166,32 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Status | Confirmed by the client; deadline values in SR-15 (review 1, F1, F8) |
 | Version | 0.3 |
 | Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket. |
+
+### UR-7 Resolve a ticket
+| Field | Value |
+| --- | --- |
+| Statement | The assigned technician shall resolve a ticket by giving a resolution note of at least 20 characters and a resolution category. |
+| Type | User, functional |
+| Source | Project plan rule 2 (P2); interview Q19; transition table T7; review 2 (G2, G3) |
+| Rationale | The requester and the manager must understand what the problem was and how it was fixed (Q19, R2). |
+| Priority | Must |
+| Dependency | UR-4 |
+| Status | Confirmed by the client (review 2) |
+| Version | 0.4 |
+| Verification | Boundary test: a 19-character note is rejected with 400, a 20-character note is accepted (TDD #2, Aleyna). |
+
+### UR-8 Cancel or close a ticket
+| Field | Value |
+| --- | --- |
+| Statement | A requester shall be able to cancel their own ticket while it is New, giving a reason. After that, only the IT Unit Manager shall close a non-terminal ticket, giving a reason. |
+| Type | User, functional |
+| Source | Interview Q9, Q18; transition table T2, T11; review 1 (F7); review 2 (G4, G7) |
+| Rationale | The IT unit wants to know why a request is no longer needed (R3), and work that has started must not disappear without the manager knowing (R6). |
+| Priority | Must |
+| Dependency | UR-1, UR-4 |
+| Status | Confirmed by the client (review 2) |
+| Version | 0.4 |
+| Verification | Tests: requester cancels a New ticket with a reason; without a reason → 400; an Assigned ticket → 409; manager force close with a reason is recorded in the history. |
 
 ## 6. System requirements
 
@@ -183,10 +210,13 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-9 | The system shall reject any reopening attempt when a ticket has already been reopened twice, counting reopens by the requester and by the IT Unit Manager together. | UR-5 |
 | SR-10 | The system shall allow a resolved ticket to be reopened not later than 7 days after its resolution time, using the configured `Clock` as the time source. | UR-5 |
 | SR-11 | The system shall classify a ticket as overdue if its first-response or resolution deadline has passed and the corresponding obligation has not been fulfilled by that deadline. A ticket shall not be classified as overdue at the exact deadline time or if the corresponding obligation was fulfilled on or before the deadline. Resolved and Closed tickets shall not be classified as overdue for resolution. | UR-6 |
-| SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets. For an IT Unit Manager the dashboard shall include all tickets; for a Technician it shall include only the tickets assigned to that Technician. | UR-6 |
-| SR-13 | The system shall record every reopening in the ticket history, including the user who reopened the ticket and the time obtained from the configured `Clock`. | UR-5 |
+| SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets, with the deadlines of each ticket. For an IT Unit Manager the dashboard shall include all tickets; for a Technician it shall include only the tickets assigned to that Technician. | UR-6 |
+| SR-13 | The system shall require a non-empty reason for every reopening and shall record every reopening in the ticket history, including the user who reopened the ticket, the reason and the time obtained from the configured `Clock`. A reopen without a reason shall be rejected with HTTP 400 Bad Request. | UR-5 |
 | SR-14 | While a ticket has no priority, the system shall calculate its deadlines as for Medium priority. When the priority changes, the system shall recalculate both deadlines from the ticket's creation time using the new priority. | UR-6 |
 | SR-15 | The system shall calculate deadlines in calendar hours from the creation time: first response / resolution = Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h. | UR-6 |
+| SR-16 | The system shall allow the assigned technician to set an In Progress ticket to Resolved only with a resolution note of at least 20 characters and a resolution category; otherwise it shall return HTTP 400 Bad Request and leave the status unchanged. | UR-7 |
+| SR-17 | The system shall allow a requester to cancel their own ticket only while its status is New and only with a non-empty reason. A missing reason shall return HTTP 400 Bad Request; any other status shall return HTTP 409 Conflict. | UR-8 |
+| SR-18 | The system shall allow the IT Unit Manager to close any non-terminal ticket with a non-empty reason, and shall record the closing in the ticket history with the manager, the reason and the time obtained from the configured `Clock`. | UR-8 |
 
 ### Non-functional requirements
 
@@ -220,20 +250,12 @@ Each system requirement refines one user requirement. Times always come from the
 | A2 | A resolved ticket auto-closes 7 days after resolution | D-3, DR-4 | Yes |
 | A3 | At most 2 reopens, within 7 days | D-4, UR-5 | Confirmed; manager reopens count too (review 1, F4, F5) |
 | A4 | Deadlines use calendar hours | D-6, DR-8 | Confirmed (review 1, F1) |
-| A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Yes – client asked about it (review 1, F10); likely change request |
-| A6 | Resolution note of at least 20 characters | P2, T7 | Yes (open question 7) |
+| A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Client wants a pause (review 2, G1) – handled as change request CR-2 after the v1.0 baseline |
+| A6 | Resolution note of at least 20 characters | P2, T7 | Confirmed (review 2, G2) |
 
 ## 9. Open questions for the next client meeting
 
-Questions 1, 2, 4, 5, 6, 8 and 9 of SRS v0.2 were answered in requirements review 1 (`docs/elicitation/requirements-review-1.md`). Still open:
-
-1. Should the deadline clock pause while a ticket is On Hold? While waiting for a vendor?
-2. Minimum length for the resolution note (assumed 20 characters, A6)?
-3. Should cancelling a ticket require a reason?
-4. Should reopening a ticket require a reason?
-5. What exactly does a Technician see on the dashboard?
-6. After assignment, is a cancellation request handled by the manager's force close (T11) with a reason?
-7. Does the 7-day window also limit the manager's reopen?
+All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and 2. No open client questions for v1. The On Hold pause (review 2, G1) will be handled as change request CR-2.
 
 ## 10. Still to come (Week 2 → v1.0)
 
@@ -250,3 +272,4 @@ Form-based specifications, decision table (draft: `docs/transition-permissions-d
 | 0.2.2 | 2026-12-10 | Review by Aleyna: resolutionCategory added to Ticket in the class diagram (T7); enum name kept as Status (matches the code); section 10 links the transition table draft | Sinem |
 | 0.3 | 2026-12-10 | Requirements review 1 with the client role-player: UR-5 (manager reopen, shared limit), UR-6 and SR-12 (technicians see only their tickets), SR-9 updated; SR-13 – SR-15 added (reopen history, default Medium and recalculation, deadline values); glossary and assumptions A1, A3, A4 confirmed; open questions replaced | Sinem |
 | 0.3.1 | 2026-12-10 | SR-8: response codes for business-rule failures (400 for a too-short resolution note, 409 for reopen limit or window), agreed in the HD-62 review with Aleyna | Sinem |
+| 0.4 | 2026-12-10 | Requirements review 2: UR-5 (reopen reason, same window for the manager), new UR-7 (resolve) and UR-8 (cancel / close); SR-12 (deadlines on the dashboard) and SR-13 (reopen reason) updated; SR-16 – SR-18 added; A6 confirmed; On Hold pause recorded as future CR-2 (A5); all open questions answered | Sinem |
