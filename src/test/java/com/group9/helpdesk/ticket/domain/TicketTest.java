@@ -26,6 +26,7 @@ class TicketTest {
         assertEquals(Status.ASSIGNED, ticket.getStatus());
         assertEquals(technicianId, ticket.getAssigneeId());
     }
+    
     @Test
     void assignedTechnicianStartsWorkAndStatusChangesToInProgress() {
         // Arrange
