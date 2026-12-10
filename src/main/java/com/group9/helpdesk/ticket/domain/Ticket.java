@@ -1,8 +1,8 @@
 package com.group9.helpdesk.ticket.domain;
-import java.util.Objects;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Objects;
 
 public class Ticket {
 
@@ -37,25 +37,25 @@ public class Ticket {
         return ticket;
     }
 
-    public void assign(Long technicianId){
+    public void assign(Long technicianId) {
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
     }
 
-    public void start(Long technicianId){
+    public void start(Long technicianId) {
         this.status = Status.IN_PROGRESS;
+    }
+
+    public void resolve(Long technicianId) {
+        if (!Objects.equals(technicianId, this.assigneeId)) {
+            throw new TransitionNotPermittedException(
+                    "Only the assigned technician can resolve this ticket."
+            );
+        }
     }
 
     public String getTitle() {
         return title;
-    }
-
-    public void resolve(Long technicianId){
-        if (!Objects.equals(technicianId, this.assigneeId)) {
-            throw new TransitionNotPermittedException(
-                        "Only the assigned technician can resolve this ticket."
-                );
-        }
     }
 
     public String getDescription() {
