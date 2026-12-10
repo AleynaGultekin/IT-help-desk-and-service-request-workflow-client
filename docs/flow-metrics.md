@@ -40,6 +40,7 @@
 | Date | Column | Count / limit | Card | Reason | Discussed in meeting |
 |---|---|---|---|---|---|
 | 2026-12-03 | In Progress | 20 / 3 | HD-23 … HD-44 | Tooling error, not real work: the backlog CSV was imported twice and the duplicate set landed in In Progress. Duplicates were deleted the same day; HD-1 … HD-22 kept. | Next team meeting (Thu) |
+| 2026-12-09 | Review | 4 / 2 | HD-62, HD-63, HD-66, HD-69 | Three PRs waited for review in the evening while one reviewer (Sinem) was unavailable; HD-69 was moved in before merging so its history shows Review. Back within the limit on 10 Dec (HD-63, HD-69 merged on 9 Dec, HD-62 on 10 Dec). | Thursday 10 Dec (agenda: Review bottleneck) |
 
 ## Bottlenecks and improvements
 
