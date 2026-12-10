@@ -75,7 +75,7 @@ Based on S1 and S4, adapted to our four priority levels. Calendar hours, as deci
 | Medium | 8 hours | 3 days |
 | Low | 24 hours | 5 days |
 
-Status: **proposal – to be confirmed with the client.**
+Status: **superseded.** In requirements review 1 (10 Dec 2026) the client chose the project plan values instead: Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h (SRS SR-15).
 
 ## 5. Questions for the next client meeting
 
