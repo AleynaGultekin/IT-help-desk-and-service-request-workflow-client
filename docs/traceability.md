@@ -24,8 +24,8 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 | SR | Jira card | Test class / method | Commits | PR | Tag | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| SR-1 Create with status New + Clock time | HD-67 (domain), HD-78 (API) | `TicketCreationTest.newTicketHasStatusNewAndCreationTimeFromClock` | `6f52c23` (Red), `97cb311` (Green) | #NN | – | 🟡 – domain only; 201 from the API comes in HD-78 cycle 2 |
-| SR-2 400 with invalid field names | HD-78 | `TicketControllerTest.blankTitleIsRejectedWith400AndFieldName` | `8d888ce` (Red), `8acc794` (Green) | #NN | – | 🟡 – blank title only; other required fields planned as a parameterised test |
+| SR-1 Create with status New + Clock time | HD-67 (domain), HD-78 (API) | `TicketCreationTest.newTicketHasStatusNewAndCreationTimeFromClock` | `6f52c23` (Red), `97cb311` (Green) | #38 | – | 🟡 – domain only; 201 from the API comes in HD-78 cycle 2 |
+| SR-2 400 with invalid field names | HD-78 | `TicketControllerTest.blankTitleIsRejectedWith400AndFieldName` | `8d888ce` (Red), `8acc794` (Green) | #40 | – | 🟡 – blank title only; other required fields planned as a parameterised test |
 | SR-3 Requester sees only own tickets | to open | – | – | – | – | ⏳ |
 | SR-4 403 for another requester's ticket | to open | – | – | – | – | ⏳ |
 | SR-5 Only manager sets priority | to open | – | – | – | – | ⏳ |
