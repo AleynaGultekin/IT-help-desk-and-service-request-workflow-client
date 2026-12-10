@@ -71,6 +71,24 @@ class TicketTest {
         assertEquals(Status.IN_PROGRESS, ticket.getStatus());
     }
 
+    @Test
+    void noteWith20CharactersResolvesTicketAndStoresNoteAndCategory() {
+        // Arrange
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+        String note = "a".repeat(20);
+
+        // Act
+        ticket.resolve(technicianId, note, "Hardware");
+
+        // Assert
+        assertEquals(Status.RESOLVED, ticket.getStatus());
+        assertEquals(note, ticket.getResolutionNote());
+        assertEquals("Hardware", ticket.getResolutionCategory());
+    }
+
     private Ticket newTicket() {
         return new Ticket(
                 "Printer broken",
