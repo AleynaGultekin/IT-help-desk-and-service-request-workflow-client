@@ -1,5 +1,8 @@
 package com.group9.helpdesk.ticket.domain;
 
+import java.time.Clock;
+import java.time.Instant;
+
 public class Ticket {
 
     private final String title;
@@ -14,6 +17,7 @@ public class Ticket {
     private String resolutionNote;
     private String resolutionCategory;
     private int reopenCount;
+    private Instant createdAt;
 
     public Ticket(String title, String description, String category,
                   String contactInfo, Long requesterId) {
@@ -23,6 +27,12 @@ public class Ticket {
         this.contactInfo = contactInfo;
         this.requesterId = requesterId;
         this.status = Status.NEW;
+    }
+
+    public static Ticket create(String title, String description, String category,
+                                String contactInfo, Long requesterId, Clock clock) {
+        Ticket ticket = new Ticket(title, description, category, contactInfo, requesterId);
+        return ticket; // not implemented yet: createdAt is not set
     }
 
     public void assign(Long technicianId){
@@ -76,5 +86,9 @@ public class Ticket {
 
     public int getReopenCount() {
         return reopenCount;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 }
