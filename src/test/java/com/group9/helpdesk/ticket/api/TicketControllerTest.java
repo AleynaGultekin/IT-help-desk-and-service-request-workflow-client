@@ -37,4 +37,23 @@ class TicketControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.title").exists());
     }
+
+    @Test
+    void validTicketIsCreatedWith201StatusNewAndCreationTimeFromClock() throws Exception {
+        // Given
+        String body = """
+                {"title": "Projector broken", "description": "Projector in B-204 does not turn on",
+                 "category": "Hardware", "contactInfo": "ayse@example.com"}
+                """;
+
+        // When / Then
+        mockMvc.perform(post("/api/tickets")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("Projector broken"))
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.createdAt").value("2026-12-10T10:00:00Z"));
+    }
 }
