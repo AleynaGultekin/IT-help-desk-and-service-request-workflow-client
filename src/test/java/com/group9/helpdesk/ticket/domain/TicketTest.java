@@ -26,4 +26,24 @@ class TicketTest {
         assertEquals(Status.ASSIGNED, ticket.getStatus());
         assertEquals(technicianId, ticket.getAssigneeId());
     }
+    @Test
+    void assignedTechnicianStartsWorkAndStatusChangesToInProgress() {
+        // Arrange
+        Ticket ticket = new Ticket(
+                "Printer broken",
+                "Printer does not work",
+                "Hardware",
+                "test@example.com",
+                1L
+        );
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+
+        // Act
+        ticket.start(technicianId);
+
+        // Assert
+        assertEquals(Status.IN_PROGRESS, ticket.getStatus());
+        assertEquals(technicianId, ticket.getAssigneeId());
+    }
 }
