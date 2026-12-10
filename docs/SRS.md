@@ -165,7 +165,7 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Dependency | UR-3 (deadlines depend on priority) |
 | Status | Confirmed by the client; deadline values in SR-15 (review 1, F1, F8) |
 | Version | 0.3 |
-| Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket. |
+| Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket; a Technician sees only tickets assigned to them, the IT Unit Manager sees all tickets (SR-12). |
 
 ### UR-7 Resolve a ticket
 | Field | Value |
@@ -273,3 +273,4 @@ Form-based specifications, decision table (draft: `docs/transition-permissions-d
 | 0.3 | 2026-12-10 | Requirements review 1 with the client role-player: UR-5 (manager reopen, shared limit), UR-6 and SR-12 (technicians see only their tickets), SR-9 updated; SR-13 – SR-15 added (reopen history, default Medium and recalculation, deadline values); glossary and assumptions A1, A3, A4 confirmed; open questions replaced | Sinem |
 | 0.3.1 | 2026-12-10 | SR-8: response codes for business-rule failures (400 for a too-short resolution note, 409 for reopen limit or window), agreed in the HD-62 review with Aleyna | Sinem |
 | 0.4 | 2026-12-10 | Requirements review 2: UR-5 (reopen reason, same window for the manager), new UR-7 (resolve) and UR-8 (cancel / close); SR-12 (deadlines on the dashboard) and SR-13 (reopen reason) updated; SR-16 – SR-18 added; A6 confirmed; On Hold pause recorded as future CR-2 (A5); all open questions answered | Sinem |
+| 0.4.1 | 2026-12-10 | Review by Aleyna: UR-6 verification covers dashboard visibility; UML state and use case diagrams show manager reopen and the reasons for cancel, reopen and force close | Sinem |
