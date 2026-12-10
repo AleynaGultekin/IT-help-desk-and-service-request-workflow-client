@@ -1,0 +1,114 @@
+package com.group9.helpdesk.ticket.domain;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Objects;
+
+public class Ticket {
+
+    private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
+
+    private final String title;
+    private final String description;
+    private final String category;
+    private final String contactInfo;
+    private final Long requesterId;
+
+    private Status status;
+    private Priority priority;
+    private Long assigneeId;
+    private String resolutionNote;
+    private String resolutionCategory;
+    private int reopenCount;
+    private Instant createdAt;
+
+    public Ticket(String title, String description, String category,
+                  String contactInfo, Long requesterId) {
+        this.title = title;
+        this.description = description;
+        this.category = category;
+        this.contactInfo = contactInfo;
+        this.requesterId = requesterId;
+        this.status = Status.NEW;
+    }
+
+    public static Ticket create(String title, String description, String category,
+                                String contactInfo, Long requesterId, Clock clock) {
+        Ticket ticket = new Ticket(title, description, category, contactInfo, requesterId);
+        ticket.createdAt = clock.instant();
+        return ticket;
+    }
+
+    public void assign(Long technicianId) {
+        this.assigneeId = technicianId;
+        this.status = Status.ASSIGNED;
+    }
+
+    public void start(Long technicianId) {
+        this.status = Status.IN_PROGRESS;
+    }
+
+    public void resolve(Long technicianId, String note, String resolutionCategory) {
+        if (!Objects.equals(technicianId, this.assigneeId)) {
+            throw new TransitionNotPermittedException(
+                    "Only the assigned technician can resolve this ticket."
+            );
+        }
+        if (note == null || note.length() < MIN_RESOLUTION_NOTE_LENGTH) {
+            throw new InvalidTicketInputException(
+                    "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
+            );
+        }
+        this.resolutionNote = note;
+        this.resolutionCategory = resolutionCategory;
+        this.status = Status.RESOLVED;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public String getContactInfo() {
+        return contactInfo;
+    }
+
+    public Long getRequesterId() {
+        return requesterId;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public Long getAssigneeId() {
+        return assigneeId;
+    }
+
+    public String getResolutionNote() {
+        return resolutionNote;
+    }
+
+    public String getResolutionCategory() {
+        return resolutionCategory;
+    }
+
+    public int getReopenCount() {
+        return reopenCount;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+}
