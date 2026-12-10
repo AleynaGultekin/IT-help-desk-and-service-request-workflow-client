@@ -33,7 +33,7 @@ public class Ticket {
                                 String contactInfo, Long requesterId, Clock clock) {
         Ticket ticket = new Ticket(title, description, category, contactInfo, requesterId);
         ticket.createdAt = clock.instant();
-        return ticket; 
+        return ticket;
     }
 
     public void assign(Long technicianId){
