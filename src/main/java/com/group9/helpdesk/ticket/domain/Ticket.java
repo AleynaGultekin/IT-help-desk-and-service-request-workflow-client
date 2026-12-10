@@ -52,6 +52,11 @@ public class Ticket {
                     "Only the assigned technician can resolve this ticket."
             );
         }
+        if (note == null || note.length() < 20) {
+            throw new InvalidTicketInputException(
+                    "Resolution note must be at least 20 characters."
+            );
+        }
     }
 
     public String getTitle() {
