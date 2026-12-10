@@ -32,7 +32,8 @@ public class Ticket {
     public static Ticket create(String title, String description, String category,
                                 String contactInfo, Long requesterId, Clock clock) {
         Ticket ticket = new Ticket(title, description, category, contactInfo, requesterId);
-        return ticket; // not implemented yet: createdAt is not set
+        ticket.createdAt = clock.instant();
+        return ticket; 
     }
 
     public void assign(Long technicianId){
