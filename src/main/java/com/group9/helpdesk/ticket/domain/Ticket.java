@@ -29,9 +29,9 @@ public class Ticket {
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
     }
-    
-    public void start(Long technicianId){
 
+    public void start(Long technicianId){
+        this.status = Status.IN_PROGRESS;
     }
 
     public String getTitle() {
