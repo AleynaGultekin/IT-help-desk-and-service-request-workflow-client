@@ -57,6 +57,9 @@ public class Ticket {
                     "Resolution note must be at least 20 characters."
             );
         }
+        this.resolutionNote = note;
+        this.resolutionCategory = resolutionCategory;
+        this.status = Status.RESOLVED;
     }
 
     public String getTitle() {
