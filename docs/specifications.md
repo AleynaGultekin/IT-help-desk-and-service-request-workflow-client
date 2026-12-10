@@ -1,0 +1,73 @@
+# Specifications and Scenarios
+
+> Owner: Sinem Tanrıver. Part of SRS v1.0 (`docs/SRS.md`, section 10).
+> Inputs: SRS v0.4 (UR-1 – UR-8, SR-1 – SR-20), decision table `docs/transition-permissions-draft.md` v0.5, project plan rules.
+> All times come from the injected `Clock` (NFR-9). Times in examples are UTC.
+
+## 1. Form-based specification: Change ticket status
+
+| Field | Value |
+| --- | --- |
+| Function | Change ticket status |
+| Description | Moves a ticket from its current status to a target status, if the actor is allowed to and the business rules are met. Covers T1 – T16 of the decision table; reopen (T12) is specified in detail in section 2. |
+| Inputs | Ticket id; target status; the authenticated user (id and role); extra data for some transitions: assignee id (T1, T3, T15, T16), resolution note and category (T7), reason (T2, T11, T12). |
+| Source | A request from a requester, technician or manager; the scheduler for auto-close (T10). |
+| Outputs | Success: the updated ticket (status, assignee, timestamps). Failure: HTTP 400, 403 or 409 with a message; nothing changes. |
+| Destination | The caller; the ticket history. |
+| Action | 1. **403** if the actor has no ✅ row with this target status in the decision table, or lacks the required relation (requester not the owner, technician not the assignee) – SR-8, SR-19. 2. **409** if the transition is not valid from the current status – SR-8. 3. **400** if required input is missing or invalid: resolution note under 20 characters or no category (SR-16), empty reason (SR-13, SR-17, SR-18). 4. **409** if a business rule on the ticket's state fails (reopen limit or window – section 2). 5. Otherwise set the new status and the related fields: assignee and first-response time on assignment (glossary "First response"), resolution time on Resolved. 6. Record the change in the history with the user, the reason (if any) and the `Clock` time. |
+| Requires | Decision table v0.5; `Clock`; the ticket's version number for concurrent updates (SR-20). |
+| Pre-condition | The user is authenticated (otherwise 401, NFR-8). The ticket exists. |
+| Post-condition | Success: status = target status, one new history entry. Failure: status, fields and history unchanged. |
+| Side effects | Assignment meets the first-response deadline (SR-11). A priority change recalculates both deadlines (SR-14). |
+| Requirements | SR-7, SR-8, SR-11, SR-16 – SR-20; NFR-2 |
+
+## 2. Form-based specification: Reopen ticket
+
+| Field | Value |
+| --- | --- |
+| Function | Reopen ticket (T12) |
+| Description | Moves a Resolved ticket back to Assigned because the problem is not solved. |
+| Inputs | Ticket id; reason (text); the authenticated user. |
+| Source | The requester who owns the ticket, or the IT Unit Manager. |
+| Outputs | Success: the ticket with status Assigned and the new reopen count. Failure: HTTP 400, 403 or 409; nothing changes. |
+| Destination | The caller; the ticket history. |
+| Action | Checks in this order (team decision, same order as section 1): 1. **403** if the user is neither the owner nor the manager. 2. **409** if the status is not Resolved. 3. **400** if the reason is empty (SR-13). 4. **409** if the ticket has already been reopened twice (SR-9). 5. **409** if `now > resolvedAt + 7 days` (SR-10) – exactly 7 days is still allowed. 6. Otherwise set the status to Assigned (the previous assignee stays assigned), add 1 to the reopen count and record the reopen in the history with the user, the reason and the `Clock` time (SR-13). |
+| Requires | `ReopenPolicy` (limit of 2), `Clock`. |
+| Pre-condition | Status is Resolved; `resolvedAt` is set. |
+| Post-condition | Success: status Assigned, reopen count + 1, one history entry. Failure: everything unchanged. |
+| Side effects | After the next resolution, the 7-day window starts again from the new `resolvedAt` (assumption, see scenario 2). |
+| Requirements | UR-5; SR-8, SR-9, SR-10, SR-13 |
+
+## 3. Decision table
+
+The transition decision table (role × current status × target status) is kept in `docs/transition-permissions-draft.md` (v0.5, owner Aleyna). It drives the parameterised permission test (NFR-2, SR-8).
+
+## 4. Scenarios
+
+### Scenario 1 – Normal flow (create → resolve → close)
+
+| Part | Description |
+| --- | --- |
+| Initial state | Requester Ayşe, Technician Mert and Manager Deniz exist. |
+| Normal flow | 1. Mon 10:00 – Ayşe creates a ticket "Projector in B-204 does not turn on" → status New; deadlines calculated as Medium until a priority is set (SR-1, SR-14). 2. 10:20 – Deniz sets the priority to High → deadlines recalculated from 10:00: first response 14:00, resolution Tue 10:00 (SR-15). 3. 11:00 – Deniz assigns Mert → status Assigned; first response met (11:00 ≤ 14:00). 4. 11:30 – Mert starts work → In Progress. 5. Tue 09:00 – Mert resolves with the note "Replaced the lamp; tested with a laptop" and category "Hardware" → Resolved before the 10:00 deadline. 6. Tue 12:00 – Ayşe confirms → Closed. |
+| What can go wrong | At step 5 a note of 12 characters → 400, status stays In Progress (SR-16). At step 5 another technician tries to resolve → 403 (SR-19). At step 6 Ayşe does nothing → the ticket auto-closes at 09:00:01 on the following Tuesday, 7 days after resolution (T10). |
+| Final state | Closed; the history contains every step with user and time; the ticket was never overdue. |
+
+### Scenario 2 – Reopen limit exceeded
+
+| Part | Description |
+| --- | --- |
+| Initial state | A ticket owned by Ayşe, assigned to Mert, resolved on 1 Dec 10:00, reopen count 0. |
+| Normal flow | 1. 2 Dec – Ayşe reopens with the reason "Wi-Fi drops again" → Assigned, count 1. 2. 3 Dec 10:00 – Mert resolves again. 3. 4 Dec – Deniz (manager) reopens with a reason → Assigned, count 2 (manager reopens count, SR-9). 4. 5 Dec 10:00 – Mert resolves again. 5. 6 Dec – Ayşe tries a third reopen → **409**, status stays Resolved, count stays 2. |
+| What can go wrong | Reopen without a reason → 400 (SR-13). Reopen on 12 Dec 10:00:01 (more than 7 days after 5 Dec 10:00) → 409 (SR-10). |
+| Final state | Resolved; auto-close at 12 Dec 10:00:01 (T10). Ayşe must open a new ticket if the problem comes back. |
+| Assumption | The 7-day window counts from the latest resolution. To confirm in the next client review. |
+
+### Scenario 3 – Deadline missed and concurrent assignment
+
+| Part | Description |
+| --- | --- |
+| Initial state | A Medium ticket created at 09:00 → first-response deadline 17:00 (SR-15). Managers Deniz and Ece are both logged in. |
+| Normal flow | 1. 17:00:00 – no one has assigned it; the ticket is **not** overdue yet (SR-11). 2. 17:00:01 – the ticket is overdue and appears in the overdue list of the manager's dashboard (SR-11, SR-12). 3. 17:30 – Deniz and Ece assign it at the same moment, Deniz to Mert and Ece to Selin. Both requests read version 1. Deniz's update is saved first (version 2) → Assigned to Mert. Ece's update fails → **409** and nothing changes (SR-20). |
+| What can go wrong | Ece retries after reloading → it becomes a reassignment (T3), which is allowed for a manager. |
+| Final state | Assigned to Mert; exactly one assignment entry in the history; the first-response deadline stays recorded as missed (assigned at 17:30 > 17:00). |

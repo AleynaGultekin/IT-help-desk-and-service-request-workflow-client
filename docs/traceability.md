@@ -2,7 +2,7 @@
 
 > Owner: Sinem Tanrıver. Status: **draft for SRS v1.0**, updated as cards are finished.
 > Chain (project plan): Requirement → Jira card → test class / method → commit / PR → release tag.
-> Requirements: `docs/SRS.md` v0.4. Stories HD-1 – HD-6 are capabilities C1 – C6 (SRS section 2.1).
+> Requirements: `docs/SRS.md` v1.0 (baseline). Stories HD-1 – HD-6 are capabilities C1 – C6 (SRS section 2.1).
 > Release tags: none yet – `v0.1` is planned for the end of week 2 (project plan), `v0.2` for week 4. The Tag column is filled when a tag is created.
 
 Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
@@ -14,7 +14,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | UR-1 Create a ticket | C1 / HD-1 | SR-1, SR-2 | ⏳ |
 | UR-2 Follow own tickets | C1 / HD-1 | SR-3, SR-4 | ⏳ |
 | UR-3 Set priority | C2 / HD-2 | SR-5, SR-6, SR-14 | ⏳ |
-| UR-4 Assign a technician | C3 / HD-3, C4 / HD-4 | SR-7, SR-8, SR-19 | 🟡 |
+| UR-4 Assign a technician | C3 / HD-3, C4 / HD-4 | SR-7, SR-8, SR-19, SR-20 | 🟡 |
 | UR-5 Reopen a resolved ticket | C4 / HD-4 | SR-9, SR-10, SR-13 | 🟡 |
 | UR-6 See overdue tickets | C5 / HD-5, C6 / HD-6 | SR-11, SR-12, SR-14, SR-15 | 🟡 |
 | UR-7 Resolve a ticket | C4 / HD-4 | SR-16, SR-19 | ⏳ |
@@ -43,6 +43,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-17 Cancel only while New, with reason | to open | – | – | – | – | ⏳ |
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
 | SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by TE-other → 403, TDD #1) | planned | – | – | – | ⏳ |
+| SR-20 Concurrent updates → second gets 409 | Optimistic locking card (Aleyna, CR-3 concurrency test in week 4) | planned: two managers assign at once (scenario 3) | – | – | – | ⏳ |
 
 ## 3. Non-functional requirements
 
@@ -61,6 +62,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (10 Dec 2026)
 
-- System requirements: 1 ✅, 3 🟡, 15 ⏳ of 19.
+- System requirements: 1 ✅, 3 🟡, 16 ⏳ of 20.
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
 - Cards still to open: ticket creation API (SR-1 – SR-4), priority (SR-5, SR-6, SR-14), TDD #2 and #4, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
