@@ -1,5 +1,7 @@
+
 package com.group9.helpdesk.ticket.api;
 
+import com.group9.helpdesk.ticket.domain.Ticket;
 import jakarta.validation.Valid;
 import java.time.Clock;
 
@@ -22,7 +24,21 @@ public class TicketController {
 
     @PostMapping
     public ResponseEntity<TicketResponse> create(@Valid @RequestBody CreateTicketRequest request) {
-        TicketResponse response = new TicketResponse(request.title(), null, null); // not implemented yet: no Ticket is created
+        Ticket ticket = Ticket.create(
+                request.title(),
+                request.description(),
+                request.category(),
+                request.contactInfo(),
+                null,
+                clock
+        );
+
+        TicketResponse response = new TicketResponse(
+                ticket.getTitle(),
+                ticket.getStatus(),
+                ticket.getCreatedAt()
+        );
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
