@@ -21,6 +21,8 @@ class HealthEndpointTest {
     void healthEndpointIsReachableWithoutLogin() {
         // Given: a request without any login
         // When / Then
-        assertThat(mvc.get().uri("/actuator/health")).hasStatusOk();
+        assertThat(mvc.get().uri("/actuator/health"))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.status").isEqualTo("UP");
     }
 }
