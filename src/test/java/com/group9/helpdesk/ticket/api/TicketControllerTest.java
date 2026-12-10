@@ -2,6 +2,7 @@ package com.group9.helpdesk.ticket.api;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -55,5 +56,25 @@ class TicketControllerTest {
                 .andExpect(jsonPath("$.title").value("Projector broken"))
                 .andExpect(jsonPath("$.status").value("NEW"))
                 .andExpect(jsonPath("$.createdAt").value("2026-12-10T10:00:00Z"));
+    }
+
+    @Test
+    void invalidRequestIsReturnedAsProblemDetail() throws Exception {
+        // Given
+        String body = """
+                {"title": "", "description": "Projector in B-204 does not turn on",
+                 "category": "Hardware", "contactInfo": "ayse@example.com"}
+                """;
+
+        // When / Then
+        mockMvc.perform(post("/api/tickets")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.title").value("Bad Request"))
+                .andExpect(jsonPath("$.errors.title").exists());
     }
 }
