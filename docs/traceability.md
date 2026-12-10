@@ -1,0 +1,66 @@
+# Traceability Matrix
+
+> Owner: Sinem Tanrıver. Status: **draft for SRS v1.0**, updated as cards are finished.
+> Chain (project plan): Requirement → Jira card → test class / method → commit / PR → release tag.
+> Requirements: `docs/SRS.md` v0.4. Stories HD-1 – HD-6 are capabilities C1 – C6 (SRS section 2.1).
+> Release tags: none yet – `v0.1` is planned for the end of week 2 (project plan), `v0.2` for week 4. The Tag column is filled when a tag is created.
+
+Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
+
+## 1. User requirements
+
+| UR | Capability / story | System requirements | Status |
+| --- | --- | --- | --- |
+| UR-1 Create a ticket | C1 / HD-1 | SR-1, SR-2 | ⏳ |
+| UR-2 Follow own tickets | C1 / HD-1 | SR-3, SR-4 | ⏳ |
+| UR-3 Set priority | C2 / HD-2 | SR-5, SR-6, SR-14 | ⏳ |
+| UR-4 Assign a technician | C3 / HD-3, C4 / HD-4 | SR-7, SR-8, SR-19 | 🟡 |
+| UR-5 Reopen a resolved ticket | C4 / HD-4 | SR-9, SR-10, SR-13 | 🟡 |
+| UR-6 See overdue tickets | C5 / HD-5, C6 / HD-6 | SR-11, SR-12, SR-14, SR-15 | 🟡 |
+| UR-7 Resolve a ticket | C4 / HD-4 | SR-16, SR-19 | ⏳ |
+| UR-8 Cancel or close a ticket | C4 / HD-4 | SR-17, SR-18 | ⏳ |
+
+## 2. System requirements
+
+| SR | Jira card | Test class / method | Commits | PR | Tag | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| SR-1 Create with status New + Clock time | Ticket creation API (Sinem, card to open); HD-67 (`createdAt` from Clock, Aleyna) | – | – | – | – | ⏳ |
+| SR-2 400 with invalid field names | same card | – | – | – | – | ⏳ |
+| SR-3 Requester sees only own tickets | to open | – | – | – | – | ⏳ |
+| SR-4 403 for another requester's ticket | to open | – | – | – | – | ⏳ |
+| SR-5 Only manager sets priority | to open | – | – | – | – | ⏳ |
+| SR-6 Priority history | to open | – | – | – | – | ⏳ |
+| SR-7 Manager assigns, status Assigned | HD-69 | `TicketTest.assignTechnicianSetsStatusAndAssignee` | `1427d6a` (Red), `70f681d` (Green) | #31 | – | 🟡 – role check and technician-only check not tested yet |
+| SR-8 403 / 409 / 400 rules | HD-62 (decision table), HD-64 (TDD #1, Aleyna) | planned: T7 by TE-other → 403 (HD-64); later parameterised test over the decision table | – | #27 (table) | – | ⏳ |
+| SR-9 Max 2 reopens | HD-55 | `ReopenPolicyTest.canReopenOnlyBelowLimit` (0, 1 allowed; 2 rejected) | `5db6b39` (Red), `54245c9` (Green), `9bffcff` (Refactor) | #22 | – | ✅ domain rule; not yet wired to the reopen transition |
+| SR-10 Reopen within 7 days | TDD #4 (Sinem, card to open) | planned: exactly 7 days allowed, +1 s rejected | – | – | – | ⏳ |
+| SR-11 Overdue only after an unmet deadline | HD-56 | `DeadlineCalculatorTest.highPriorityTicketIsOverdueOneSecondAfterResponseDeadline`, `…IsNotOverdueExactlyAtResponseDeadline` | `a0e4000` (Red), `dee5026` (Green), `49f46c3` (guard), `db0dd67` (Refactor) | #25 | – | 🟡 – first response only; "met before the deadline" not tested yet |
+| SR-12 Dashboard (manager all, technician own) | C6 / HD-6 (Esra, week 3) | – | – | – | – | ⏳ |
+| SR-13 Reopen reason + history | to open | – | – | – | – | ⏳ |
+| SR-14 Default Medium, recalculation | to open (Esra) | – | – | – | – | ⏳ |
+| SR-15 Deadline values per priority | HD-56 | `DeadlineCalculatorTest.highPriorityResponseDeadlineIsFourHoursAfterCreation` | `8988329` (Red), `19baf7d` (Green) | #25 | – | 🟡 – High first response only |
+| SR-16 Resolution note ≥ 20 + category | TDD #2 (Aleyna, card to open) | planned: 19 characters → 400, 20 → accepted | – | – | – | ⏳ |
+| SR-17 Cancel only while New, with reason | to open | – | – | – | – | ⏳ |
+| SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
+| SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by TE-other → 403, TDD #1) | planned | – | – | – | ⏳ |
+
+## 3. Non-functional requirements
+
+| NFR | Jira card | Verification | Evidence | Status |
+| --- | --- | --- | --- | --- |
+| NFR-1 Dashboard p95 < 500 ms | C6 / HD-6, week 3 measurement (Esra) | Load test, 5,000 tickets, 20 concurrent requests | – | ⏳ |
+| NFR-2 403 for every unauthorised transition | HD-62 (table), parameterised test later | One test over every cell of the decision table | – | ⏳ |
+| NFR-3 Usability, 4 of 5 users in 2 min | Week 5 (Sinem) | Task card with students from another group | – | ⏳ |
+| NFR-4 Health UP within 60 s | HD-12 (Compose), HD-68 (Dockerfile); measurement week 3 (Esra) | Clean machine, README steps | – | ⏳ |
+| NFR-5 Create ≤ 1 s (p95) | with the ticket creation API | Testcontainers integration test | – | ⏳ |
+| NFR-6 List ≤ 1 s (p95) | to open | Testcontainers integration test | – | ⏳ |
+| NFR-7 BCrypt passwords | Security card (Aleyna, week 3) | Test on the stored hash | – | ⏳ |
+| NFR-8 401 without credentials | Security card (Aleyna, week 3) | Integration test | – | ⏳ |
+| NFR-9 Injectable Clock | HD-9 | `HelpdeskApplicationTests.contextLoadsAndProvidesUtcClock`; every time test uses `Clock.fixed` | `987d751`, PR #3 | ✅ |
+| NFR-10 80% domain coverage (JaCoCo) | JaCoCo card (Esra) | JaCoCo report in CI | – | ⏳ |
+
+## 4. Summary (10 Dec 2026)
+
+- System requirements: 1 ✅, 3 🟡, 15 ⏳ of 19.
+- Non-functional requirements: 1 ✅, 9 ⏳ of 10.
+- Cards still to open: ticket creation API (SR-1 – SR-4), priority (SR-5, SR-6, SR-14), TDD #2 and #4, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
