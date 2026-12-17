@@ -41,4 +41,15 @@ class DemoUsersTest {
                 .content(VALID_BODY))
                 .hasStatus(HttpStatus.CREATED);
     }
+
+    @Test
+    void requesterWithoutCsrfTokenCreatesTicket() {
+        // Given: a real REST client – HTTP Basic, no CSRF token (Esra's finding on HD-93)
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.CREATED);
+    }
 }
