@@ -280,4 +280,21 @@ class TicketTest {
                 Status.RESOLVED.name(),
                 null));
     }
+
+    @Test
+    void failedResolveLeavesTheHistoryUnchanged() {
+        // Given: a ticket in progress with no history entries yet
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+
+        // When: the technician tries to resolve with a note that is too short
+        assertThatThrownBy(() -> ticket.resolve(technicianId, "Fixed it", "Hardware", CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+
+        // Then: nothing was recorded
+        assertThat(ticket.getHistory()).isEmpty();
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
 }
