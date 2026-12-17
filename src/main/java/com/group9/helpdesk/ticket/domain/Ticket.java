@@ -82,6 +82,7 @@ public class Ticket {
     }
 
     public void reopen(Long userId, String reason, Clock clock) {
+        requireStatus(Status.RESOLVED, "Only a resolved ticket can be reopened");
     }
 
     private void requireStatus(Status expected, String message) {
