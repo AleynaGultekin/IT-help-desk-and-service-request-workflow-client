@@ -144,4 +144,17 @@ class TicketTest {
         assertThat(ticket.getStatus()).isEqualTo(Status.NEW);
         assertThat(ticket.getAssigneeId()).isNull();
     }
+
+    @Test
+    void resolveFromAssignedIsRejectedAndStatusRemainsAssigned() {
+        // Given: an assigned ticket, work not started
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+
+        // When / Then
+        assertThatThrownBy(() -> ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware"))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+    }
 }
