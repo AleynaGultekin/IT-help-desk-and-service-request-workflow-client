@@ -6,6 +6,7 @@ import java.time.Instant;
 public record TicketResponse(
         String title,
         Status status,
-        Instant createdAt
+        Instant createdAt,
+        Long requesterId
 ) {
 }
