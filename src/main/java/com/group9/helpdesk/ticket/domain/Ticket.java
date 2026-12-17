@@ -92,6 +92,10 @@ public class Ticket {
             throw new InvalidTicketStateException(
                     "This ticket has already been reopened " + ReopenPolicy.MAX_REOPENS + " times.");
         }
+        if (!REOPEN_POLICY.isWithinReopenWindow(resolvedAt, clock.instant())) {
+            throw new InvalidTicketStateException(
+                    "A ticket can only be reopened within 7 days after it was resolved.");
+        }
         this.status = Status.ASSIGNED;
         this.reopenCount++;
     }
