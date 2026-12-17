@@ -2,6 +2,7 @@
 
 > Owner: Sinem Tanrıver. Starts from the SRS v1.0 baseline (10 Dec 2026).
 > Every change to a baselined requirement gets a row here before it is implemented.
+> Decisions: the IT Unit Manager (client role-player) has the final say on rules (SRS section 3). The instructor approves scope; there is no interim report and the instructor asked teams not to send questions (17 Dec 2026), so change decisions are taken with the client role-player and recorded here.
 
 | ID | Date | Requested by | Change | Reason | Affected requirements | Impact | Decision | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

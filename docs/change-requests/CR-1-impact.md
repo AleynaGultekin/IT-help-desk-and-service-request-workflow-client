@@ -14,9 +14,9 @@
 | Dashboard | Lists open and overdue tickets with their deadlines | SR-12 (not implemented yet) |
 | Escalation | None – an overdue ticket is only listed as overdue | – |
 
-## 2. Proposed change (draft – to be confirmed by the client)
+## 2. Proposed change – first draft (superseded by section 7)
 
-Starting point from the project plan, **not yet agreed with the client**:
+Starting point from the project plan, written before the client answered. **Kept for history; the agreed rules are in section 7.**
 
 1. When a **High** or **Critical** ticket passes its first-response deadline without a response, the system escalates it to the IT Unit Manager and flags it on the dashboard.
 2. For a **Critical** ticket, a second missed deadline (resolution) suggests reassigning it to another technician.
@@ -29,20 +29,23 @@ Open points are in `docs/elicitation/cr-1-questions.md`.
 
 | Requirement | Effect |
 |---|---|
-| UR-6 See overdue tickets | Extended: the manager also sees escalated tickets |
+| UR-6 See overdue tickets | Extended: High and Critical tickets that miss a deadline are escalated to the IT Unit Manager |
 | SR-11 Overdue | Stays as it is; escalation is built on top of "overdue" |
 | SR-12 Dashboard | Changed: escalated tickets are flagged and counted |
 | SR-15 Deadline values | Unchanged values; escalation uses them |
-| New SR-21, SR-22 (draft) | Escalation rule per priority; reassignment suggestion for Critical |
+| New SR-21 | Escalation rule: High/Critical, active statuses, first-response or resolution deadline, strictly after, once per deadline type |
+| New SR-22 | Escalation recorded in the history |
+| New SR-23 | Dashboard list; reassignment suggested for a Critical ticket that misses both deadlines |
+| New SR-24 | Flag stays until Resolved or manual removal |
 | CR-2 (On Hold pause) | Interaction: if CR-2 is approved, escalation uses the effective time (On Hold time excluded) – plan, CR-2 |
 
 ## 4. Affected code and tests
 
 | Item | Effect |
 |---|---|
-| `DeadlineCalculator` | New check (e.g. `isEscalated` / `shouldEscalate`) based on priority and overdue; existing methods unchanged |
-| `DeadlineCalculatorTest` | Existing tests stay valid: `highPriorityResponseDeadlineIsFourHoursAfterCreation`, `highPriorityTicketIsOverdueOneSecondAfterResponseDeadline`, `highPriorityTicketIsNotOverdueExactlyAtResponseDeadline`, `criticalPriorityResponseDeadlineIsOneHourAfterCreation`. New boundary tests for escalation (TDD cycle #6, Esra). If the client changes when a ticket counts as overdue, the overdue tests must be revised and listed as replaced. |
-| `Ticket` | Possibly an `escalatedAt` field and a history entry (depends on Q4, Q5) |
+| `DeadlineCalculator` | New resolution deadline (SR-15) and an escalation check that takes the ticket (status, priority, createdAt, firstRespondedAt); existing methods unchanged |
+| `DeadlineCalculatorTest` | Existing tests stay valid: `highPriorityResponseDeadlineIsFourHoursAfterCreation`, `highPriorityTicketIsOverdueOneSecondAfterResponseDeadline`, `highPriorityTicketIsNotOverdueExactlyAtResponseDeadline`, `criticalPriorityResponseDeadlineIsOneHourAfterCreation`, `mediumPriorityResponseDeadlineIsEightHoursAfterCreation`, `lowPriorityResponseDeadlineIsTwentyFourHoursAfterCreation` (HD-91). New boundary tests for escalation (TDD cycle #6, Esra). If the client changes when a ticket counts as overdue, the overdue tests must be revised and listed as replaced. |
+| `Ticket` | Escalation flag and escalation history entries (E3, E4); `firstRespondedAt` from HD-77 |
 | Dashboard endpoint (Esra, week 3) | Escalated flag and count |
 | Notification | Only an on-screen flag; e-mail is out of scope (external e-mail integration deferred) |
 
@@ -56,7 +59,8 @@ Open points are in `docs/elicitation/cr-1-questions.md`.
 ## 6. Effort and risk
 
 - Effort: about 2–3 days for Esra (TDD cycle #6 + dashboard flag), 0.5 day for requirements and UML (Sinem).
-- Risk: the rules are not confirmed yet (R1 – unclear client rules). Mitigation: questions to the client before coding; no code before the decision.
+- Dependencies: the resolution part of E2 needs resolution deadlines (SR-15, not implemented yet); the first-response part needs `firstRespondedAt` (HD-77); the On Hold rule (E8) needs the ticket status.
+- Risk: A8 (once per deadline type) and A9 (reopen) are not confirmed by the client yet. Mitigation: A8 asked on 17 Dec; A9 not needed for the first escalation tests.
 
 ## 7. Decision (17 Dec 2026)
 
@@ -83,6 +87,17 @@ New system requirements SR-21 – SR-24 in `docs/SRS.md` (v1.1). UR-6 extended.
 | O1 | Critical tickets also to "the responsible senior IT team member" (A3) | IT Unit Manager only for now; no new role for this change; maybe a future improvement | Escalations go to the IT Unit Manager for both High and Critical. A senior role is recorded as a possible future change, not in scope |
 | O2 | "keeps its current status, such as Open" (A4) | "Open" means any active status; status unchanged, separate Escalated flag | Matches SR-21 (escalation never changes the status) |
 | O3 | On Hold and the deadline (A9) | To be handled in CR-2: On Hold time does not count; the remaining time continues when the ticket is active again; escalation applies if the adjusted deadline has passed | Until CR-2 is implemented, escalation uses the normal deadline and skips tickets while they are On Hold (E8). CR-2 decision updated in the change log |
+
+### Team assumptions after Esra's review (17 Dec 2026)
+
+| # | Point | Decision |
+|---|---|---|
+| R1 | Event or state? | Event: once escalated, the flag stays until Resolved or manual removal; a late first response does not remove it (from A7) |
+| R2 | How often? | At most once per deadline type; a removed flag is not set again for the same deadline (A8 – asked to the client) |
+| R3 | Which statuses? | Only New, Assigned, In Progress (O2); not On Hold, Resolved, Closed, Cancelled |
+| R4 | First response | Assignment by the manager (glossary, review 1 F3), stored as `firstRespondedAt` (HD-77) |
+| R5 | Reopen | The old escalation does not come back; a new resolution deadline after reopen is open (A9) |
+| R6 | "Second deadline" (SR-23) | A Critical ticket escalated for first response that then also misses its resolution deadline |
 
 ### Effect on existing tests
 
