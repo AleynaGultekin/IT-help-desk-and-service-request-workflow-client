@@ -44,6 +44,11 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
 | SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by another technician → 403, TDD #1) | `TicketTest.assignedTechnicianStartsWorkAndStatusChangesToInProgress` (happy path), `differentTechnicianCannotResolveTicketAndStatusRemainsInProgress` (403 on resolve) | `8b6b775` / `8d5f618` (HD-70), `cfd1a4d` / `02a332b` (HD-64) | #35, #39 | – | 🟡 – resolve covered; start / hold / resume by another technician not tested yet |
 | SR-20 Concurrent updates → second gets 409 | Optimistic locking card (Aleyna, CR-3 concurrency test in week 4) | planned: two managers assign at once (scenario 3) | – | – | – | ⏳ |
+| SR-21 Escalate High/Critical strictly after a missed deadline (CR-1) | Escalation TDD cycle #6 (Esra) | planned: High/Critical escalated 1 s after the deadline, not at it; Medium/Low and On Hold not escalated | – | – | – | ⏳ |
+| SR-22 Escalation recorded in history (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
+| SR-23 Escalated tickets on the dashboard, reassignment suggested (CR-1) | Dashboard card (Esra) | planned | – | – | – | ⏳ |
+| SR-24 Escalation ends at Resolved or manual removal (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
+| SR-25 New resolution deadline after reopen (CR-1) | Reopen transition (Sinem) + deadlines (Esra) | planned: reopen at time T → resolution deadline = T + resolution time; old deadline in history | – | – | – | ⏳ |
 
 ## 3. Non-functional requirements
 
@@ -62,6 +67,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (17 Dec 2026)
 
-- System requirements: 2 ✅, 6 🟡, 12 ⏳ of 20 (SR-10 done in HD-89).
+- System requirements: 3 ✅, 7 🟡, 15 ⏳ of 25 (17 Dec 2026: SR-10 done in HD-89; SR-8 and SR-16 updated in HD-97; SR-21 – SR-25 added by CR-1).
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
 - Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).

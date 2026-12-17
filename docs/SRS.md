@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.0 (baseline, Week 2)\
+**Version:** 1.1.3 (baseline 1.0 + CR-1)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -157,14 +157,14 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 ### UR-6 See overdue tickets
 | Field | Value |
 | --- | --- |
-| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager shall see all open and overdue tickets on the dashboard; a Technician shall see only the tickets assigned to them. |
+| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager shall see all open and overdue tickets on the dashboard; a Technician shall see only the tickets assigned to them. High and Critical tickets that miss a deadline shall be escalated to the IT Unit Manager (CR-1). |
 | Type | User, functional |
 | Source | Interview Q27, Q28, Q31, Q32 (RC-10, RC-11); document analysis DR-2, DR-3 |
 | Rationale | Some requests take too long and nobody notices (Q2). |
 | Priority | Must |
 | Dependency | UR-3 (deadlines depend on priority) |
 | Status | Confirmed by the client; deadline values in SR-15 (review 1, F1, F8) |
-| Version | 0.3 |
+| Version | 1.1 (CR-1) |
 | Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket; a Technician sees only tickets assigned to them, the IT Unit Manager sees all tickets (SR-12). |
 
 ### UR-7 Resolve a ticket
@@ -212,13 +212,18 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-11 | The system shall classify a ticket as overdue if its first-response or resolution deadline has passed and the corresponding obligation has not been fulfilled by that deadline. A ticket shall not be classified as overdue at the exact deadline time or if the corresponding obligation was fulfilled on or before the deadline. Resolved and Closed tickets shall not be classified as overdue for resolution. | UR-6 |
 | SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets, with the deadlines of each ticket. For an IT Unit Manager the dashboard shall include all tickets; for a Technician it shall include only the tickets assigned to that Technician. | UR-6 |
 | SR-13 | The system shall require a non-empty reason for every reopening and shall record every reopening in the ticket history, including the user who reopened the ticket, the reason and the time obtained from the configured `Clock`. A reopen without a reason shall be rejected with HTTP 400 Bad Request. | UR-5 |
-| SR-14 | While a ticket has no priority, the system shall calculate its deadlines as for Medium priority. When the priority changes, the system shall recalculate both deadlines from the ticket's creation time using the new priority. | UR-6 |
-| SR-15 | The system shall calculate deadlines in calendar hours from the creation time: first response / resolution = Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h. | UR-6 |
+| SR-14 | While a ticket has no priority, the system shall calculate its deadlines as for Medium priority. When the priority changes, the system shall recalculate both deadlines from the ticket's creation time using the new priority; after a reopen, the resolution deadline is recalculated from the reopening time instead (SR-25, A10). | UR-6 |
+| SR-15 | The system shall calculate deadlines in calendar hours from the creation time: first response / resolution = Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h. After a reopen, the resolution deadline is recalculated from the reopening time (SR-25, CR-1). | UR-6 |
 | SR-16 | The system shall allow the assigned technician to set an In Progress ticket to Resolved only with a resolution note of at least 20 characters and a resolution category; otherwise it shall return HTTP 400 Bad Request and leave the status unchanged. | UR-7 |
 | SR-17 | The system shall allow a requester to cancel their own ticket only while its status is New and only with a non-empty reason. A missing reason shall return HTTP 400 Bad Request; any other status shall return HTTP 409 Conflict. | UR-8 |
 | SR-18 | The system shall allow the IT Unit Manager to close any non-terminal ticket with a non-empty reason, and shall record the closing in the ticket history with the manager, the reason and the time obtained from the configured `Clock`. A force close without a reason shall be rejected with HTTP 400 Bad Request. | UR-8 |
 | SR-19 | The system shall allow only the technician assigned to a ticket to start work on it (Assigned → In Progress), put it on hold, resume it and resolve it. Any other technician shall receive HTTP 403 Forbidden and the status shall remain unchanged. | UR-4, UR-7 |
 | SR-20 | When two users update the same ticket at the same time, the system shall save only the first update; the second shall receive HTTP 409 Conflict and change nothing (optimistic locking with a version number). | UR-4 |
+| SR-21 | The system shall mark a High or Critical ticket that is New, Assigned or In Progress as escalated when the current time from the configured `Clock` is strictly later than (a) its first-response deadline and the ticket has not been assigned yet (first response = assignment, glossary; stored as `firstRespondedAt`, HD-77), or (b) its resolution deadline. A ticket shall not be escalated exactly at the deadline, while it is On Hold, when it is Resolved, Closed or Cancelled, or when its priority is Medium or Low. Escalation is an event: a ticket is escalated at most once per deadline type (first response, resolution) (A8), and a late first response does not remove the flag (SR-24). Escalation shall not change the ticket status. (CR-1, E1 – E3, E8, E9) | UR-6 |
+| SR-22 | The system shall record every escalation in the ticket history with the time from the configured `Clock`, the reason, the type of missed deadline (first response or resolution) and the ticket priority. (CR-1, E4) | UR-6 |
+| SR-23 | The dashboard shall list escalated tickets for the IT Unit Manager with ticket ID, priority, escalation reason and escalation time. For a Critical ticket that was escalated for its first-response deadline and then also misses its resolution deadline, the dashboard shall suggest reassignment; the system shall not reassign automatically. (CR-1, E5, E7) | UR-6 |
+| SR-24 | An escalation shall stay active until the ticket is resolved, also if the first response or resolution happens after the deadline. The IT Unit Manager shall be able to remove the escalation flag manually; the removal shall be recorded in the ticket history, and the ticket shall not be escalated again for a deadline that was already escalated (A8). (CR-1, E6) | UR-6 |
+| SR-25 | When a resolved ticket is reopened, the system shall set a new resolution deadline from the reopening time (time from the configured `Clock`) using the resolution time of the ticket's priority (SR-15). The previous resolution deadline shall be kept in the ticket history and shall no longer apply. A missed new resolution deadline counts as a different deadline for escalation (SR-21). (CR-1, F3) | UR-5, UR-6 |
 
 ### Non-functional requirements
 
@@ -255,6 +260,9 @@ Each system requirement refines one user requirement. Times always come from the
 | A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Client wants a pause (review 2, G1) – handled as change request CR-2 after the v1.0 baseline |
 | A6 | Resolution note of at least 20 characters | P2, T7 | Confirmed (review 2, G2) |
 | A7 | The 7-day reopen window counts from the latest resolution | Specifications, scenario 2 | Yes – next client review |
+| A8 | Escalation happens at most once per deadline type (first response, resolution); a manually removed flag is not set again for the same deadline | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec, follow-up F2) |
+| A9 | After a reopen, an earlier escalation does not come back; the reopened ticket gets a new resolution deadline from the reopening time (SR-25) | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec, follow-up F3) |
+| A10 | If the priority of a reopened ticket changes, the resolution deadline is recalculated from the reopening time with the new priority (SR-25 replaces the creation time as the start for resolution); the first-response deadline still counts from the creation time | CR-1, Esra's review of HD-95 | Team assumption – follows the client's F3 ("the original resolution deadline should no longer apply"); to confirm at the next client review |
 
 ## 9. Open questions for the next client meeting
 
@@ -292,3 +300,7 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 1.0 | 2026-12-10 | **Baseline.** SR-20 added (concurrent updates, plan rule 7); SR-18 states 400 for a missing reason (HD-62 v0.6 review); section 10 lists specifications, scenarios, decision table, UML, traceability and change log; A7 added | Sinem |
 | 1.0.1 | 2026-12-10 | Review by Aleyna (HD-74): section 9 lists the three remaining team assumptions (A7, T8, T15/T16) | Sinem |
 | 1.0.2 | 2026-12-17 | Section 10: sequence diagrams added (`docs/uml/seq-resolve-ticket.puml`, `docs/uml/seq-reopen-ticket.puml`, `docs/uml/seq-create-ticket.puml`); no requirement changed | Sinem |
+| 1.1 | 2026-12-17 | **CR-1 (priority-based escalation)** approved by the client role-player: UR-6 extended; SR-21 – SR-24 added. Client clarifications: escalation goes to the IT Unit Manager only (no new role), "Open" means any active status (`docs/change-requests/CR-1-impact.md`, O1 – O3) | Sinem |
+| 1.1.1 | 2026-12-17 | Review by Esra (HD-95): SR-21 – only active statuses, first response = assignment, escalation as a once-per-deadline event; SR-23 "second deadline" spelled out; SR-24 late response does not remove the flag; assumptions A8, A9 | Sinem |
+| 1.1.2 | 2026-12-17 | Client follow-up (F1 – F3): A8 confirmed; A9 decided – new SR-25 (new resolution deadline after reopen); SR-15 note on reopen. CR-2: both deadlines pause while On Hold (change log) | Sinem |
+| 1.1.3 | 2026-12-17 | Review by Esra (HD-95): header version; SR-14 note and A10 – priority change after a reopen recalculates the resolution deadline from the reopening time | Sinem |
