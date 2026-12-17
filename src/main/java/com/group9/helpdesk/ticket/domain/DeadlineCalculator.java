@@ -12,17 +12,23 @@ public class DeadlineCalculator {
         this.clock = clock;
     }
 
-    public Instant responseDeadline(Priority priority, Instant createdAt) {
-        if (priority == Priority.CRITICAL) {
-            return createdAt.plus(Duration.ofHours(1));
-        }
-        if (priority == Priority.MEDIUM) {
-            return createdAt.plus(Duration.ofHours(8));
-        }
-        return createdAt.plus(Duration.ofHours(4));
-    }
-
     public boolean isResponseOverdue(Priority priority, Instant createdAt) {
         return clock.instant().isAfter(responseDeadline(priority, createdAt));
     }
+public Instant responseDeadline(Priority priority, Instant createdAt) {
+
+    if (priority == Priority.CRITICAL) {
+        return createdAt.plus(Duration.ofHours(1));
+    }
+
+    if (priority == Priority.MEDIUM) {
+        return createdAt.plus(Duration.ofHours(8));
+    }
+
+    if (priority == Priority.LOW) {
+        return createdAt.plus(Duration.ofHours(24));
+    }
+
+    return createdAt.plus(Duration.ofHours(4));
+}
 }
