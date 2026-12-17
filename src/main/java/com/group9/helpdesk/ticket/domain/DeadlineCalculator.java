@@ -31,6 +31,9 @@ public class DeadlineCalculator {
     }
 
     public Instant resolutionDeadline(Priority priority, Instant createdAt) {
+        if (priority == Priority.CRITICAL) {
+            return createdAt.plus(Duration.ofHours(8));
+        }
         return createdAt.plus(Duration.ofHours(24));
     }
     
