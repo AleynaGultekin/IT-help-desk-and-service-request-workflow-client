@@ -1,0 +1,47 @@
+@startuml seq-reopen-ticket
+title Help Desk - Sequence: Reopen ticket (T12; SR-8, SR-9, SR-10, SR-13) - design
+
+actor "Requester or\nIT Unit Manager" as U
+participant "TicketController\nPOST /api/tickets/{id}/reopen" as C
+participant "TicketService" as S
+database "TicketRepository" as R
+participant "Ticket" as T
+participant "ReopenPolicy" as P
+participant "Clock" as K
+
+U -> C : POST /api/tickets/{id}/reopen {reason}
+C -> S : reopen(id, reason, user)
+S -> R : findById(id)
+R --> S : ticket
+S -> K : instant()
+K --> S : now
+
+alt user is neither the owner nor the manager (SR-8)
+  S --> U : 403 Forbidden
+else status is not RESOLVED (SR-8)
+  S --> U : 409 Conflict
+else reason is empty (SR-13)
+  S --> U : 400 Bad Request
+else !P.canReopen(ticket.reopenCount) (SR-9, HD-55)
+  S --> U : 409 Conflict (reopen limit reached)
+else !P.isWithinReopenWindow(ticket.resolvedAt, now) (SR-10, HD-89)
+  S --> U : 409 Conflict (7-day window passed)
+else all checks pass
+  S -> T : reopen(user, reason, now)
+  note right of T
+    status = ASSIGNED (same assignee)
+    reopenCount + 1
+    history entry: user, reason, now (SR-13)
+  end note
+  S -> R : save(ticket)
+  S --> U : 200 OK {status: ASSIGNED, reopenCount}
+end
+
+note over C, P
+  Check order follows docs/specifications.md, section 2.
+  Implemented so far: ReopenPolicy.canReopen (HD-55) and
+  ReopenPolicy.isWithinReopenWindow (HD-89). Controller, service,
+  repository and the 403/409/400 mapping are planned (Week 3+).
+end note
+
+@enduml

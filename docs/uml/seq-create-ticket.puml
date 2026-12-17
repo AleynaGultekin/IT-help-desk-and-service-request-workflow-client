@@ -1,0 +1,30 @@
+@startuml seq-create-ticket
+title Help Desk - Sequence: Create ticket (SR-1, SR-2) - as implemented in v0.1
+
+actor Requester
+participant "TicketController\nPOST /api/tickets" as C
+participant "Bean Validation\n(@NotBlank)" as V
+participant "ApiExceptionHandler" as H
+participant "Ticket" as T
+participant "Clock" as K
+
+Requester -> C : POST /api/tickets\n{title, description, category, contactInfo}
+C -> V : validate CreateTicketRequest
+
+alt a required field is blank (SR-2)
+  V --> H : MethodArgumentNotValidException
+  H --> Requester : 400 application/problem+json\n{status, title, errors: {field: message}} (D1)
+else request is valid (SR-1)
+  C -> T : Ticket.create(title, description, category,\ncontactInfo, requesterId, clock)
+  T -> K : instant()
+  K --> T : now
+  T --> C : ticket (status NEW, createdAt = now)
+  C --> Requester : 201 Created\n{title, status: NEW, createdAt}
+end
+
+note over C, T
+  v0.1 limits: the ticket is not stored yet (persistence in Week 3)
+  and requesterId is null until Spring Security roles are added.
+end note
+
+@enduml

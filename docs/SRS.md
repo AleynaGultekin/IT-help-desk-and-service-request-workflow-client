@@ -270,7 +270,7 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | --- | --- |
 | Form-based specifications (Change ticket status, Reopen ticket) and 3 scenarios | `docs/specifications.md` |
 | Decision table (role × current status × target status) | `docs/transition-permissions-draft.md` |
-| UML: use case, class and state diagrams | `docs/uml/` |
+| UML: use case, class, state and sequence diagrams (create ticket, reopen ticket) | `docs/uml/` |
 | Traceability matrix | `docs/traceability.md` |
 | Change log (from v1.0) | `docs/change-log.md` |
 
@@ -291,3 +291,4 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 0.4.3 | 2026-12-10 | Review by Aleyna (HD-73): SR-8 covers the owner / assignee relation; SR-19 added (only the assigned technician starts, holds, resumes and resolves – T4 – T7) | Sinem |
 | 1.0 | 2026-12-10 | **Baseline.** SR-20 added (concurrent updates, plan rule 7); SR-18 states 400 for a missing reason (HD-62 v0.6 review); section 10 lists specifications, scenarios, decision table, UML, traceability and change log; A7 added | Sinem |
 | 1.0.1 | 2026-12-10 | Review by Aleyna (HD-74): section 9 lists the three remaining team assumptions (A7, T8, T15/T16) | Sinem |
+| 1.0.2 | 2026-12-17 | Section 10: sequence diagrams added (`docs/uml/seq-create-ticket.puml`, `docs/uml/seq-reopen-ticket.puml`); no requirement changed | Sinem |
