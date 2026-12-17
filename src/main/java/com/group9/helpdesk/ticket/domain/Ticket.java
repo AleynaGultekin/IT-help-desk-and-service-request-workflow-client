@@ -51,9 +51,7 @@ public class Ticket {
     }
 
     public void start(Long technicianId) {
-        if (this.status != Status.ASSIGNED) {
-            throw new InvalidTicketStateException("Ticket must be assigned before starting");
-        }
+        requireStatus(Status.ASSIGNED, "Ticket must be assigned before starting");
         this.status = Status.IN_PROGRESS;
     }
 
@@ -63,9 +61,7 @@ public class Ticket {
                     "Only the assigned technician can resolve this ticket."
             );
         }
-        if (this.status != Status.IN_PROGRESS) {
-            throw new InvalidTicketStateException("Ticket must be in progress before resolving");
-        }
+        requireStatus(Status.IN_PROGRESS, "Ticket must be in progress before resolving");
         if (note == null || note.strip().length() < MIN_RESOLUTION_NOTE_LENGTH) {
             throw new InvalidTicketInputException(
                     "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
@@ -77,6 +73,11 @@ public class Ticket {
         this.resolutionNote = note;
         this.resolutionCategory = resolutionCategory;
         this.status = Status.RESOLVED;
+    }
+    private void requireStatus(Status expected, String message) {
+        if (this.status != expected) {
+            throw new InvalidTicketStateException(message);
+        }
     }
 
     public String getTitle() {
