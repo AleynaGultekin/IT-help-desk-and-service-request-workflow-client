@@ -272,4 +272,24 @@ class TicketTest {
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
         assertThat(ticket.getReopenCount()).isZero();
     }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void reopenWithoutReasonIsRejectedAndStatusRemainsResolved(String reason) {
+        Ticket ticket = resolvedTicket();
+
+        assertThatThrownBy(() -> ticket.reopen(1L, reason, CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isZero();
+    }
+
+    private Ticket resolvedTicket() {
+        Ticket ticket = newTicket();
+        ticket.assign(2L, CLOCK);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
+        return ticket;
+    }
 }
