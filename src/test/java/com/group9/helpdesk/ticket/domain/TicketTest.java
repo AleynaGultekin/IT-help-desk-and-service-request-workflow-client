@@ -120,6 +120,7 @@ class TicketTest {
                 .isInstanceOf(InvalidTicketStateException.class);
 
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getAssigneeId()).isEqualTo(technicianId);
     }
 
     @Test
