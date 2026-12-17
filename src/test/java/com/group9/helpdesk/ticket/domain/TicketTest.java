@@ -258,4 +258,26 @@ class TicketTest {
         // Then: the stored note is stripped
         assertThat(ticket.getResolutionNote()).isEqualTo("Replaced the toner cartridge");
     }
+
+    @Test
+    void resolveRecordsOneHistoryEntryWithTechnicianStatusChangeAndClockTime() {
+        // Given: a ticket in progress, assigned to technician 2
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+        Clock resolveClock = Clock.fixed(Instant.parse("2026-12-17T11:00:00Z"), ZoneOffset.UTC);
+
+        // When: the technician resolves it at 11:00
+        ticket.resolve(technicianId, "Replaced the faulty network cable.", "Hardware", resolveClock);
+
+        // Then: the last history entry records who, what and when
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                resolveClock.instant(),
+                technicianId,
+                "status",
+                Status.IN_PROGRESS.name(),
+                Status.RESOLVED.name(),
+                null));
+    }
 }
