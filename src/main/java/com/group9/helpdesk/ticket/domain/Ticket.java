@@ -81,11 +81,15 @@ public class Ticket {
         }
         this.resolutionNote = note.strip();
         this.resolutionCategory = resolutionCategory;
-        Status previous = this.status;
-        this.status = Status.RESOLVED;
         this.resolvedAt = clock.instant();
-        history.add(new TicketHistoryEntry(resolvedAt, technicianId, "status",
-                previous.name(), status.name(), null));
+        changeStatus(Status.RESOLVED, technicianId, null, resolvedAt);
+    }
+
+    /** Sets the new status and records the change in the history (SR-13, HD-102). */
+    private void changeStatus(Status target, Long userId, String reason, Instant at) {
+        Status previous = this.status;
+        this.status = target;
+        history.add(new TicketHistoryEntry(at, userId, "status", previous.name(), target.name(), reason));
     }
     private void requireStatus(Status expected, String message) {
         requireStatusIn(EnumSet.of(expected), message);
