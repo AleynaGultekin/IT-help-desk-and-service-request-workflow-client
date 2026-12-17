@@ -269,10 +269,13 @@ class TicketTest {
         ticket.start(technicianId);
         Clock resolveClock = Clock.fixed(Instant.parse("2026-12-17T11:00:00Z"), ZoneOffset.UTC);
 
+        int entriesBefore = ticket.getHistory().size();
+
         // When: the technician resolves it at 11:00
         ticket.resolve(technicianId, "Replaced the faulty network cable.", "Hardware", resolveClock);
 
-        // Then: the last history entry records who, what and when
+        // Then: exactly one entry was added, and it records who, what and when
+        assertThat(ticket.getHistory()).hasSize(entriesBefore + 1);
         assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
                 resolveClock.instant(),
                 technicianId,
@@ -284,18 +287,19 @@ class TicketTest {
 
     @Test
     void failedResolveLeavesTheHistoryUnchanged() {
-        // Given: a ticket in progress with no history entries yet
+        // Given: a ticket in progress and its history so far
         Ticket ticket = newTicket();
         Long technicianId = 2L;
         ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
+        var historyBefore = ticket.getHistory();
 
         // When: the technician tries to resolve with a note that is too short
         assertThatThrownBy(() -> ticket.resolve(technicianId, "Fixed it", "Hardware", CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
 
-        // Then: nothing was recorded
-        assertThat(ticket.getHistory()).isEmpty();
+        // Then: the history is unchanged
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
     }
 
