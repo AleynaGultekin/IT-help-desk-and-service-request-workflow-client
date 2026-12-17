@@ -40,6 +40,9 @@ public class Ticket {
     }
 
     public void assign(Long technicianId) {
+        if (this.status == Status.RESOLVED) {
+            throw new InvalidTicketStateException("Cannot assign a resolved ticket");
+        }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
     }
