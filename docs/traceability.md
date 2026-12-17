@@ -67,6 +67,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (17 Dec 2026)
 
-- System requirements: 2 ✅, 6 🟡, 17 ⏳ of 25 (SR-10 done in HD-89; SR-21 – SR-25 added by CR-1).
+- System requirements: 3 ✅, 7 🟡, 15 ⏳ of 25 (17 Dec 2026: SR-10 done in HD-89; SR-8 and SR-16 updated in HD-97; SR-21 – SR-25 added by CR-1).
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
 - Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
