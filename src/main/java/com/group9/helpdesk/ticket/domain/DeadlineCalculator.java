@@ -1,4 +1,3 @@
-
 package com.group9.helpdesk.ticket.domain;
 
 import java.time.Clock;
@@ -17,6 +16,9 @@ public class DeadlineCalculator {
         if (priority == Priority.CRITICAL) {
             return createdAt.plus(Duration.ofHours(1));
         }
+        if (priority == Priority.MEDIUM) {
+            return createdAt.plus(Duration.ofHours(8));
+        }
         return createdAt.plus(Duration.ofHours(4));
     }
 
@@ -24,5 +26,3 @@ public class DeadlineCalculator {
         return clock.instant().isAfter(responseDeadline(priority, createdAt));
     }
 }
-
-
