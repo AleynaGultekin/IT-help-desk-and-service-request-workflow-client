@@ -157,4 +157,19 @@ class TicketTest {
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
     }
+
+    @Test
+    void noteWithOnlySpacesIsRejectedAndStatusRemainsInProgress() {
+        // Given: a ticket in progress
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+        String blankNote = " ".repeat(25);
+
+        // When / Then
+        assertThatThrownBy(() -> ticket.resolve(technicianId, blankNote, "Hardware"))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
 }
