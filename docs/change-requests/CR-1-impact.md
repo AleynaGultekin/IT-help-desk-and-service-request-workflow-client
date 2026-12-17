@@ -1,6 +1,6 @@
 # CR-1 – Priority-based escalation: impact analysis
 
-- **Status:** Approved by the client role-player on 17 Dec 2026 (answers: `docs/elicitation/cr-1-answers-raw.md`); two open points in section 7
+- **Status:** Approved by the client role-player on 17 Dec 2026 (answers and clarifications: `docs/elicitation/cr-1-answers-raw.md`); open points O1 – O3 closed
 - **Source:** Assignment, Topic 4 change challenge: "add a priority-based escalation policy". The instructor did not issue a different change.
 - **Requested for:** IT Unit Manager (client). The client role-player (Sümeyye Nur Genç) confirms the exact rules before implementation.
 - **Owner of this analysis:** Sinem Tanrıver (requirements). Implementation owner: Esra Sepik (deadlines, escalation – TDD cycle #6).
@@ -76,13 +76,13 @@ The client role-player (Sümeyye Nur Genç, IT Unit Manager) answered all 10 que
 
 New system requirements SR-21 – SR-24 in `docs/SRS.md` (v1.1). UR-6 extended.
 
-### Open points (team decision needed)
+### Open points – closed by the client's clarifications (17 Dec 2026)
 
-| # | Point | Why it is open | Proposal |
+| # | Point | Client's answer | Result |
 |---|---|---|---|
-| O1 | Critical tickets also go to "the responsible senior IT team member" (A3) | The system has no "senior" role; roles are Requester, Technician, IT Unit Manager | Ask the client who this is (a named Technician? a new role?). Until then, the dashboard flag is visible to the manager; the extra recipient is not implemented |
-| O2 | "keeps its current status, such as Open" (A4) | There is no "Open" status; open statuses are New, Assigned, In Progress, On Hold | Read as "any open status" – confirm with the client |
-| O3 | On Hold and the deadline (A9) | Without CR-2 the deadline keeps running while On Hold, so a ticket can become escalated the moment it is resumed | Accept for now; CR-2 (pause on On Hold) would change this. Mention in the CR-2 decision |
+| O1 | Critical tickets also to "the responsible senior IT team member" (A3) | IT Unit Manager only for now; no new role for this change; maybe a future improvement | Escalations go to the IT Unit Manager for both High and Critical. A senior role is recorded as a possible future change, not in scope |
+| O2 | "keeps its current status, such as Open" (A4) | "Open" means any active status; status unchanged, separate Escalated flag | Matches SR-21 (escalation never changes the status) |
+| O3 | On Hold and the deadline (A9) | To be handled in CR-2: On Hold time does not count; the remaining time continues when the ticket is active again; escalation applies if the adjusted deadline has passed | Until CR-2 is implemented, escalation uses the normal deadline and skips tickets while they are On Hold (E8). CR-2 decision updated in the change log |
 
 ### Effect on existing tests
 

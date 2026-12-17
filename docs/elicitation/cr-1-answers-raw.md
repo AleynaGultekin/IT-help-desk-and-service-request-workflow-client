@@ -31,3 +31,14 @@ No. Tickets in On Hold status should not be escalated while waiting for a respon
 
 10. **Should escalation follow the same deadline boundary?**
 Yes. A ticket should not be considered overdue exactly at its deadline. Escalation should occur only when the current time is strictly later than the deadline, even if it is only one second later.
+
+## Clarifications (17 Dec 2026, answers to the follow-up on O1 – O3)
+
+**O1 – Critical tickets and senior IT team member**
+For now, Critical ticket escalations should be sent to the IT Unit Manager only. Since the system does not currently have a Senior IT Team Member role, I do not want a new role to be introduced just for this change. We can consider this in a future improvement.
+
+**O2 – Ticket status**
+By "Open", I mean any active ticket status in the existing workflow. Escalation should not change the ticket's current status. The ticket should retain its existing status and have a separate Escalated flag.
+
+**O3 – On Hold and deadline behavior**
+I agree that this needs to be addressed in CR-2. My expectation is that time spent in On Hold should not count toward the SLA deadline. When the ticket becomes active again, the remaining SLA time should continue. If the deadline has already passed according to the adjusted SLA time, the escalation policy should then be applied.
