@@ -17,11 +17,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @WebMvcTest(TicketController.class)
 @Import({SecurityConfig.class, DemoUsersConfig.class, FixedClockTestConfig.class})
-@TestPropertySource(properties = {
-        "helpdesk.demo-users.requester-password=test-requester",
-        "helpdesk.demo-users.technician-password=test-technician",
-        "helpdesk.demo-users.manager-password=test-manager"
-})
+@TestPropertySource(locations = "classpath:demo-users-test.properties")
 class DemoUsersTest {
 
     private static final String VALID_BODY = """
