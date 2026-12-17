@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.1 (baseline 1.0 + CR-1)\
+**Version:** 1.1.3 (baseline 1.0 + CR-1)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -212,7 +212,7 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-11 | The system shall classify a ticket as overdue if its first-response or resolution deadline has passed and the corresponding obligation has not been fulfilled by that deadline. A ticket shall not be classified as overdue at the exact deadline time or if the corresponding obligation was fulfilled on or before the deadline. Resolved and Closed tickets shall not be classified as overdue for resolution. | UR-6 |
 | SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets, with the deadlines of each ticket. For an IT Unit Manager the dashboard shall include all tickets; for a Technician it shall include only the tickets assigned to that Technician. | UR-6 |
 | SR-13 | The system shall require a non-empty reason for every reopening and shall record every reopening in the ticket history, including the user who reopened the ticket, the reason and the time obtained from the configured `Clock`. A reopen without a reason shall be rejected with HTTP 400 Bad Request. | UR-5 |
-| SR-14 | While a ticket has no priority, the system shall calculate its deadlines as for Medium priority. When the priority changes, the system shall recalculate both deadlines from the ticket's creation time using the new priority. | UR-6 |
+| SR-14 | While a ticket has no priority, the system shall calculate its deadlines as for Medium priority. When the priority changes, the system shall recalculate both deadlines from the ticket's creation time using the new priority; after a reopen, the resolution deadline is recalculated from the reopening time instead (SR-25, A10). | UR-6 |
 | SR-15 | The system shall calculate deadlines in calendar hours from the creation time: first response / resolution = Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h. After a reopen, the resolution deadline is recalculated from the reopening time (SR-25, CR-1). | UR-6 |
 | SR-16 | The system shall allow the assigned technician to set an In Progress ticket to Resolved only with a resolution note of at least 20 characters and a resolution category; otherwise it shall return HTTP 400 Bad Request and leave the status unchanged. | UR-7 |
 | SR-17 | The system shall allow a requester to cancel their own ticket only while its status is New and only with a non-empty reason. A missing reason shall return HTTP 400 Bad Request; any other status shall return HTTP 409 Conflict. | UR-8 |
@@ -262,6 +262,7 @@ Each system requirement refines one user requirement. Times always come from the
 | A7 | The 7-day reopen window counts from the latest resolution | Specifications, scenario 2 | Yes – next client review |
 | A8 | Escalation happens at most once per deadline type (first response, resolution); a manually removed flag is not set again for the same deadline | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec, follow-up F2) |
 | A9 | After a reopen, an earlier escalation does not come back; the reopened ticket gets a new resolution deadline from the reopening time (SR-25) | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec, follow-up F3) |
+| A10 | If the priority of a reopened ticket changes, the resolution deadline is recalculated from the reopening time with the new priority (SR-25 replaces the creation time as the start for resolution); the first-response deadline still counts from the creation time | CR-1, Esra's review of HD-95 | Team assumption – follows the client's F3 ("the original resolution deadline should no longer apply"); to confirm at the next client review |
 
 ## 9. Open questions for the next client meeting
 
@@ -302,3 +303,4 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 1.1 | 2026-12-17 | **CR-1 (priority-based escalation)** approved by the client role-player: UR-6 extended; SR-21 – SR-24 added. Client clarifications: escalation goes to the IT Unit Manager only (no new role), "Open" means any active status (`docs/change-requests/CR-1-impact.md`, O1 – O3) | Sinem |
 | 1.1.1 | 2026-12-17 | Review by Esra (HD-95): SR-21 – only active statuses, first response = assignment, escalation as a once-per-deadline event; SR-23 "second deadline" spelled out; SR-24 late response does not remove the flag; assumptions A8, A9 | Sinem |
 | 1.1.2 | 2026-12-17 | Client follow-up (F1 – F3): A8 confirmed; A9 decided – new SR-25 (new resolution deadline after reopen); SR-15 note on reopen. CR-2: both deadlines pause while On Hold (change log) | Sinem |
+| 1.1.3 | 2026-12-17 | Review by Esra (HD-95): header version; SR-14 note and A10 – priority change after a reopen recalculates the resolution deadline from the reopening time | Sinem |

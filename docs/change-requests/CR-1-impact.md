@@ -9,7 +9,7 @@
 
 | Item | Current behaviour | Where |
 |---|---|---|
-| Deadlines | First response / resolution per priority: Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h (code: High and Critical first response only) | SR-15, `DeadlineCalculator.responseDeadline` (HD-56, HD-79) |
+| Deadlines | First response / resolution per priority: Critical 1 h / 8 h, High 4 h / 24 h, Medium 8 h / 72 h, Low 24 h / 120 h (code: first response for all four priorities since HD-91; resolution deadlines not implemented) | SR-15, `DeadlineCalculator.responseDeadline` (HD-56, HD-79, HD-91) |
 | Overdue | Overdue only strictly after the deadline, not exactly at it | SR-11, `DeadlineCalculator.isResponseOverdue` (HD-56) |
 | Dashboard | Lists open and overdue tickets with their deadlines | SR-12 (not implemented yet) |
 | Escalation | None – an overdue ticket is only listed as overdue | – |
@@ -53,8 +53,8 @@ Open points are in `docs/elicitation/cr-1-questions.md`.
 
 ## 5. Affected models and documents
 
-- SRS: UR-6 statement, SR-12, new SR-21 / SR-22, change history (v1.1).
-- UML: class diagram (escalation field or entity), use case (manager reviews escalated tickets, scheduler escalates). The state diagram only changes if escalation becomes a status (Q4).
+- SRS: UR-6 statement, SR-14 and SR-15 notes, new SR-21 – SR-25, assumptions A8 – A10, change history (v1.1 – v1.1.3).
+- UML: class diagram (escalation field or entity), use case (manager reviews escalated tickets, scheduler escalates). The state diagram does not change: escalation is a flag, not a status (A4, O2); the reopen transition gets a note for the new resolution deadline (SR-25).
 - `docs/specifications.md`: scenario 3 (deadline missed) gets the escalation step.
 - `docs/traceability.md`: rows for the new SRs.
 
