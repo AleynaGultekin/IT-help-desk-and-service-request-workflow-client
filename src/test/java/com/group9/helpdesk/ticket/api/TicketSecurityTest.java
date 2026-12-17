@@ -36,4 +36,33 @@ class TicketSecurityTest {
                 .content(VALID_BODY))
                 .hasStatus(HttpStatus.FORBIDDEN);
     }
+
+    @Test
+    void managerCannotCreateTicket() {
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(user("manager").roles("MANAGER"))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void requesterCanCreateTicket() {
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(user("ayse").roles("REQUESTER"))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.CREATED);
+    }
+
+    @Test
+    void createTicketWithoutLoginIsUnauthorized() {
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.UNAUTHORIZED);
+    }
 }
