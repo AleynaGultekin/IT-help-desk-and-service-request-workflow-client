@@ -1,6 +1,9 @@
 package com.group9.helpdesk.ticket.domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -169,6 +172,22 @@ class TicketTest {
 
         // When / Then
         assertThatThrownBy(() -> ticket.resolve(technicianId, blankNote, "Hardware"))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void missingCategoryIsRejectedAndStatusRemainsInProgress(String category) {
+        // Given: a ticket in progress
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+
+        // When / Then
+        assertThatThrownBy(() -> ticket.resolve(technicianId, "Replaced the toner cartridge", category))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
     }
