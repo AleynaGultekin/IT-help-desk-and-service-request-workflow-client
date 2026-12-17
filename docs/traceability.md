@@ -33,7 +33,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-7 Manager assigns, status Assigned | HD-69 | `TicketTest.assignTechnicianSetsStatusAndAssignee` | `1427d6a` (Red), `70f681d` (Green) | #31 | – | 🟡 – role check and technician-only check not tested yet |
 | SR-8 403 / 409 / 400 rules | HD-62 (decision table), HD-64 (TDD #1, Aleyna) | planned: T7 by TE-other → 403 (HD-64); later parameterised test over the decision table | – | #27 (table) | – | ⏳ |
 | SR-9 Max 2 reopens | HD-55 | `ReopenPolicyTest.canReopenOnlyBelowLimit` (0, 1 allowed; 2 rejected) | `5db6b39` (Red), `54245c9` (Green), `9bffcff` (Refactor) | #22 | – | ✅ domain rule; not yet wired to the reopen transition |
-| SR-10 Reopen within 7 days | TDD #4 (Sinem, card to open) | planned: exactly 7 days allowed, +1 s rejected | – | – | – | ⏳ |
+| SR-10 Reopen within 7 days | HD-89 (TDD #4) | `ReopenPolicyTest.reopenIsAllowedOnlyWithinSevenDaysAfterResolution` (0 s and exactly 7 days allowed; 7 days + 1 s rejected) | `81f2022` (Red), `5e597f2` (Green), `5601268` (Refactor) | #54 | – | ✅ domain rule; not yet wired to the reopen transition (409 comes with the reopen endpoint) |
 | SR-11 Overdue only after an unmet deadline | HD-56 | `DeadlineCalculatorTest.highPriorityTicketIsOverdueOneSecondAfterResponseDeadline`, `…IsNotOverdueExactlyAtResponseDeadline` | `a0e4000` (Red), `dee5026` (Green), `49f46c3` (guard), `db0dd67` (Refactor) | #25 | – | 🟡 – first response only; "met before the deadline" not tested yet |
 | SR-12 Dashboard (manager all, technician own) | C6 / HD-6 (Esra, week 3) | – | – | – | – | ⏳ |
 | SR-13 Reopen reason + history | to open | – | – | – | – | ⏳ |
@@ -60,8 +60,8 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | NFR-9 Injectable Clock | HD-9 | `HelpdeskApplicationTests.contextLoadsAndProvidesUtcClock`; every time test uses `Clock.fixed` | `987d751`, PR #3 | ✅ |
 | NFR-10 80% domain coverage (JaCoCo) | JaCoCo card (Esra) | JaCoCo report in CI | – | ⏳ |
 
-## 4. Summary (10 Dec 2026)
+## 4. Summary (17 Dec 2026)
 
-- System requirements: 1 ✅, 6 🟡, 13 ⏳ of 20.
+- System requirements: 2 ✅, 6 🟡, 12 ⏳ of 20 (SR-10 done in HD-89).
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
-- Cards still to open: ticket creation API cycle 2 and SR-3, SR-4 (HD-78 continues), priority (SR-5, SR-6, SR-14), TDD #2 and #4, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
+- Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
