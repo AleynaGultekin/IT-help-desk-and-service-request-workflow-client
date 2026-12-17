@@ -343,4 +343,15 @@ class TicketTest {
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(ticket.getReopenCount()).isZero();
     }
+
+    @Test
+    void emptyReasonOnTicketWithNoReopensLeftGives400Not409() {
+        Ticket ticket = resolvedTicket();
+        reopenAndResolveAgain(ticket);
+        reopenAndResolveAgain(ticket);
+
+        assertThatThrownBy(() -> ticket.reopen(1L, "", CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getReopenCount()).isEqualTo(2);
+    }
 }
