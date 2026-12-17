@@ -261,6 +261,49 @@ class TicketTest {
     }
 
     @Test
+    void resolveRecordsOneHistoryEntryWithTechnicianStatusChangeAndClockTime() {
+        // Given: a ticket in progress, assigned to technician 2
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+        Clock resolveClock = Clock.fixed(Instant.parse("2026-12-17T11:00:00Z"), ZoneOffset.UTC);
+
+        int entriesBefore = ticket.getHistory().size();
+
+        // When: the technician resolves it at 11:00
+        ticket.resolve(technicianId, "Replaced the faulty network cable.", "Hardware", resolveClock);
+
+        // Then: exactly one entry was added, and it records who, what and when
+        assertThat(ticket.getHistory()).hasSize(entriesBefore + 1);
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                resolveClock.instant(),
+                technicianId,
+                "status",
+                Status.IN_PROGRESS.name(),
+                Status.RESOLVED.name(),
+                null));
+    }
+
+    @Test
+    void failedResolveLeavesTheHistoryUnchanged() {
+        // Given: a ticket in progress and its history so far
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+        var historyBefore = ticket.getHistory();
+
+        // When: the technician tries to resolve with a note that is too short
+        assertThatThrownBy(() -> ticket.resolve(technicianId, "Fixed it", "Hardware", CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+
+        // Then: the history is unchanged
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
+
+    @Test
     void reopenOnTicketInProgressIsRejectedAndStatusRemainsInProgress() {
         // Given: a ticket in progress
         Ticket ticket = newTicket();
