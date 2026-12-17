@@ -9,7 +9,7 @@ participant "Ticket" as T
 participant "Clock" as K
 
 Requester -> C : POST /api/tickets\n{title, description, category, contactInfo}
-C -> V : validate CreateTicketRequest
+C -> V : @Valid CreateTicketRequest\n(Spring validates before the method runs)
 
 alt a required field is blank (SR-2)
   V --> H : MethodArgumentNotValidException
@@ -23,6 +23,8 @@ else request is valid (SR-1)
 end
 
 note over C, T
+  Validation runs in Spring before TicketController.create is called;
+  the arrow from the controller only shows where it happens.
   v0.1 limits: the ticket is not stored yet (persistence in Week 3)
   and requesterId is null until Spring Security roles are added.
 end note

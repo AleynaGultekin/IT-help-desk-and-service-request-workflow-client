@@ -12,6 +12,11 @@ participant "Clock" as K
 U -> C : POST /api/tickets/{id}/reopen {reason}
 C -> S : reopen(id, reason, user)
 S -> R : findById(id)
+
+alt ticket does not exist
+  R --> S : empty
+  S --> U : 404 Not Found
+else ticket found
 R --> S : ticket
 S -> K : instant()
 K --> S : now
@@ -36,9 +41,12 @@ else all checks pass
   S -> R : save(ticket)
   S --> U : 200 OK {status: ASSIGNED, reopenCount}
 end
+end
 
 note over C, P
-  Check order follows docs/specifications.md, section 2.
+  Check order follows docs/specifications.md, section 2: authorisation and
+  status first (403, 409), then input (400), then rules on the ticket's
+  history (409 limit, 409 window) – same groups as section 1.
   Implemented so far: ReopenPolicy.canReopen (HD-55) and
   ReopenPolicy.isWithinReopenWindow (HD-89). Controller, service,
   repository and the 403/409/400 mapping are planned (Week 3+).

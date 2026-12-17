@@ -1,0 +1,52 @@
+@startuml seq-resolve-ticket
+title Help Desk - Sequence: Technician resolves ticket (T7; SR-8, SR-16, SR-19) - design
+
+actor "Technician" as U
+participant "TicketController\nPOST /api/tickets/{id}/resolve" as C
+participant "TicketService" as S
+database "TicketRepository" as R
+participant "Ticket" as T
+participant "Clock" as K
+
+U -> C : POST /api/tickets/{id}/resolve\n{resolutionNote, resolutionCategory}
+C -> S : resolve(id, note, category, user)
+S -> R : findById(id)
+
+alt ticket does not exist
+  R --> S : empty
+  S --> U : 404 Not Found
+else ticket found
+  R --> S : ticket
+  S -> K : instant()
+  K --> S : now
+
+  alt user is not the assigned technician (SR-8, SR-19)
+    S -> T : resolve(technicianId, note, category)
+    T --> S : TransitionNotPermittedException (HD-64)
+    S --> U : 403 Forbidden, status stays IN_PROGRESS
+  else status is not IN_PROGRESS (SR-8)
+    S --> U : 409 Conflict
+  else note shorter than 20 characters or no category (SR-16)
+    S -> T : resolve(technicianId, note, category)
+    T --> S : InvalidTicketInputException (HD-75)
+    S --> U : 400 Bad Request, status unchanged
+  else all checks pass
+    S -> T : resolve(technicianId, note, category)
+    note right of T
+      status = RESOLVED
+      resolvedAt = now (HD-77, planned)
+      history entry: user, now
+    end note
+    S -> R : save(ticket)
+    S --> U : 200 OK {status: RESOLVED, resolvedAt}
+  end
+end
+
+note over C, T
+  Check order follows docs/specifications.md, section 1 (403 → 409 → 400).
+  Implemented so far: Ticket.resolve with the assignee rule (HD-64)
+  and the 20-character note rule (HD-75). Status check (409) and
+  the HTTP mapping come in HD-76; resolvedAt in HD-77.
+end note
+
+@enduml
