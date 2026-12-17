@@ -80,6 +80,10 @@ public class Ticket {
         this.status = Status.RESOLVED;
         this.resolvedAt = clock.instant();
     }
+
+    public void reopen(Long userId, String reason, Clock clock) {
+    }
+
     private void requireStatus(Status expected, String message) {
         if (this.status != expected) {
             throw new InvalidTicketStateException(message);

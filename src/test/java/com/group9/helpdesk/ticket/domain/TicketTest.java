@@ -242,4 +242,18 @@ class TicketTest {
         // Then: the first response is still 09:00
         assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
     }
+        @Test
+    void reopenOnTicketInProgressIsRejectedAndStatusRemainsInProgress() {
+        // Arrange
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+
+        // Act + Assert
+        assertThatThrownBy(() -> ticket.reopen(1L, "Printer is still not working", CLOCK))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+        assertThat(ticket.getReopenCount()).isZero();
+    }
 }
