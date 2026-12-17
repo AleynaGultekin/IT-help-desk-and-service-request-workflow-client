@@ -31,12 +31,30 @@
 | Source | The requester who owns the ticket, or the IT Unit Manager. |
 | Outputs | Success: the ticket with status Assigned and the new reopen count. Failure: HTTP 400, 403 or 409; nothing changes. |
 | Destination | The caller; the ticket history. |
-| Action | Checks in this order (team decision, same order as section 1): 1. **403** if the user is neither the owner nor the manager. 2. **409** if the status is not Resolved. 3. **400** if the reason is empty (SR-13). 4. **409** if the ticket has already been reopened twice (SR-9). 5. **409** if `now > resolvedAt + 7 days` (SR-10) – exactly 7 days is still allowed. 6. Otherwise set the status to Assigned (the previous assignee stays assigned), add 1 to the reopen count and record the reopen in the history with the user, the reason and the `Clock` time (SR-13). |
-| Requires | `ReopenPolicy` (limit of 2), `Clock`. |
+| Action | Checks in this order (team decision, same order as section 1): 1. **403** if the user is neither the owner nor the manager. 2. **409** if the status is not Resolved. 3. **400** if the reason is empty (SR-13). 4. **409** if the ticket has already been reopened twice (SR-9). 5. **409** if `now > resolvedAt + 7 days` (SR-10) – exactly 7 days is still allowed. 6. Otherwise set the status to Assigned (the previous assignee stays assigned), add 1 to the reopen count, set a new resolution deadline from the reopening time (SR-25, CR-1; the old deadline stays in the history) and record the reopen in the history with the user, the reason and the `Clock` time (SR-13). |
+| Requires | `ReopenPolicy` (limit of 2, 7-day window), `Clock`, `resolvedAt` from the latest resolution (HD-77), resolution time per priority (SR-15). |
 | Pre-condition | Status is Resolved; `resolvedAt` is set. |
-| Post-condition | Success: status Assigned, reopen count + 1, one history entry. Failure: everything unchanged. |
+| Post-condition | Success: status Assigned, reopen count + 1, new resolution deadline, one history entry. Failure: everything unchanged. |
 | Side effects | After the next resolution, the 7-day window starts again from the new `resolvedAt` (assumption, see scenario 2). |
-| Requirements | UR-5; SR-8, SR-9, SR-10, SR-13 |
+| Requirements | UR-5; SR-8, SR-9, SR-10, SR-13, SR-25 |
+
+### 2.1 Planned test cases for `Ticket.reopen` (TDD, Sinem – after HD-77)
+
+Domain tests on `Ticket.reopen(userId, reason, now)` with a fixed `Clock` time; each rejected case also checks that status, reopen count and deadlines did not change. The first cycle starts with a stub `reopen` that does nothing, so every Red fails on an assertion (`docs/kanban-policies.md`).
+
+| # | Given | When | Then | Rule | Depends on |
+|---|---|---|---|---|---|
+| R1 | Ticket In Progress | reopen with a valid reason | `InvalidTicketStateException` (409), status stays In Progress | SR-8 | – |
+| R2 | Ticket Resolved | reopen with reason `null`, `""`, `"   "` (parameterised) | `InvalidTicketInputException` (400), status stays Resolved | SR-13 | – |
+| R3 | Ticket Resolved, already reopened twice | reopen with a valid reason | `InvalidTicketStateException` (409), count stays 2 | SR-9 (`ReopenPolicy.canReopen`, HD-55) | – |
+| R4 | Ticket resolved at T | reopen at T + 7 days, and at T + 7 days + 1 s | first succeeds, second → `InvalidTicketStateException` (409) | SR-10 (`ReopenPolicy.isWithinReopenWindow`, HD-89) | HD-77 (`resolvedAt`) |
+| R5 | Ticket Resolved, reopen count 0, assignee 2 | reopen by the owner with a valid reason | status Assigned, assignee still 2, reopen count 1 | SR-13, T12 | – |
+| R6 | Same as R5, check order | empty reason **and** limit used up | 400, not 409 (input is checked before history rules) | SR-8, section 2 order | – |
+| R7 | High ticket resolved, reopened at R | reopen succeeds | new resolution deadline = R + 24 h; the old deadline is kept in the history | SR-25 | resolution deadlines (Esra) |
+| R8 | Reopen succeeds | – | one history entry with user, reason and time | SR-13 | ticket history |
+| R9 | User is neither the owner nor the manager | reopen | `TransitionNotPermittedException` (403) | SR-8 | HD-93 (roles) |
+
+R1 – R6 can start as soon as HD-77 is merged (R4 needs `resolvedAt`). R7 – R9 wait for the cards in the last column.
 
 ## 3. Decision table
 
