@@ -9,6 +9,7 @@ import java.util.Set;
 public class Ticket {
 
     private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
+    private static final ReopenPolicy REOPEN_POLICY = new ReopenPolicy();
 
     private final String title;
     private final String description;
@@ -86,6 +87,10 @@ public class Ticket {
         requireStatus(Status.RESOLVED, "Only a resolved ticket can be reopened");
         if (reason == null || reason.isBlank()) {
             throw new InvalidTicketInputException("A reopen reason is required.");
+        }
+        if (!REOPEN_POLICY.canReopen(reopenCount)) {
+            throw new InvalidTicketStateException(
+                    "This ticket has already been reopened " + ReopenPolicy.MAX_REOPENS + " times.");
         }
         this.status = Status.ASSIGNED;
         this.reopenCount++;
