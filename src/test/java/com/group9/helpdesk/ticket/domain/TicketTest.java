@@ -132,4 +132,16 @@ class TicketTest {
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
     }
+
+    @Test
+    void assignWithoutTechnicianIsRejectedAndStatusRemainsNew() {
+        // Given: a new ticket
+        Ticket ticket = newTicket();
+
+        // When / Then
+        assertThatThrownBy(() -> ticket.assign(null))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.NEW);
+        assertThat(ticket.getAssigneeId()).isNull();
+    }
 }
