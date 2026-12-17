@@ -1,6 +1,6 @@
 # CR-3 – Technician workload limit: questions for the client
 
-- **Status:** proposed by the team (project plan, owner Aleyna Gültekin for TDD cycle #8); **not approved yet**
+- **Status:** **rejected by the team on 17 Dec 2026** (scope, final deadline 29 Dec) – these questions were **not sent** to the client role-player. Kept as a record of the proposal (see `docs/change-log.md`, CR-3).
 - **To:** Sümeyye Nur Genç (client role-player, IT Unit Manager)
 - **Prepared by:** Sinem Tanrıver (requirements), 17 Dec 2026
 - Answers are recorded word for word in `docs/elicitation/cr-3-answers-raw.md` when they arrive, as for CR-1.

@@ -1,5 +1,5 @@
 @startuml seq-reopen-ticket
-title Help Desk - Sequence: Reopen ticket (T12; SR-8, SR-9, SR-10, SR-13) - design
+title Help Desk - Sequence: Reopen ticket (T12; SR-8, SR-9, SR-10, SR-13) - v1.1 after HD-105
 
 actor "Requester or\nIT Unit Manager" as U
 participant "TicketController\nPOST /api/tickets/{id}/reopen" as C
@@ -18,38 +18,48 @@ alt ticket does not exist
   S --> U : 404 Not Found
 else ticket found
 R --> S : ticket
-S -> K : instant()
-K --> S : now
+S -> T : reopen(userId, role, reason, clock)
+T -> K : instant()
+K --> T : now
 
-alt user is neither the owner nor the manager (SR-8)
+alt caller is neither the owner nor a manager; null owner never matches (SR-8, R9)
+  T --> S : TransitionNotPermittedException
   S --> U : 403 Forbidden
-else status is not RESOLVED (SR-8)
+else status is not RESOLVED (SR-8, R1)
+  T --> S : InvalidTicketStateException
   S --> U : 409 Conflict
-else reason is empty (SR-13)
+else reason is empty or blank (SR-13, R2)
+  T --> S : InvalidTicketInputException
   S --> U : 400 Bad Request
-else !P.canReopen(ticket.reopenCount) (SR-9, HD-55)
+else !P.canReopen(reopenCount) (SR-9, R3)
+  T -> P : canReopen(reopenCount)
+  P --> T : false
+  T --> S : InvalidTicketStateException
   S --> U : 409 Conflict (reopen limit reached)
-else !P.isWithinReopenWindow(ticket.resolvedAt, now) (SR-10, HD-89)
+else !P.isWithinReopenWindow(latest resolvedAt, now) (SR-10, R4)
+  T -> P : isWithinReopenWindow(resolvedAt, now)
+  P --> T : false
+  T --> S : InvalidTicketStateException
   S --> U : 409 Conflict (7-day window passed)
 else all checks pass
-  S -> T : reopen(user, reason, now)
   note right of T
-    status = ASSIGNED (same assignee)
-    reopenCount + 1
-    history entry: user, reason, now (SR-13)
+    status = ASSIGNED (same assignee), reopenCount + 1 (R5)
+    planned: history entry with user, reason, now (R8, HD-102)
+    planned: new resolution deadline from now (R7, SR-25)
   end note
+  T --> S : ok
   S -> R : save(ticket)
   S --> U : 200 OK {status: ASSIGNED, reopenCount}
 end
 end
 
 note over C, P
-  Check order follows docs/specifications.md, section 2: authorisation and
-  status first (403, 409), then input (400), then rules on the ticket's
-  history (409 limit, 409 window) – same groups as section 1.
-  Implemented so far: ReopenPolicy.canReopen (HD-55) and
-  ReopenPolicy.isWithinReopenWindow (HD-89). Controller, service,
-  repository and the 403/409/400 mapping are planned (Week 3+).
+  v1.1 (17 Dec 2026, after HD-105): all checks are inside the domain
+  method Ticket.reopen(userId, role, reason, clock), in the order of
+  docs/specifications.md section 2 (403, 409 status, 400, 409 limit,
+  409 window). The service only maps the exceptions to HTTP codes.
+  Implemented: Ticket.reopen (HD-105), ReopenPolicy (HD-55, HD-89).
+  Planned: controller, service, repository, R7, R8.
 end note
 
 @enduml

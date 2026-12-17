@@ -1,5 +1,5 @@
 @startuml ticket-states
-title Ticket lifecycle
+title Ticket lifecycle (v1.1, after CR-1; CR-2 planned)
 
 state "In Progress" as InProgress
 state "On Hold" as OnHold
@@ -21,7 +21,7 @@ OnHold -[dashed]-> Resolved : T8 (open question, currently not allowed)
 Resolved --> Closed : T9 requester confirms
 Resolved --> Closed : T10 system auto-closes [now > resolvedAt + 7 days]
 
-Resolved --> Assigned : T12 requester or manager reopens with reason [reopens < 2 and now <= resolvedAt + 7 days] (SR-9, SR-10, SR-13)
+Resolved --> Assigned : T12 owner or manager reopens with reason\n[reopens < 2 and now <= latest resolvedAt + 7 days]\n(SR-8, SR-9, SR-10, SR-13)
 
 InProgress --> Assigned : T15 manager reassigns
 OnHold --> Assigned : T16 manager reassigns
@@ -31,11 +31,29 @@ note right of New
   any non-terminal ticket with a reason (SR-18).
 end note
 
+note right of OnHold
+  CR-2 (approved, not implemented):
+  both deadlines pause while On Hold
+  and continue with the remaining time
+  after T6 (F1).
+  CR-1: no escalation while On Hold (E8).
+end note
+
+note left of Resolved
+  T12 sets a new resolution deadline
+  from the reopening time (SR-25);
+  the old one stays in the history.
+  A new resolution restarts the
+  7-day window (A7, confirmed).
+end note
+
 note bottom of Closed
   T13: Closed / Cancelled are terminal
   (no transition out; open a new ticket).
   T14 (change priority) is not a state
   change, so it is not drawn here.
+  Escalation (CR-1) is a flag, not a state
+  (E3), so it is not drawn either.
 end note
 
 Closed --> [*]
