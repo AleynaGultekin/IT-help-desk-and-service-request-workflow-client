@@ -262,13 +262,12 @@ class TicketTest {
 
     @Test
     void reopenOnTicketInProgressIsRejectedAndStatusRemainsInProgress() {
-        // Arrange
+        // Given: a ticket in progress
         Ticket ticket = newTicket();
-        Long technicianId = 2L;
-        ticket.assign(technicianId, CLOCK);
-        ticket.start(technicianId);
+        ticket.assign(2L, CLOCK);
+        ticket.start(2L);
 
-        // Act + Assert
+        // When / Then: the owner tries to reopen it
         assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK))
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
@@ -279,12 +278,132 @@ class TicketTest {
     @NullAndEmptySource
     @ValueSource(strings = {"   "})
     void reopenWithoutReasonIsRejectedAndStatusRemainsResolved(String reason) {
+        // Given: a resolved ticket
         Ticket ticket = resolvedTicket();
 
+        // When / Then: the owner reopens it without a reason
         assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, reason, CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(ticket.getReopenCount()).isZero();
+    }
+
+    @Test
+    void reopenMovesTicketToAssignedKeepsAssigneeAndCountsTheReopen() {
+        // Given: a resolved ticket, assigned to technician 2
+        Ticket ticket = resolvedTicket();
+
+        // When: the owner reopens it with a reason
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK);
+
+        // Then: Assigned again, same technician, one reopen counted
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(ticket.getAssigneeId()).isEqualTo(2L);
+        assertThat(ticket.getReopenCount()).isEqualTo(1);
+    }
+
+    @Test
+    void thirdReopenIsRejectedAndCountStaysTwo() {
+        // Given: a ticket that was already reopened twice and resolved again
+        Ticket ticket = resolvedTicket();
+        reopenAndResolveAgain(ticket);
+        reopenAndResolveAgain(ticket);
+
+        // When / Then: a third reopen
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isEqualTo(2);
+    }
+
+    @Test
+    void reopenExactlySevenDaysAfterResolutionIsAccepted() {
+        // Given: a ticket resolved at 09:00
+        Ticket ticket = resolvedTicket();
+        Clock sevenDaysLater = Clock.offset(CLOCK, Duration.ofDays(7));
+
+        // When: reopened exactly 7 days later
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", sevenDaysLater);
+
+        // Then: still inside the window
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+    }
+
+    @Test
+    void reopenOneSecondAfterSevenDaysIsRejectedAndStatusRemainsResolved() {
+        // Given: a ticket resolved at 09:00
+        Ticket ticket = resolvedTicket();
+        Clock tooLate = Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1));
+
+        // When / Then: reopened 7 days and 1 second later
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", tooLate))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isZero();
+    }
+
+    @Test
+    void emptyReasonOnTicketWithNoReopensLeftGives400Not409() {
+        // Given: a ticket with no reopens left
+        Ticket ticket = resolvedTicket();
+        reopenAndResolveAgain(ticket);
+        reopenAndResolveAgain(ticket);
+
+        // When / Then: an empty reason is reported first (400, not 409)
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "", CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getReopenCount()).isEqualTo(2);
+    }
+
+    @Test
+    void anotherRequesterCannotReopenAndStatusRemainsResolved() {
+        // Given: a resolved ticket owned by requester 1
+        Ticket ticket = resolvedTicket();
+
+        // When / Then: requester 5 tries to reopen it
+        assertThatThrownBy(() -> ticket.reopen(5L, Role.REQUESTER, "Printer is still not working", CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isZero();
+    }
+
+    @Test
+    void technicianCannotReopenAndStatusRemainsResolved() {
+        // Given: a resolved ticket
+        Ticket ticket = resolvedTicket();
+
+        // When / Then: the assigned technician tries to reopen it
+        assertThatThrownBy(() -> ticket.reopen(2L, Role.TECHNICIAN, "Printer is still not working", CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+    }
+
+    @Test
+    void nullRequesterIdIsNeverTheOwner() {
+        // Given: a resolved ticket without a requester id
+        Ticket ticket = new Ticket("Printer broken", "Printer does not work", "Hardware",
+                "test@example.com", null);
+        ticket.assign(2L, CLOCK);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
+
+        // When / Then: a caller with a null id tries to reopen it (fail closed)
+        assertThatThrownBy(() -> ticket.reopen(null, Role.REQUESTER, "Printer is still not working", CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+    }
+
+    @Test
+    void managerCanReopenATicketOfAnotherUser() {
+        // Given: a resolved ticket owned by requester 1
+        Ticket ticket = resolvedTicket();
+
+        // When: manager 3 reopens it
+        ticket.reopen(3L, Role.MANAGER, "Printer is still not working", CLOCK);
+
+        // Then: the reopen is accepted
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(ticket.getReopenCount()).isEqualTo(1);
     }
 
     private Ticket resolvedTicket() {
@@ -295,106 +414,9 @@ class TicketTest {
         return ticket;
     }
 
-    @Test
-    void reopenMovesTicketToAssignedKeepsAssigneeAndCountsTheReopen() {
-        Ticket ticket = resolvedTicket();
-
-        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK);
-
-        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
-        assertThat(ticket.getAssigneeId()).isEqualTo(2L);
-        assertThat(ticket.getReopenCount()).isEqualTo(1);
-    }
-
-    @Test
-    void thirdReopenIsRejectedAndCountStaysTwo() {
-        Ticket ticket = resolvedTicket();
-        reopenAndResolveAgain(ticket);
-        reopenAndResolveAgain(ticket);
-
-        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK))
-                .isInstanceOf(InvalidTicketStateException.class);
-        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
-        assertThat(ticket.getReopenCount()).isEqualTo(2);
-    }
-
     private void reopenAndResolveAgain(Ticket ticket) {
         ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK);
         ticket.start(2L);
         ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
-    }
-
-    @Test
-    void reopenExactlySevenDaysAfterResolutionIsAccepted() {
-        Ticket ticket = resolvedTicket();
-        Clock sevenDaysLater = Clock.offset(CLOCK, Duration.ofDays(7));
-
-        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", sevenDaysLater);
-
-        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
-    }
-
-    @Test
-    void reopenOneSecondAfterSevenDaysIsRejectedAndStatusRemainsResolved() {
-        Ticket ticket = resolvedTicket();
-        Clock tooLate = Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1));
-
-        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", tooLate))
-                .isInstanceOf(InvalidTicketStateException.class);
-        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
-        assertThat(ticket.getReopenCount()).isZero();
-    }
-
-    @Test
-    void emptyReasonOnTicketWithNoReopensLeftGives400Not409() {
-        Ticket ticket = resolvedTicket();
-        reopenAndResolveAgain(ticket);
-        reopenAndResolveAgain(ticket);
-
-        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "", CLOCK))
-                .isInstanceOf(InvalidTicketInputException.class);
-        assertThat(ticket.getReopenCount()).isEqualTo(2);
-    }
-
-    @Test
-    void anotherRequesterCannotReopenAndStatusRemainsResolved() {
-        Ticket ticket = resolvedTicket();
-
-        assertThatThrownBy(() -> ticket.reopen(5L, Role.REQUESTER, "Printer is still not working", CLOCK))
-                .isInstanceOf(TransitionNotPermittedException.class);
-        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
-        assertThat(ticket.getReopenCount()).isZero();
-    }
-
-    @Test
-    void technicianCannotReopenAndStatusRemainsResolved() {
-        Ticket ticket = resolvedTicket();
-
-        assertThatThrownBy(() -> ticket.reopen(2L, Role.TECHNICIAN, "Printer is still not working", CLOCK))
-                .isInstanceOf(TransitionNotPermittedException.class);
-        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
-    }
-
-    @Test
-    void nullRequesterIdIsNeverTheOwner() {
-        Ticket ticket = new Ticket("Printer broken", "Printer does not work", "Hardware",
-                "test@example.com", null);
-        ticket.assign(2L, CLOCK);
-        ticket.start(2L);
-        ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
-
-        assertThatThrownBy(() -> ticket.reopen(null, Role.REQUESTER, "Printer is still not working", CLOCK))
-                .isInstanceOf(TransitionNotPermittedException.class);
-        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
-    }
-
-    @Test
-    void managerCanReopenATicketOfAnotherUser() {
-        Ticket ticket = resolvedTicket();
-
-        ticket.reopen(3L, Role.MANAGER, "Printer is still not working", CLOCK);
-
-        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
-        assertThat(ticket.getReopenCount()).isEqualTo(1);
     }
 }
