@@ -2,7 +2,9 @@ package com.group9.helpdesk.ticket.domain;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -25,6 +27,7 @@ public class Ticket {
     private Instant createdAt;
     private Instant firstRespondedAt;
     private Instant resolvedAt;
+    private final List<TicketHistoryEntry> history = new ArrayList<>();
 
     public Ticket(String title, String description, String category,
                   String contactInfo, Long requesterId) {
@@ -139,6 +142,10 @@ public class Ticket {
 
     public Instant getResolvedAt() {
         return resolvedAt;
+    }
+
+    public List<TicketHistoryEntry> getHistory() {
+        return List.copyOf(history);
     }
 
     private void requireStatusIn(Set<Status> allowed, String message) {
