@@ -51,8 +51,8 @@ Domain tests on `Ticket.reopen(userId, reason, clock)` with a fixed `Clock` (sam
 | R5 | Ticket Resolved, reopen count 0, assignee 2 | reopen by the owner with a valid reason | status Assigned, assignee still 2, reopen count 1 | SR-13, T12 | – |
 | R6 | Same as R5, check order | empty reason **and** limit used up | 400, not 409 (input is checked before history rules) | SR-8, section 2 order | – |
 | R7 | High ticket resolved, reopened at R | reopen succeeds | new resolution deadline = R + 24 h; the old deadline is kept in the history | SR-25 | resolution deadlines (Esra) |
-| R8 | Reopen succeeds | – | one history entry with user, reason and time | SR-13 | ticket history (card to open) |
-| R9 | User is neither the owner nor the manager | reopen | `TransitionNotPermittedException` (403) | SR-8 | `requesterId` from the logged-in user and the user's role passed to `reopen` (card to open); HD-93 checks roles only at HTTP level |
+| R8 | Reopen succeeds | – | one history entry with user, reason and time | SR-13 | ticket history (HD-102) |
+| R9 | User is neither the owner nor the manager | reopen | `TransitionNotPermittedException` (403) | SR-8 | `requesterId` from the logged-in user and the user's role passed to `reopen` (HD-101); HD-93 checks roles only at HTTP level |
 
 R1 – R6 can start as soon as HD-77 is merged (R4 needs `resolvedAt`). R7 – R9 wait for the cards in the last column.
 
