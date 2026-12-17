@@ -1,5 +1,9 @@
 package com.group9.helpdesk.ticket.domain;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -12,6 +16,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TicketTest {
 
+    private static final Clock CLOCK =
+            Clock.fixed(Instant.parse("2026-12-17T09:00:00Z"), ZoneOffset.UTC);
+
     @Test
     void assignTechnicianSetsStatusAndAssignee() {
         // Arrange
@@ -19,7 +26,7 @@ class TicketTest {
         Long technicianId = 2L;
 
         // Act
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
 
         // Assert
         assertEquals(Status.ASSIGNED, ticket.getStatus());
@@ -31,7 +38,7 @@ class TicketTest {
         // Arrange
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
 
         // Act
         ticket.start(technicianId);
@@ -47,13 +54,13 @@ class TicketTest {
         Ticket ticket = newTicket();
         Long assignedTechnicianId = 2L;
         Long otherTechnicianId = 3L;
-        ticket.assign(assignedTechnicianId);
+        ticket.assign(assignedTechnicianId, CLOCK);
         ticket.start(assignedTechnicianId);
 
         // Act + Assert
         assertThrows(
                 TransitionNotPermittedException.class,
-                () -> ticket.resolve(otherTechnicianId, "Replaced the toner cartridge", "Hardware")
+                () -> ticket.resolve(otherTechnicianId, "Replaced the toner cartridge", "Hardware", CLOCK)
         );
         assertEquals(Status.IN_PROGRESS, ticket.getStatus());
     }
@@ -63,14 +70,14 @@ class TicketTest {
         // Arrange
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
         String shortNote = "a".repeat(19);
 
         // Act + Assert
         assertThrows(
                 InvalidTicketInputException.class,
-                () -> ticket.resolve(technicianId, shortNote, "Hardware")
+                () -> ticket.resolve(technicianId, shortNote, "Hardware", CLOCK)
         );
 
         assertEquals(Status.IN_PROGRESS, ticket.getStatus());
@@ -81,12 +88,12 @@ class TicketTest {
         // Arrange
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
         String note = "a".repeat(20);
 
         // Act
-        ticket.resolve(technicianId, note, "Hardware");
+        ticket.resolve(technicianId, note, "Hardware", CLOCK);
 
         // Assert
         assertEquals(Status.RESOLVED, ticket.getStatus());
@@ -111,12 +118,12 @@ class TicketTest {
         Long technicianId = 2L;
         Long otherTechnicianId = 3L;
 
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
-        ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware");
+        ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware", CLOCK);
 
         // When / Then
-        assertThatThrownBy(() -> ticket.assign(otherTechnicianId))
+        assertThatThrownBy(() -> ticket.assign(otherTechnicianId, CLOCK))
                 .isInstanceOf(InvalidTicketStateException.class);
 
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
@@ -128,7 +135,7 @@ class TicketTest {
         // Given: a ticket that is already in progress
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
 
         // When / Then
@@ -143,7 +150,7 @@ class TicketTest {
         Ticket ticket = newTicket();
 
         // When / Then
-        assertThatThrownBy(() -> ticket.assign(null))
+        assertThatThrownBy(() -> ticket.assign(null, CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.NEW);
         assertThat(ticket.getAssigneeId()).isNull();
@@ -154,10 +161,10 @@ class TicketTest {
         // Given: an assigned ticket, work not started
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
 
         // When / Then
-        assertThatThrownBy(() -> ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware"))
+        assertThatThrownBy(() -> ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware", CLOCK))
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
     }
@@ -167,12 +174,12 @@ class TicketTest {
         // Given: a ticket in progress
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
         String blankNote = " ".repeat(25);
 
         // When / Then
-        assertThatThrownBy(() -> ticket.resolve(technicianId, blankNote, "Hardware"))
+        assertThatThrownBy(() -> ticket.resolve(technicianId, blankNote, "Hardware", CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
     }
@@ -184,12 +191,55 @@ class TicketTest {
         // Given: a ticket in progress
         Ticket ticket = newTicket();
         Long technicianId = 2L;
-        ticket.assign(technicianId);
+        ticket.assign(technicianId, CLOCK);
         ticket.start(technicianId);
 
         // When / Then
-        assertThatThrownBy(() -> ticket.resolve(technicianId, "Replaced the toner cartridge", category))
+        assertThatThrownBy(() -> ticket.resolve(technicianId, "Replaced the toner cartridge", category, CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
+
+    @Test
+    void assignRecordsFirstResponseTimeFromClock() {
+        // Given: a new ticket and a fixed clock
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+
+        // When
+        ticket.assign(technicianId, CLOCK);
+
+        // Then
+        assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
+    }
+
+    @Test
+    void resolveRecordsResolutionTimeFromClock() {
+        // Given: a ticket in progress, assigned at 09:00
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+        Clock resolveClock = Clock.fixed(Instant.parse("2026-12-17T11:30:00Z"), ZoneOffset.UTC);
+
+        // When: resolved at 11:30
+        ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware", resolveClock);
+
+        // Then
+        assertThat(ticket.getResolvedAt()).isEqualTo(resolveClock.instant());
+    }
+
+    @Test
+    void reassignKeepsTheFirstResponseTime() {
+        // Given: assigned at 09:00
+        Ticket ticket = newTicket();
+        ticket.assign(2L, CLOCK);
+        Clock reassignClock = Clock.fixed(Instant.parse("2026-12-17T15:00:00Z"), ZoneOffset.UTC);
+
+        // When: reassigned to another technician at 15:00
+        ticket.assign(3L, reassignClock);
+
+        // Then: the first response is still 09:00
+        assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
     }
 }
