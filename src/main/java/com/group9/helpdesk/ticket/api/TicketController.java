@@ -36,7 +36,8 @@ public class TicketController {
         TicketResponse response = new TicketResponse(
                 ticket.getTitle(),
                 ticket.getStatus(),
-                ticket.getCreatedAt()
+                ticket.getCreatedAt(),
+                ticket.getRequesterId()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
