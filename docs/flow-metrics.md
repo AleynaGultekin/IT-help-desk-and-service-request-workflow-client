@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-01 – 2026-12-07 | 21 | 0 (Jira: 49.97 min) | < 1 | 0 (end of day) | – | 1 |
 | 2 | 2026-12-08 – 2026-12-14 | 28 | < 1 (Jira: about 2–14 h) | < 1 | 1 (end of 11 Dec) | HD-72, < 1 day | 1 |
-| 3 | 2026-12-15 – 2026-12-21 (as of 17 Dec, 18:00) | 17 | to measure on 21 Dec | | | | 0 so far |
+| 3 | 2026-12-15 – 2026-12-21 (as of 17 Dec, 18:00) | 17 | to measure on 21 Dec | | | | 1 so far |
 | 4 | | | | | | | |
 | 5 | | | | | | | |
 | 6 | | | | | | | |
@@ -44,6 +44,7 @@
 |---|---|---|---|---|---|
 | 2026-12-03 | In Progress | 20 / 3 | HD-23 … HD-44 | Tooling error, not real work: the backlog CSV was imported twice and the duplicate set landed in In Progress. Duplicates were deleted the same day; HD-1 … HD-22 kept. | Next team meeting (Thu) |
 | 2026-12-09 | Review | 5 / 2 | HD-62, HD-63, HD-66, HD-68, HD-69 | HD-62 and HD-63 were already waiting for review in the evening while one reviewer (Sinem) was unavailable; HD-66 (~23:00), HD-68 (23:46) and HD-69 (~23:49) were moved in on top, as the Jira comments on these cards say. HD-69 was moved in before merging so its history shows Review. Back within the limit on 10 Dec (HD-63, HD-69 merged that night, HD-62 on 10 Dec). | Thursday 10 Dec (agenda: Review bottleneck) |
+| 2026-12-17 | Review | 3 / 2 | HD-103, HD-106, HD-108 | At about 23:30 HD-106 (#72) was moved to Review while HD-103 (#66) and HD-108 (#73) were still waiting for review fixes; Esra wrote the reason on HD-106. Back within the limit after HD-103 was approved and merged (23:36). | Team meeting 17 Dec (docs/meetings/2026-12-17-team.md) |
 
 ## Bottlenecks and improvements
 
