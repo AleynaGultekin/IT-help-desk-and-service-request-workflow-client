@@ -88,5 +88,7 @@ docker compose down -v     # also deletes the data volume
 ```
 Docker must be running: integration tests start their own PostgreSQL container with Testcontainers (they do not use the compose database). CI runs the same command on every push and pull request.
 
+`verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` (later also `ticket.service`) must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
+
 ## Project documents
 See `docs/`.
