@@ -129,4 +129,17 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(overdue).isTrue();
     }
+
+    @Test
+    void highPriorityResolutionDeadlineIsTwentyFourHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.resolutionDeadline(Priority.HIGH, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-10T10:00:00Z"));
+    }
 }
