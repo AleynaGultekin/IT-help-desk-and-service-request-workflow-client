@@ -87,6 +87,8 @@ public class Ticket {
         if (reason == null || reason.isBlank()) {
             throw new InvalidTicketInputException("A reopen reason is required.");
         }
+        this.status = Status.ASSIGNED;
+        this.reopenCount++;
     }
 
     private void requireStatus(Status expected, String message) {
