@@ -75,7 +75,7 @@ public class Ticket {
         if (resolutionCategory == null || resolutionCategory.isBlank()) {
             throw new InvalidTicketInputException("Resolution category is required.");
         }
-        this.resolutionNote = note;
+        this.resolutionNote = note.strip();
         this.resolutionCategory = resolutionCategory;
         this.status = Status.RESOLVED;
         this.resolvedAt = clock.instant();
