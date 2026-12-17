@@ -241,5 +241,21 @@ class TicketTest {
 
         // Then: the first response is still 09:00
         assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
+        assertThat(ticket.getAssigneeId()).isEqualTo(3L);
+    }
+
+    @Test
+    void resolutionNoteIsStoredWithoutLeadingAndTrailingSpaces() {
+        // Given: a ticket in progress
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+
+        // When: the note has spaces before and after the text
+        ticket.resolve(technicianId, "   Replaced the toner cartridge   ", "Hardware", CLOCK);
+
+        // Then: the stored note is stripped
+        assertThat(ticket.getResolutionNote()).isEqualTo("Replaced the toner cartridge");
     }
 }

@@ -20,17 +20,34 @@ Java 21, Spring Boot, Maven, PostgreSQL, Docker Compose, GitHub Actions, Jira
 ```bash
 cp .env.example .env
 ```
-`.env` is git-ignored; never commit it. The defaults work for local development.
+`.env` is git-ignored; never commit it. Open it and set your own values:
+
+| Variable | Used for |
+|---|---|
+| `DB_PASSWORD` | PostgreSQL password |
+| `DEMO_REQUESTER_PASSWORD` | password of the demo user `requester` |
+| `DEMO_TECHNICIAN_PASSWORD` | password of the demo user `technician` |
+| `DEMO_MANAGER_PASSWORD` | password of the demo user `manager` |
+
+The application does **not** start without the three `DEMO_*` passwords (they have no defaults). The `change-me` values from `.env.example` are fine for a first try.
 
 > **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. `DB_URL` picks up the port automatically.
+>
+> **Port 8080 already in use?** Set `APP_PORT=8081` in your `.env` and use that port in the commands below.
 
-### 2. Start the database
+### 2a. Run everything with Docker (quickest)
 ```bash
-docker compose up -d
-docker compose ps   # STATUS should be "Up (healthy)"
+docker compose up -d --build
+docker compose ps                          # db: "Up (healthy)", app: "Up"
+curl -s localhost:8080/actuator/health     # {"status":"UP"} within about 60 s
 ```
+The first build downloads all Maven dependencies inside the container and can take a few minutes; later builds are fast.
 
-### 3. Run the application
+### 2b. Or: database in Docker, application from Maven (for development)
+Start **only** the database, so that the app container does not take port 8080:
+```bash
+docker compose up -d db
+```
 Spring Boot does not read `.env` by itself. On macOS/Linux, load it into the shell first:
 ```bash
 set -a; source .env; set +a
@@ -38,9 +55,28 @@ set -a; source .env; set +a
 ```
 The log should end with `Started HelpdeskApplication`. Stop it with `Ctrl+C`.
 
-> **Windows / unchanged `.env`:** the defaults in `application.properties` match `.env.example`. If you did not change `.env` (port 5432), you can skip the `source` step and just run `mvnw.cmd spring-boot:run`. If you changed values, set them as environment variables in PowerShell first, e.g. `$env:DB_URL="jdbc:postgresql://localhost:5433/helpdesk"`.
+> **Windows (PowerShell):** set at least the three demo passwords first, then start the app:
+> `$env:DEMO_REQUESTER_PASSWORD="change-me"; $env:DEMO_TECHNICIAN_PASSWORD="change-me"; $env:DEMO_MANAGER_PASSWORD="change-me"; .\mvnw.cmd spring-boot:run`
+> The database settings in `application.properties` default to the values in `.env.example`. If you changed them (e.g. port 5433), set them too, e.g. `$env:DB_URL="jdbc:postgresql://localhost:5433/helpdesk"`.
 
-### 4. Stop the database
+### 3. Try the API with the demo users
+The API uses HTTP Basic. The passwords are the ones in your `.env`.
+
+| User | Role | `POST /api/tickets` |
+|---|---|---|
+| `requester` | REQUESTER | 201 Created |
+| `technician` | TECHNICIAN | 403 Forbidden |
+| `manager` | MANAGER | 403 Forbidden |
+
+```bash
+set -a; source .env; set +a
+curl -i -u requester:"$DEMO_REQUESTER_PASSWORD" -X POST localhost:8080/api/tickets \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Projector broken","description":"Projector in B-204 does not turn on","category":"Hardware","contactInfo":"ayse@example.com"}'
+```
+Expected: `HTTP/1.1 201`. A wrong password gives `401`. `/actuator/health` needs no login.
+
+### 4. Stop
 ```bash
 docker compose down        # keeps the data
 docker compose down -v     # also deletes the data volume
@@ -52,5 +88,30 @@ docker compose down -v     # also deletes the data volume
 ```
 Docker must be running: integration tests start their own PostgreSQL container with Testcontainers (they do not use the compose database). CI runs the same command on every push and pull request.
 
+`verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` (later also `ticket.service`) must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
+
+## Contributing
+
+The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) and [`docs/kanban-policies.md`](docs/kanban-policies.md). In short:
+
+- **Work item first:** every change has a Jira card (`HD-<n>`). Move it on the board as you work; check the WIP limits before you pull a card or move it to Review.
+- **Branch:** `HD-<n>-short-name`, e.g. `HD-91-medium-low-deadlines`.
+- **Commits:** `HD-<n>: <what changed>`. TDD cycles use separate commits: `HD-<n>: RED – …`, `HD-<n>: GREEN – …`, `HD-<n>: REFACTOR – …`. A Red must fail on an assertion, not on a compile error. Record each cycle in `docs/tdd/HD-<n>.md`.
+- **Pull request:** fill in the template (`.github/pull_request_template.md`): Jira key, TDD box, test notes. Log any AI use in `docs/ai-usage.md`.
+- **Merge:** `main` is protected – 1 approval, green CI, branch up to date, all conversations resolved. Use a merge commit whose title starts with the card key and contains the PR number (D4):
+  ```bash
+  gh pr merge <PR> --merge --delete-branch --subject "HD-<n>: Merge pull request #<PR> – <title>"
+  ```
+  Type the PR number yourself – do not leave a placeholder.
+
 ## Project documents
-See `docs/`.
+
+| Area | Files |
+|---|---|
+| Requirements | [`proposal.md`](docs/proposal.md), [`SRS.md`](docs/SRS.md) (user and system requirements, NFRs, glossary), [`specifications.md`](docs/specifications.md) (scenarios), [`transition-permissions-draft.md`](docs/transition-permissions-draft.md), [`elicitation/`](docs/elicitation/) (interview, document analysis, requirements reviews, CR-1 answers) |
+| Traceability | [`traceability.md`](docs/traceability.md) – requirement → card → test → commit → PR |
+| Changes | [`change-log.md`](docs/change-log.md), [`change-requests/`](docs/change-requests/) (impact analysis, e.g. CR-1 escalation) |
+| Design | [`uml/`](docs/uml/) – use cases, domain classes, ticket states, sequence diagrams (PlantUML) |
+| Testing and quality | [`tdd/`](docs/tdd/) (one record per TDD card), [`coverage.md`](docs/coverage.md) (JaCoCo rule), [`defect-log.md`](docs/defect-log.md) |
+| Process | [`working-agreement.md`](docs/working-agreement.md), [`kanban-policies.md`](docs/kanban-policies.md), [`flow-metrics.md`](docs/flow-metrics.md), [`evidence/`](docs/evidence/) (board and chart screenshots), [`meetings/`](docs/meetings/), [`pairing-log.md`](docs/pairing-log.md), [`risks.md`](docs/risks.md), [`ai-usage.md`](docs/ai-usage.md) |
+| Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1) |
