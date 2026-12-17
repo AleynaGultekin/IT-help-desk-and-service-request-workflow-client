@@ -15,16 +15,17 @@ public class DeadlineCalculator {
     public boolean isResponseOverdue(Priority priority, Instant createdAt) {
         return clock.instant().isAfter(responseDeadline(priority, createdAt));
     }
-public Instant responseDeadline(Priority priority, Instant createdAt) {
-    return createdAt.plus(responseTime(priority));
-}
 
-private Duration responseTime(Priority priority) {
-    return switch (priority) {
-        case CRITICAL -> Duration.ofHours(1);
-        case HIGH -> Duration.ofHours(4);
-        case MEDIUM -> Duration.ofHours(8);
-        case LOW -> Duration.ofHours(24);
-    };
-}
+    public Instant responseDeadline(Priority priority, Instant createdAt) {
+        return createdAt.plus(responseTime(priority));
+    }
+    
+    private Duration responseTime(Priority priority) {
+        return switch (priority) {
+            case CRITICAL -> Duration.ofHours(1);
+            case HIGH -> Duration.ofHours(4);
+            case MEDIUM -> Duration.ofHours(8);
+            case LOW -> Duration.ofHours(24);
+        };
+    }
 }
