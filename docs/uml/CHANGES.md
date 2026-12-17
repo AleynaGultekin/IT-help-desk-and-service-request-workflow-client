@@ -1,0 +1,47 @@
+# UML changes
+
+> Owner: Sinem Tanrıver. The project plan asks for the old and the new version of every diagram that changes after a change request. The old versions are kept in `docs/uml/v1.0/` (as in the SRS v1.0 baseline, 10 Dec 2026).
+
+## Class diagram – `domain-classes.puml` (v1.0 → v1.1, 17 Dec 2026)
+
+| Element | v1.0 | v1.1 | Why |
+|---|---|---|---|
+| `Escalation` (new) | – | deadline type, priority, reason, escalatedAt, removedAt, removedBy; `Ticket 1 *-- 0..2 Escalation` | CR-1: escalation is a flag, not a status (E3); at most once per deadline type (A8); manual removal is recorded (SR-24) |
+| `DeadlineType` (new enum) | – | FIRST_RESPONSE, RESOLUTION | CR-1: SR-21 (a) and (b), SR-22 |
+| `TicketHistory` → `TicketHistoryEntry` | class `TicketHistory` with id, changedAt, fieldName, oldValue, newValue | record `TicketHistoryEntry(changedAt, changedBy, fieldName, oldValue, newValue, reason)` as in the code (HD-102); `changedBy` 0..1 (system entries such as auto-close or escalation have no user) | HD-102 added `reason` (SR-13). The plan's "StatusHistory" = entries with fieldName "status". Reopen (SR-13), escalation (SR-22) and the old resolution deadline (SR-25) are planned as entries too |
+| `Ticket.onHoldSince`, `totalOnHold` | – | added, marked as planned | CR-2: deadlines pause while On Hold (F1) |
+| `Ticket` operations | none shown | `assign`, `start`, `resolve`, `reopen(userId, role, reason, clock)`, `getHistory()`, `isEscalated()` (planned) | matches the code after HD-76, HD-77, HD-94, HD-102, HD-105 |
+| `ReopenPolicy` | `MAX_REOPENS`, `canReopen` | + `REOPEN_WINDOW`, `isWithinReopenWindow` | HD-89 (SR-10) |
+| `DeadlineCalculator` | response deadline and overdue | + `resolutionDeadline(priority, start)` | SR-15, SR-25 (start = creation or reopening time) |
+| Note on `Ticket` | open questions 8 and 9 | answered: first response = assignment; reopen rules and order; SR-25 | client reviews 1 and 2; HD-105; A7 / A10 confirmed |
+
+## State diagram – `ticket-states.puml` (v1.0 → v1.1, 17 Dec 2026)
+
+| Element | v1.0 | v1.1 | Why |
+|---|---|---|---|
+| States and transitions | T1 – T16 | unchanged | CR-1 and CR-2 add no state: escalation is a flag (E3), On Hold already exists |
+| T12 guard | "requester or manager", `now <= resolvedAt + 7 days` | "owner or manager", `now <= latest resolvedAt + 7 days`, SR-8 added | HD-105 R9 (403); A7 confirmed by the client |
+| Note on On Hold (new) | – | CR-2: both deadlines pause while On Hold; CR-1: no escalation while On Hold | CR-2 (F1), CR-1 (E8) |
+| Note on Resolved (new) | – | T12 sets a new resolution deadline (SR-25); a new resolution restarts the window | CR-1 (F3), A7 |
+| Note on Closed | T13, T14 | + escalation is not drawn because it is not a state | CR-1 (E3) |
+| T8 | dashed, open question | unchanged – still open (SRS section 9) | – |
+
+## Review #75 (Aleyna, 17 Dec 2026)
+
+| Element | Change |
+|---|---|
+| `<<planned>>` | `Escalation`, `DeadlineType`, `isEscalated()`, `resolutionDeadline(...)`, `onHoldSince`, `totalOnHold` are marked as not in the code yet |
+| `DeadlineCalculator` | + `isResponseOverdue(priority, createdAt, firstRespondedAt)` from HD-106 (#72) |
+| Escalation note | ends at the first resolution after it or at manual removal; a reopen does not bring it back (A9) |
+| TicketHistoryEntry note | escalation entry format agreed on #74 (fieldName "escalation", newValue FIRST_RESPONSE / RESOLUTION / REMOVED) |
+
+## Sequence diagram – `seq-reopen-ticket.puml` (design → v1.1, 17 Dec 2026)
+
+| Element | Before (design) | v1.1 | Why |
+|---|---|---|---|
+| Where the checks are | in `TicketService` before calling `Ticket.reopen` | inside `Ticket.reopen(userId, role, reason, clock)`; the service maps the exceptions to 403 / 409 / 400 | HD-105 put the rules in the domain method (R1 – R6, R9) |
+| 403 | "neither the owner nor the manager" | + "a null owner never matches" | R9, Aleyna's note on HD-101 (#70) |
+| Window | `resolvedAt` | latest `resolvedAt` | A7, confirmed by the client |
+| Success | history entry | history entry (R8) and new resolution deadline (R7, SR-25) marked as planned | not implemented yet |
+
+The old version is in `docs/uml/v1.0/seq-reopen-ticket.puml`.
