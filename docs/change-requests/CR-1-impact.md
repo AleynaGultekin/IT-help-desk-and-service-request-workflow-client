@@ -37,6 +37,8 @@ Open points are in `docs/elicitation/cr-1-questions.md`.
 | New SR-22 | Escalation recorded in the history |
 | New SR-23 | Dashboard list; reassignment suggested for a Critical ticket that misses both deadlines |
 | New SR-24 | Flag stays until Resolved or manual removal |
+| New SR-25 | New resolution deadline from the reopening time; the old one stays in the history |
+| SR-15 | Note added: the resolution deadline is recalculated after a reopen |
 | CR-2 (On Hold pause) | Interaction: if CR-2 is approved, escalation uses the effective time (On Hold time excluded) – plan, CR-2 |
 
 ## 4. Affected code and tests
@@ -60,7 +62,7 @@ Open points are in `docs/elicitation/cr-1-questions.md`.
 
 - Effort: about 2–3 days for Esra (TDD cycle #6 + dashboard flag), 0.5 day for requirements and UML (Sinem).
 - Dependencies: the resolution part of E2 needs resolution deadlines (SR-15, not implemented yet); the first-response part needs `firstRespondedAt` (HD-77); the On Hold rule (E8) needs the ticket status.
-- Risk: A8 (once per deadline type) and A9 (reopen) are not confirmed by the client yet. Mitigation: A8 asked on 17 Dec; A9 not needed for the first escalation tests.
+- Risk: low – all rules confirmed by the client on 17 Dec (A1 – A10, O1 – O3, F1 – F3). SR-25 (reopen deadline) also touches the reopen transition (Sinem) and needs `resolvedAt` / reopen time (HD-77).
 
 ## 7. Decision (17 Dec 2026)
 
@@ -93,10 +95,10 @@ New system requirements SR-21 – SR-24 in `docs/SRS.md` (v1.1). UR-6 extended.
 | # | Point | Decision |
 |---|---|---|
 | R1 | Event or state? | Event: once escalated, the flag stays until Resolved or manual removal; a late first response does not remove it (from A7) |
-| R2 | How often? | At most once per deadline type; a removed flag is not set again for the same deadline (A8 – asked to the client) |
+| R2 | How often? | At most once per deadline type; a removed flag is not set again for the same deadline (A8 – confirmed by the client, F2) |
 | R3 | Which statuses? | Only New, Assigned, In Progress (O2); not On Hold, Resolved, Closed, Cancelled |
 | R4 | First response | Assignment by the manager (glossary, review 1 F3), stored as `firstRespondedAt` (HD-77) |
-| R5 | Reopen | The old escalation does not come back; a new resolution deadline after reopen is open (A9) |
+| R5 | Reopen | The old escalation does not come back; the reopened ticket gets a new resolution deadline from the reopening time, the old one stays in the history (A9, new SR-25 – confirmed by the client, F3). Missing the new deadline is a different deadline and can escalate again |
 | R6 | "Second deadline" (SR-23) | A Critical ticket escalated for first response that then also misses its resolution deadline |
 
 ### Effect on existing tests

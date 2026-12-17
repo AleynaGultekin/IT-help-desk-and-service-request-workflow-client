@@ -48,6 +48,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-22 Escalation recorded in history (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
 | SR-23 Escalated tickets on the dashboard, reassignment suggested (CR-1) | Dashboard card (Esra) | planned | – | – | – | ⏳ |
 | SR-24 Escalation ends at Resolved or manual removal (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
+| SR-25 New resolution deadline after reopen (CR-1) | Reopen transition (Sinem) + deadlines (Esra) | planned: reopen at time T → resolution deadline = T + resolution time; old deadline in history | – | – | – | ⏳ |
 
 ## 3. Non-functional requirements
 
@@ -66,6 +67,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (17 Dec 2026)
 
-- System requirements: 2 ✅, 6 🟡, 16 ⏳ of 24 (SR-10 done in HD-89; SR-21 – SR-24 added by CR-1).
+- System requirements: 2 ✅, 6 🟡, 17 ⏳ of 25 (SR-10 done in HD-89; SR-21 – SR-25 added by CR-1).
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
 - Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
