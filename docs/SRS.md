@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.0 (baseline, Week 2)\
+**Version:** 1.1 (baseline 1.0 + CR-1)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -157,14 +157,14 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 ### UR-6 See overdue tickets
 | Field | Value |
 | --- | --- |
-| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager shall see all open and overdue tickets on the dashboard; a Technician shall see only the tickets assigned to them. |
+| Statement | The system shall mark a ticket as overdue when the current time is later than its first-response or resolution deadline and that deadline was not met (a ticket that was responded to or resolved on time is not overdue for that deadline; Resolved and Closed tickets are not overdue for resolution). The IT Unit Manager shall see all open and overdue tickets on the dashboard; a Technician shall see only the tickets assigned to them. High and Critical tickets that miss a deadline shall be escalated to the IT Unit Manager (CR-1). |
 | Type | User, functional |
 | Source | Interview Q27, Q28, Q31, Q32 (RC-10, RC-11); document analysis DR-2, DR-3 |
 | Rationale | Some requests take too long and nobody notices (Q2). |
 | Priority | Must |
 | Dependency | UR-3 (deadlines depend on priority) |
 | Status | Confirmed by the client; deadline values in SR-15 (review 1, F1, F8) |
-| Version | 0.3 |
+| Version | 1.1 (CR-1) |
 | Verification | Boundary tests with a fixed `Clock`: not overdue at the deadline, overdue 1 second later; a ticket resolved before its deadline never becomes overdue; dashboard lists the overdue ticket; a Technician sees only tickets assigned to them, the IT Unit Manager sees all tickets (SR-12). |
 
 ### UR-7 Resolve a ticket
@@ -219,6 +219,10 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-18 | The system shall allow the IT Unit Manager to close any non-terminal ticket with a non-empty reason, and shall record the closing in the ticket history with the manager, the reason and the time obtained from the configured `Clock`. A force close without a reason shall be rejected with HTTP 400 Bad Request. | UR-8 |
 | SR-19 | The system shall allow only the technician assigned to a ticket to start work on it (Assigned → In Progress), put it on hold, resume it and resolve it. Any other technician shall receive HTTP 403 Forbidden and the status shall remain unchanged. | UR-4, UR-7 |
 | SR-20 | When two users update the same ticket at the same time, the system shall save only the first update; the second shall receive HTTP 409 Conflict and change nothing (optimistic locking with a version number). | UR-4 |
+| SR-21 | The system shall mark a High or Critical ticket as escalated when the current time from the configured `Clock` is strictly later than its first-response deadline without a first response, or strictly later than its resolution deadline while the ticket is not Resolved or Closed. A ticket shall not be escalated exactly at the deadline, while it is On Hold, or when its priority is Medium or Low. Escalation shall not change the ticket status. (CR-1, E1 – E3, E8, E9) | UR-6 |
+| SR-22 | The system shall record every escalation in the ticket history with the time from the configured `Clock`, the reason, the type of missed deadline (first response or resolution) and the ticket priority. (CR-1, E4) | UR-6 |
+| SR-23 | The dashboard shall list escalated tickets for the IT Unit Manager with ticket ID, priority, escalation reason and escalation time. For a Critical ticket that misses a second deadline, the dashboard shall suggest reassignment; the system shall not reassign automatically. (CR-1, E5, E7) | UR-6 |
+| SR-24 | An escalation shall stay active until the ticket is resolved. The IT Unit Manager shall be able to remove the escalation flag manually; the removal shall be recorded in the ticket history. (CR-1, E6) | UR-6 |
 
 ### Non-functional requirements
 
@@ -292,3 +296,4 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 1.0 | 2026-12-10 | **Baseline.** SR-20 added (concurrent updates, plan rule 7); SR-18 states 400 for a missing reason (HD-62 v0.6 review); section 10 lists specifications, scenarios, decision table, UML, traceability and change log; A7 added | Sinem |
 | 1.0.1 | 2026-12-10 | Review by Aleyna (HD-74): section 9 lists the three remaining team assumptions (A7, T8, T15/T16) | Sinem |
 | 1.0.2 | 2026-12-17 | Section 10: sequence diagrams added (`docs/uml/seq-resolve-ticket.puml`, `docs/uml/seq-reopen-ticket.puml`, `docs/uml/seq-create-ticket.puml`); no requirement changed | Sinem |
+| 1.1 | 2026-12-17 | **CR-1 (priority-based escalation)** approved by the client role-player: UR-6 extended; SR-21 – SR-24 added. Open points O1 (senior team member as a second recipient) and O2 ("Open" status) in `docs/change-requests/CR-1-impact.md` | Sinem |

@@ -44,6 +44,10 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
 | SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by TE-other → 403, TDD #1) | `TicketTest.assignedTechnicianStartsWorkAndStatusChangesToInProgress` (happy path); 403 part planned in HD-64 | `8b6b775` (Red), `8d5f618` (Green) | #35 | – | 🟡 |
 | SR-20 Concurrent updates → second gets 409 | Optimistic locking card (Aleyna, CR-3 concurrency test in week 4) | planned: two managers assign at once (scenario 3) | – | – | – | ⏳ |
+| SR-21 Escalate High/Critical strictly after a missed deadline (CR-1) | Escalation TDD cycle #6 (Esra) | planned: High/Critical escalated 1 s after the deadline, not at it; Medium/Low and On Hold not escalated | – | – | – | ⏳ |
+| SR-22 Escalation recorded in history (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
+| SR-23 Escalated tickets on the dashboard, reassignment suggested (CR-1) | Dashboard card (Esra) | planned | – | – | – | ⏳ |
+| SR-24 Escalation ends at Resolved or manual removal (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
 
 ## 3. Non-functional requirements
 
@@ -62,6 +66,6 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 ## 4. Summary (17 Dec 2026)
 
-- System requirements: 2 ✅, 6 🟡, 12 ⏳ of 20 (SR-10 done in HD-89).
+- System requirements: 2 ✅, 6 🟡, 16 ⏳ of 24 (SR-10 done in HD-89; SR-21 – SR-24 added by CR-1).
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
 - Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
