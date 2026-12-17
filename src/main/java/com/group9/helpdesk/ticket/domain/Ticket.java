@@ -1,5 +1,7 @@
 package com.group9.helpdesk.ticket.domain;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
@@ -42,9 +44,8 @@ public class Ticket {
     }
 
     public void assign(Long technicianId, Clock clock) {
-        if (this.status == Status.RESOLVED) {
-            throw new InvalidTicketStateException("Cannot assign a resolved ticket");
-        }
+        requireStatusIn(EnumSet.of(Status.NEW, Status.ASSIGNED, Status.IN_PROGRESS, Status.ON_HOLD),
+                "A ticket can only be assigned while New, Assigned, In Progress or On Hold.");
         if (technicianId == null) {
             throw new InvalidTicketInputException("Technician ID cannot be null");
         }
@@ -140,5 +141,11 @@ public class Ticket {
 
     public Instant getResolvedAt() {
         return resolvedAt;
+    }
+
+    private void requireStatusIn(Set<Status> allowed, String message) {
+        if (!allowed.contains(this.status)) {
+            throw new InvalidTicketStateException(message);
+        }
     }
 }
