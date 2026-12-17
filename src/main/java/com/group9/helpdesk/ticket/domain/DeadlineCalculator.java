@@ -34,6 +34,11 @@ public class DeadlineCalculator {
         if (priority == Priority.CRITICAL) {
             return createdAt.plus(Duration.ofHours(8));
         }
+
+        if (priority == Priority.MEDIUM) {
+            return createdAt.plus(Duration.ofHours(72));
+        }
+
         return createdAt.plus(Duration.ofHours(24));
     }
     
