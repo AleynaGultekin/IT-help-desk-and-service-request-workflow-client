@@ -129,4 +129,56 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(overdue).isTrue();
     }
+
+    @Test
+    void highPriorityResolutionDeadlineIsTwentyFourHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.resolutionDeadline(Priority.HIGH, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-10T10:00:00Z"));
+    }
+
+    @Test
+    void criticalPriorityResolutionDeadlineIsEightHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.resolutionDeadline(Priority.CRITICAL, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-09T18:00:00Z"));
+    }
+
+    @Test
+    void mediumPriorityResolutionDeadlineIsSeventyTwoHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.resolutionDeadline(Priority.MEDIUM, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-12T10:00:00Z"));
+    }
+
+    @Test
+    void lowPriorityResolutionDeadlineIsOneHundredTwentyHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.resolutionDeadline(Priority.LOW, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-14T10:00:00Z"));
+    }
 }

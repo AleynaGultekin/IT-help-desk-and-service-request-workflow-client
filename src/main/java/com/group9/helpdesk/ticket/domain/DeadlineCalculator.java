@@ -29,6 +29,10 @@ public class DeadlineCalculator {
     public Instant responseDeadline(Priority priority, Instant createdAt) {
         return createdAt.plus(responseTime(priority));
     }
+
+    public Instant resolutionDeadline(Priority priority, Instant createdAt) {
+        return createdAt.plus(resolutionTime(priority));
+    }
     
     private Duration responseTime(Priority priority) {
         return switch (priority) {
@@ -36,6 +40,15 @@ public class DeadlineCalculator {
             case HIGH -> Duration.ofHours(4);
             case MEDIUM -> Duration.ofHours(8);
             case LOW -> Duration.ofHours(24);
+        };
+    }
+
+    private Duration resolutionTime(Priority priority) {
+        return switch (priority) {
+            case CRITICAL -> Duration.ofHours(8);
+            case HIGH -> Duration.ofHours(24);
+            case MEDIUM -> Duration.ofHours(72);
+            case LOW -> Duration.ofHours(120);
         };
     }
 }
