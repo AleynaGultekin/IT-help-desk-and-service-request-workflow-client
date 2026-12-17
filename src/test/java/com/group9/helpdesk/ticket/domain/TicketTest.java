@@ -227,4 +227,18 @@ class TicketTest {
         // Then
         assertThat(ticket.getResolvedAt()).isEqualTo(resolveClock.instant());
     }
+
+    @Test
+    void reassignKeepsTheFirstResponseTime() {
+        // Given: assigned at 09:00
+        Ticket ticket = newTicket();
+        ticket.assign(2L, CLOCK);
+        Clock reassignClock = Clock.fixed(Instant.parse("2026-12-17T15:00:00Z"), ZoneOffset.UTC);
+
+        // When: reassigned to another technician at 15:00
+        ticket.assign(3L, reassignClock);
+
+        // Then: the first response is still 09:00
+        assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
+    }
 }
