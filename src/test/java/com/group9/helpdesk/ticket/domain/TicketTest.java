@@ -355,4 +355,46 @@ class TicketTest {
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getReopenCount()).isEqualTo(2);
     }
+
+    @Test
+    void anotherRequesterCannotReopenAndStatusRemainsResolved() {
+        Ticket ticket = resolvedTicket();
+
+        assertThatThrownBy(() -> ticket.reopen(5L, Role.REQUESTER, "Printer is still not working", CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isZero();
+    }
+
+    @Test
+    void technicianCannotReopenAndStatusRemainsResolved() {
+        Ticket ticket = resolvedTicket();
+
+        assertThatThrownBy(() -> ticket.reopen(2L, Role.TECHNICIAN, "Printer is still not working", CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+    }
+
+    @Test
+    void nullRequesterIdIsNeverTheOwner() {
+        Ticket ticket = new Ticket("Printer broken", "Printer does not work", "Hardware",
+                "test@example.com", null);
+        ticket.assign(2L, CLOCK);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
+
+        assertThatThrownBy(() -> ticket.reopen(null, Role.REQUESTER, "Printer is still not working", CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+    }
+
+    @Test
+    void managerCanReopenATicketOfAnotherUser() {
+        Ticket ticket = resolvedTicket();
+
+        ticket.reopen(3L, Role.MANAGER, "Printer is still not working", CLOCK);
+
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(ticket.getReopenCount()).isEqualTo(1);
+    }
 }
