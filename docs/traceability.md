@@ -64,4 +64,4 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 - System requirements: 2 ✅, 6 🟡, 12 ⏳ of 20 (SR-10 done in HD-89).
 - Non-functional requirements: 1 ✅, 9 ⏳ of 10.
-- Cards still to open: ticket creation API cycle 2 and SR-3, SR-4 (HD-78 continues), priority (SR-5, SR-6, SR-14), TDD #2, reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
+- Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), reopen reason (SR-13), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
