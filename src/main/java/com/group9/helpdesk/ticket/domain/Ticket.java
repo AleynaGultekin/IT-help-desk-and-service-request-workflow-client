@@ -84,6 +84,11 @@ public class Ticket {
     }
 
     public void reopen(Long userId, Role role, String reason, Clock clock) {
+        boolean isOwner = requesterId != null && requesterId.equals(userId);
+        if (role != Role.MANAGER && !isOwner) {
+            throw new TransitionNotPermittedException(
+                    "Only the requester who owns the ticket or a manager can reopen it.");
+        }
         requireStatus(Status.RESOLVED, "Only a resolved ticket can be reopened");
         if (reason == null || reason.isBlank()) {
             throw new InvalidTicketInputException("A reopen reason is required.");
