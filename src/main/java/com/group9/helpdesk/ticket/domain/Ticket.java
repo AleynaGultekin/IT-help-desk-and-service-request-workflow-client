@@ -76,6 +76,7 @@ public class Ticket {
         this.resolutionNote = note;
         this.resolutionCategory = resolutionCategory;
         this.status = Status.RESOLVED;
+        this.resolvedAt = clock.instant();
     }
     private void requireStatus(Status expected, String message) {
         if (this.status != expected) {
