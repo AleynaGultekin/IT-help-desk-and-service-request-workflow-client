@@ -43,6 +43,9 @@ public class Ticket {
         if (this.status == Status.RESOLVED) {
             throw new InvalidTicketStateException("Cannot assign a resolved ticket");
         }
+        if (technicianId == null) {
+            throw new InvalidTicketInputException("Technician ID cannot be null");
+        }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
     }
