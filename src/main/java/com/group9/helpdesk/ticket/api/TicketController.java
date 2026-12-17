@@ -1,8 +1,10 @@
 
 package com.group9.helpdesk.ticket.api;
 
+import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.time.Clock;
 
 import org.springframework.http.HttpStatus;
@@ -23,13 +25,15 @@ public class TicketController {
     }
 
     @PostMapping
-    public ResponseEntity<TicketResponse> create(@Valid @RequestBody CreateTicketRequest request) {
+    public ResponseEntity<TicketResponse> create(@Valid @RequestBody CreateTicketRequest request,
+                                                 Principal principal) {
+        Long requesterId = principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
         Ticket ticket = Ticket.create(
                 request.title(),
                 request.description(),
                 request.category(),
                 request.contactInfo(),
-                null,
+                requesterId,
                 clock
         );
 
