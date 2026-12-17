@@ -1,5 +1,5 @@
 @startuml ticket-class-diagram
-title Help Desk - Class Diagram
+title Help Desk - Class Diagram (v1.1, after CR-1; CR-2 planned)
 
 enum Status {
     NEW
@@ -22,6 +22,11 @@ enum Priority {
     MEDIUM
     HIGH
     CRITICAL
+}
+
+enum DeadlineType {
+    FIRST_RESPONSE
+    RESOLUTION
 }
 
 class User {
@@ -47,46 +52,92 @@ class Ticket {
     - firstRespondedAt: Instant
     - resolvedAt: Instant
     - reopenCount: int
+    - onHoldSince: Instant
+    - totalOnHold: Duration
     - version: long
+    + assign(technicianId: Long, clock: Clock)
+    + start(technicianId: Long)
+    + resolve(technicianId: Long, note: String, category: String, clock: Clock)
+    + reopen(userId: Long, role: Role, reason: String, clock: Clock)
+    + getHistory(): List<TicketHistoryEntry>
+    + isEscalated(): boolean
 }
 
-class TicketHistory {
+class Escalation {
     - id: Long
-    - changedAt: Instant
-    - fieldName: String
-    - oldValue: String
-    - newValue: String
+    - deadlineType: DeadlineType
+    - priority: Priority
+    - reason: String
+    - escalatedAt: Instant
+    - removedAt: Instant
+}
+
+class TicketHistoryEntry <<record>> {
+    changedAt: Instant
+    changedBy: Long
+    fieldName: String
+    oldValue: String
+    newValue: String
+    reason: String
 }
 
 class DeadlineCalculator {
     - clock: Clock
     + responseDeadline(priority: Priority, createdAt: Instant): Instant
     + isResponseOverdue(priority: Priority, createdAt: Instant): boolean
+    + resolutionDeadline(priority: Priority, start: Instant): Instant
 }
 
 class ReopenPolicy {
     {static} MAX_REOPENS: int = 2
+    {static} REOPEN_WINDOW: Duration = 7 days
     + canReopen(previousReopens: int): boolean
+    + isWithinReopenWindow(resolvedAt: Instant, now: Instant): boolean
 }
 
 Ticket "*" --> "1" User : requester
 Ticket "*" --> "0..1" User : assignee
-Ticket "1" *-- "0..*" TicketHistory : history
-TicketHistory "*" --> "1" User : changedBy
+Ticket "1" *-- "0..*" TicketHistoryEntry : history
+Ticket "1" *-- "0..2" Escalation : escalations
+TicketHistoryEntry "*" --> "0..1" User : changedBy
+Escalation "*" --> "0..1" User : removedBy
 
 Ticket --> Status
 Ticket --> Priority
+Escalation --> DeadlineType
 User --> Role
 
 Ticket ..> ReopenPolicy : uses on reopen (T12)
 Ticket ..> DeadlineCalculator : sets deadlines
 
 note right of Ticket
-  firstRespondedAt = assignment time for now
-  (SRS glossary, open question 9).
-  Deadlines are recalculated when the
-  priority changes (open question 8).
-  version: optimistic locking (plan rule 7).
+  firstRespondedAt = time of the first assignment (glossary).
+  reopen: owner or manager (403), Resolved (409),
+  reason (400), max 2 reopens and 7-day window
+  from the latest resolvedAt (409) – HD-105.
+  After a reopen the resolution deadline starts
+  at the reopening time (SR-25, A10).
+  onHoldSince / totalOnHold: planned for CR-2
+  (deadlines pause while On Hold).
+  version: optimistic locking (SR-20).
+end note
+
+note bottom of Escalation
+  CR-1 (SR-21 – SR-24): a flag, not a status (E3).
+  At most one per deadline type (A8), so 0..2.
+  Active while removedAt is empty and the ticket
+  is not Resolved; removal by the manager is
+  recorded in the history (SR-24).
+end note
+
+note bottom of TicketHistoryEntry
+  HD-102: one entry per changed field;
+  written by Ticket.changeStatus(...).
+  The project plan's "StatusHistory" =
+  entries with fieldName "status".
+  Reopen reason (SR-13), escalation (SR-22)
+  and the old resolution deadline (SR-25)
+  are planned as entries here too.
 end note
 
 @enduml
