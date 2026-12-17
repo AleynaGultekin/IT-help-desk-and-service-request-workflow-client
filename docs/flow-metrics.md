@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-01 – 2026-12-07 | 21 | 0 (Jira: 49.97 min) | < 1 | 0 (end of day) | – | 1 |
 | 2 | 2026-12-08 – 2026-12-14 | 28 | < 1 (Jira: about 2–14 h) | < 1 | 1 (end of 11 Dec) | HD-72, < 1 day | 1 |
-| 3 | 2026-12-15 – 2026-12-21 (as of 17 Dec, 16:00) | 10 | to measure on 21 Dec | | | | 0 so far |
+| 3 | 2026-12-15 – 2026-12-21 (as of 17 Dec, 18:00) | 17 | to measure on 21 Dec | | | | 0 so far |
 | 4 | | | | | | | |
 | 5 | | | | | | | |
 | 6 | | | | | | | |
@@ -52,7 +52,7 @@
 | I-1 | Review bottleneck: Review 5/2 on 9 Dec (WIP violation) | First 30 minutes of each working day for reviews; no card moves to Review while it is full (D8) | 2026-12-10 | Review 5/2 (9 Dec) | Review 0 at the end of 11 Dec | Yes – measure again in Week 3 |
 | I-2 | | | | | | |
 
-## Remaining-scope forecast (interim report – draft 17 Dec, final on 21 Dec)
+## Remaining-scope forecast (draft 17 Dec, final on 21 Dec)
 
 ### Throughput so far
 
@@ -60,34 +60,36 @@
 |---|---|---|
 | 1 | 21 | almost only setup and document cards, all done on 3 Dec |
 | 2 | 28 | incl. HD-72 (Done 12 Dec) |
-| 3 (partial) | 10 by 17 Dec, 16:00 | HD-76, HD-86, HD-87, HD-88, HD-89, HD-90, HD-91, HD-92, HD-96, HD-97 |
+| 3 (partial) | 17 by 17 Dec, 18:00 | HD-76, HD-77, HD-86 – HD-100 (JQL `status CHANGED TO Done DURING ("2026-12-15", now())`; screenshot docs/evidence/2026-12-17-week3-done-jql.png, 17 Dec 18:06). Mostly small cards (CI, docs, traceability) next to 5 TDD cards |
 
 Average of the full weeks: **24.5 cards / week**. A card is not a fixed size: Week 1 was setup, Weeks 2–3 mix TDD cards (1–2 days) with small process cards (AI log, meeting note). Throughput is therefore used as a range.
 
 ### Why the backlog count is not enough
 
-The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6), each several days of work. The remaining work is therefore listed as card-sized items (≤ 3 days, working agreement), taken from the project plan for Weeks 3–6.
+The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6), each several days of work. The remaining work is therefore listed as card-sized items (≤ 3 days, working agreement), taken from the project plan (Weeks 3–4b). HD-94 (Done) and HD-101 (in Review, PR #70) are no longer counted.
 
 | Area | Items (one card each) | Count |
 |---|---|---|
-| Persistence + API | ticket persistence (Flyway, JPA, repository); requesterId from the logged-in user (HD-101); transition endpoints assign / start / resolve; reopen endpoint; cancel; manager sets priority (SR-5, SR-6); exception → ProblemDetail mapping (D1) | 8 |
-| Domain follow-ups | HD-94 (allow list, stripped note); ticket history (HD-102, SR-13); reopen in Ticket (HD-99, Sinem); auto-close (T10); resolution deadline; start / hold / resume by another technician (SR-19) | 6 |
+| Persistence + API | ticket persistence (Flyway, JPA, repository); transition endpoints assign / start / resolve; reopen endpoint; cancel; manager sets priority (SR-5, SR-6); exception → ProblemDetail mapping (D1) | 7 |
+| Domain follow-ups | ticket history (HD-102, SR-13); reopen in Ticket (HD-105, Sinem); auto-close (T10); resolution deadline; start / hold / resume by another technician (SR-19) | 5 |
 | Dashboard / NFR | overdue query, dashboard endpoint (C6), first NFR measurements, README for the demo users (Esra) | 4 |
 | Change requests | CR-1 escalation (HD-95), CR-2 On Hold pause (TDD #9), CR-3 technician limit (TDD #8) + concurrency test + dashboard 4/5, traceability / change log / diagrams after CRs | 5 |
 | Release & quality | v0.2 tag, Docker image + test deploy, deployment + rollback rehearsal, red pipeline evidence, 3 acceptance scenarios automated, fault injection, usability test (NFR-3), independent install test | 8 |
-| Process & documents | interim report, process improvement 1 and 2 (before/after), defect analysis, evidence index, client feedback, final report, quick-start guide, v1.0 tag, demo rehearsal | 9 |
-| **Total** | | **≈ 40** |
+| Process & documents | process improvement 1 and 2 (before/after), defect analysis, evidence index, client feedback, final report, quick-start guide, v1.0 tag, demo rehearsal, interim status (if the instructor asks for one) | 9 |
+| **Total** | | **≈ 38** |
 
 ### Forecast
 
-- Remaining time after Week 3: Weeks 4, 5, 6 (3 weeks).
-- At **20–25 cards per week** (our average), ≈ 40 cards take **1.6 – 2.0 weeks** → about one week of buffer.
-- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.3 – 5.0 weeks** – more than we have.
+- Time left: v1.0 and the final report are due on **30 Dec** (submission 1 Jan, project plan). From 18 Dec that is the rest of Week 3 (18–21 Dec), Week 4 (22–28 Dec) and 29–30 Dec: **about 1.9 weeks**.
+- At **20–25 cards per week** (our average), ≈ 38 cards take **1.5 – 1.9 weeks** → it just fits, **no buffer**.
+- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.2 – 4.8 weeks** – about twice the time we have.
 
-**Reading:** the real value is between these two. The plan is feasible only if persistence and the endpoints start in Week 3, not Week 4, and the dashboard stays a "Should" (risk register: "6 weeks are not enough, scope overflows"). The forecast is checked every Thursday with the new throughput.
+**Reading:** the real value is between these two, so the full list does not fit safely. Persistence and the endpoints must start in Week 3, the dashboard stays a "Should" (risk register: "scope overflows"), and the team should decide which items to cut or shrink. The forecast is checked every Thursday with the new throughput.
 
 ### Open points (team meeting 17 Dec)
 
 1. Who takes ticket persistence (blocks the endpoints and most integration tests)?
 2. Is the item list complete?
 3. Measure code cards and process cards separately from Week 4 on?
+4. What do we cut if the pace stays near the TDD-card rate? Candidates: CR-3 (team proposal, not yet in the change log – CR-1 and CR-2 already meet the "at least 2 changes" rule), dashboard details, the optional prototype evaluation.
+5. Is there an interim report? `docs/change-log.md` says there is none (17 Dec); confirm and remove the "interim" wording from the plan cards.
