@@ -303,4 +303,22 @@ class TicketTest {
         assertThat(ticket.getAssigneeId()).isEqualTo(2L);
         assertThat(ticket.getReopenCount()).isEqualTo(1);
     }
+
+    @Test
+    void thirdReopenIsRejectedAndCountStaysTwo() {
+        Ticket ticket = resolvedTicket();
+        reopenAndResolveAgain(ticket);
+        reopenAndResolveAgain(ticket);
+
+        assertThatThrownBy(() -> ticket.reopen(1L, "Printer is still not working", CLOCK))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isEqualTo(2);
+    }
+
+    private void reopenAndResolveAgain(Ticket ticket) {
+        ticket.reopen(1L, "Printer is still not working", CLOCK);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
+    }
 }
