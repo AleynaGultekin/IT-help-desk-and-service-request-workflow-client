@@ -50,6 +50,7 @@ public class Ticket {
         }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
+        this.firstRespondedAt = clock.instant();
     }
 
     public void start(Long technicianId) {
