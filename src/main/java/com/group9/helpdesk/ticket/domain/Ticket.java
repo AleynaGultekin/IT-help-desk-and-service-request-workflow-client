@@ -21,6 +21,8 @@ public class Ticket {
     private String resolutionCategory;
     private int reopenCount;
     private Instant createdAt;
+    private Instant firstRespondedAt;
+    private Instant resolvedAt;
 
     public Ticket(String title, String description, String category,
                   String contactInfo, Long requesterId) {
@@ -39,7 +41,7 @@ public class Ticket {
         return ticket;
     }
 
-    public void assign(Long technicianId) {
+    public void assign(Long technicianId, Clock clock) {
         if (this.status == Status.RESOLVED) {
             throw new InvalidTicketStateException("Cannot assign a resolved ticket");
         }
@@ -55,7 +57,7 @@ public class Ticket {
         this.status = Status.IN_PROGRESS;
     }
 
-    public void resolve(Long technicianId, String note, String resolutionCategory) {
+    public void resolve(Long technicianId, String note, String resolutionCategory, Clock clock) {
         if (!Objects.equals(technicianId, this.assigneeId)) {
             throw new TransitionNotPermittedException(
                     "Only the assigned technician can resolve this ticket."
@@ -126,5 +128,13 @@ public class Ticket {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getFirstRespondedAt() {
+        return firstRespondedAt;
+    }
+
+    public Instant getResolvedAt() {
+        return resolvedAt;
     }
 }
