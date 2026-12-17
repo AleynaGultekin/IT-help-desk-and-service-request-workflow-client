@@ -2,7 +2,9 @@ package com.group9.helpdesk.ticket.domain;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 
 public class Ticket {
 
@@ -42,9 +44,8 @@ public class Ticket {
     }
 
     public void assign(Long technicianId, Clock clock) {
-        if (this.status == Status.RESOLVED) {
-            throw new InvalidTicketStateException("Cannot assign a resolved ticket");
-        }
+        requireStatusIn(EnumSet.of(Status.NEW, Status.ASSIGNED, Status.IN_PROGRESS, Status.ON_HOLD),
+                "A ticket can only be assigned while New, Assigned, In Progress or On Hold.");
         if (technicianId == null) {
             throw new InvalidTicketInputException("Technician ID cannot be null");
         }
@@ -75,15 +76,13 @@ public class Ticket {
         if (resolutionCategory == null || resolutionCategory.isBlank()) {
             throw new InvalidTicketInputException("Resolution category is required.");
         }
-        this.resolutionNote = note;
+        this.resolutionNote = note.strip();
         this.resolutionCategory = resolutionCategory;
         this.status = Status.RESOLVED;
         this.resolvedAt = clock.instant();
     }
     private void requireStatus(Status expected, String message) {
-        if (this.status != expected) {
-            throw new InvalidTicketStateException(message);
-        }
+        requireStatusIn(EnumSet.of(expected), message);
     }
 
     public String getTitle() {
@@ -140,5 +139,11 @@ public class Ticket {
 
     public Instant getResolvedAt() {
         return resolvedAt;
+    }
+
+    private void requireStatusIn(Set<Status> allowed, String message) {
+        if (!allowed.contains(this.status)) {
+            throw new InvalidTicketStateException(message);
+        }
     }
 }
