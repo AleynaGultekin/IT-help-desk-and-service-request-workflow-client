@@ -83,11 +83,25 @@ The transition decision table (role × current status × target status) is kept 
 | Final state | Resolved; auto-close at 12 Dec 10:00:01 (T10). Ayşe must open a new ticket if the problem comes back. |
 | Assumption | The 7-day window counts from the latest resolution. To confirm in the next client review. |
 
-### Scenario 3 – Deadline missed and concurrent assignment
+### Scenario 3 – Deadline missed, escalation and concurrent assignment (revised after CR-1)
 
 | Part | Description |
 | --- | --- |
-| Initial state | A Medium ticket created at 09:00 → first-response deadline 17:00 (SR-15). Managers Deniz and Ece are both logged in. |
-| Normal flow | 1. 17:00:00 – no one has assigned it; the ticket is **not** overdue yet (SR-11). 2. 17:00:01 – the ticket is overdue and appears in the overdue list of the manager's dashboard (SR-11, SR-12). 3. 17:30 – Deniz and Ece assign it at the same moment, Deniz to Mert and Ece to Selin. Both requests read version 1. Deniz's update is saved first (version 2) → Assigned to Mert. Ece's update fails → **409** and nothing changes (SR-20). |
-| What can go wrong | Ece retries after reloading → it becomes a reassignment (T3), which is allowed for a manager. |
-| Final state | Assigned to Mert; exactly one assignment entry in the history; the first-response deadline stays recorded as missed (assigned at 17:30 > 17:00). |
+| Initial state | A **High** ticket created at 09:00 → first-response deadline 13:00, resolution deadline 09:00 the next day (SR-15). Managers Deniz and Ece are both logged in. Nobody has assigned the ticket. |
+| Normal flow | 1. 13:00:00 – the ticket is **not** overdue and **not** escalated yet (SR-11, SR-21, E9). 2. 13:00:01 – the ticket is overdue and **escalated**: the Escalated flag is set, the status stays New (E3), the history records time, reason "first-response deadline missed", deadline type and priority (SR-22), and the manager's dashboard lists it with ticket ID, priority, reason and escalation time (SR-23). 3. 13:30 – Deniz and Ece assign it at the same moment, Deniz to Mert and Ece to Selin. Both requests read version 1. Deniz's update is saved first (version 2) → Assigned to Mert. Ece's update fails → **409** and nothing changes (SR-20). 4. The escalation flag stays after the late assignment (SR-24, R1). |
+| What can go wrong | Ece retries after reloading → it becomes a reassignment (T3), allowed for a manager. The ticket is put On Hold before 13:00 → no escalation while On Hold (E8). The ticket is **Critical** and also misses its resolution deadline → the dashboard suggests reassignment; the system does not reassign (SR-23, E5). A Medium or Low ticket in the same situation is overdue but never escalated (E1). |
+| Final state | Assigned to Mert; escalated (first response); exactly one assignment entry and one escalation entry in the history; the first-response deadline stays recorded as missed (assigned at 13:30 > 13:00). |
+
+**Revision (CR-1, 17 Dec 2026):** the baseline version used a **Medium** ticket (deadline 17:00) and had no escalation step. Medium tickets are never escalated (E1), so the scenario now uses a High ticket; the concurrent assignment part is unchanged.
+
+#### Acceptance criteria (Given – When – Then)
+
+- **AC3.1** Given a High ticket created at 09:00 and not assigned, when the clock is exactly 13:00:00, then the ticket is neither overdue nor escalated.
+- **AC3.2** Given the same ticket, when the clock is 13:00:01, then the ticket is overdue and escalated, its status is still New, and one escalation entry with reason, deadline type "first response" and priority High is in the history.
+- **AC3.3** Given an escalated ticket, when the IT Unit Manager opens the dashboard, then the ticket is listed with ticket ID, priority, escalation reason and escalation time.
+- **AC3.4** Given two managers who both read version 1 of the ticket, when both assign it at the same time, then exactly one assignment is saved and the other request gets 409 and changes nothing.
+- **AC3.5** Given an escalated ticket, when it is assigned after the deadline, then it stays escalated until it is resolved or the manager removes the flag.
+- **AC3.6** Given a High ticket that is On Hold at 13:00:01, when the clock passes the deadline, then it is not escalated.
+
+These criteria are automated at API level in week 4 (acceptance scenario 3, team task).
+

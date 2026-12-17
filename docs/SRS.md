@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.1.3 (baseline 1.0 + CR-1)\
+**Version:** 1.1.4 (baseline 1.0 + CR-1)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -304,3 +304,4 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 1.1.1 | 2026-12-17 | Review by Esra (HD-95): SR-21 – only active statuses, first response = assignment, escalation as a once-per-deadline event; SR-23 "second deadline" spelled out; SR-24 late response does not remove the flag; assumptions A8, A9 | Sinem |
 | 1.1.2 | 2026-12-17 | Client follow-up (F1 – F3): A8 confirmed; A9 decided – new SR-25 (new resolution deadline after reopen); SR-15 note on reopen. CR-2: both deadlines pause while On Hold (change log) | Sinem |
 | 1.1.3 | 2026-12-17 | Review by Esra (HD-95): header version; SR-14 note and A10 – priority change after a reopen recalculates the resolution deadline from the reopening time | Sinem |
+| 1.1.4 | 2026-12-17 | Scenario 3 revised for CR-1 (High ticket, escalation step, acceptance criteria AC3.1 – AC3.6 in `docs/specifications.md`); CR-3 (technician workload limit) proposed in the change log, waiting for the client – no requirement changed | Sinem |
