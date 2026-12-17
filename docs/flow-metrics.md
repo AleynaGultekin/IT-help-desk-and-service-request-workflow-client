@@ -22,8 +22,8 @@
 | Week | Dates | Throughput | Avg cycle time (days) | Max cycle time (days) | Avg WIP | Oldest open item (ID, age) | WIP violations |
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-01 – 2026-12-07 | 21 | 0 (Jira: 49.97 min) | < 1 | 0 (end of day) | – | 1 |
-| 2 | 2026-12-08 – 2026-12-14 (as of 11 Dec) | 27 | < 1 (Jira: about 2–14 h) | < 1 | 1 (end of 11 Dec) | HD-72, < 1 day | 1 |
-| 3 | | | | | | | |
+| 2 | 2026-12-08 – 2026-12-14 | 28 | < 1 (Jira: about 2–14 h) | < 1 | 1 (end of 11 Dec) | HD-72, < 1 day | 1 |
+| 3 | 2026-12-15 – 2026-12-21 (as of 17 Dec, 18:00) | 17 | to measure on 21 Dec | | | | 0 so far |
 | 4 | | | | | | | |
 | 5 | | | | | | | |
 | 6 | | | | | | | |
@@ -36,7 +36,7 @@
 
 **Cycle Time Source:** The average cycle time is based on Jira's *Reports → Cycle Time* chart, specifically the data point for December 3. All 21 Week 1 cards were both created and moved to Done on December 3, confirming that they were completed on the same day. Jira reports an average cycle time of 49.97 minutes, which is less than one day and is therefore represented as 0 days in the table. HD-7 and HD-8 are included in Jira's reported average; they are excluded only from calculations based on commit timestamps.
 
-**Week 2 source (as of 11 Dec):** Throughput is the JQL `project = HD AND status CHANGED TO Done DURING ("2026-12-08", "2026-12-11 23:59")` = 27 cards; Jira's report overview also shows 27 completed in the last 7 days. Cycle time comes from Jira's *Reports → Cycle time* chart, which shows averages per creation day in hours: between about 2 and 14 hours for every group, so less than one day. WIP and the oldest item come from the board (Backlog 9, Ready 0, In Progress 1, Review 0, Done 48). Screenshots were taken on 12 Dec between 00:02 and 00:08: `docs/evidence/2026-12-12-board.png`, `-cfd.png`, `-cycle-time.png`, `-reports-overview.png`. The week ends on 14 Dec; if more cards reach Done before then, this row is updated.
+**Week 2 source (as of 11 Dec):** Throughput is the JQL `project = HD AND status CHANGED TO Done DURING ("2026-12-08", "2026-12-11 23:59")` = 27 cards; Jira's report overview also shows 27 completed in the last 7 days. Cycle time comes from Jira's *Reports → Cycle time* chart, which shows averages per creation day in hours: between about 2 and 14 hours for every group, so less than one day. WIP and the oldest item come from the board (Backlog 9, Ready 0, In Progress 1, Review 0, Done 48). Screenshots were taken on 12 Dec between 00:02 and 00:08: `docs/evidence/2026-12-12-board.png`, `-cfd.png`, `-cycle-time.png`, `-reports-overview.png`. The week ends on 14 Dec; if more cards reach Done before then, this row is updated. **Final (checked 17 Dec):** the same JQL up to `2026-12-14 23:59` gives **28** cards – HD-72 reached Done on 12 Dec; the other columns are unchanged. Screenshot `docs/evidence/2026-12-17-week2-done-final.png`.
 
 ## WIP violations
 
@@ -51,3 +51,45 @@
 |---|---|---|---|---|---|---|
 | I-1 | Review bottleneck: Review 5/2 on 9 Dec (WIP violation) | First 30 minutes of each working day for reviews; no card moves to Review while it is full (D8) | 2026-12-10 | Review 5/2 (9 Dec) | Review 0 at the end of 11 Dec | Yes – measure again in Week 3 |
 | I-2 | | | | | | |
+
+## Remaining-scope forecast (draft 17 Dec, final on 21 Dec)
+
+### Throughput so far
+
+| Week | Throughput | Note |
+|---|---|---|
+| 1 | 21 | almost only setup and document cards, all done on 3 Dec |
+| 2 | 28 | incl. HD-72 (Done 12 Dec) |
+| 3 (partial) | 17 by 17 Dec, 18:06 | HD-76, HD-77, HD-86, HD-87, HD-88, HD-89, HD-90, HD-91, HD-92, HD-93, HD-94, HD-95, HD-96, HD-97, HD-98, HD-99, HD-100 (JQL `project = HD AND status CHANGED TO Done DURING ("2026-12-15", "2026-12-17 18:06")`, checked in the issue search without board filters: 17/17; screenshot docs/evidence/2026-12-17-week3-done-jql.png). HD-104 was merged at 16:49 but its card was still in Review at 18:06, so it is not counted yet. Mostly small cards (CI, docs, traceability) next to 5 TDD cards |
+
+Average of the full weeks: **24.5 cards / week**. A card is not a fixed size: Week 1 was setup, Weeks 2–3 mix TDD cards (1–2 days) with small process cards (AI log, meeting note). Throughput is therefore used as a range.
+
+### Why the backlog count is not enough
+
+The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6), each several days of work. The remaining work is therefore listed as card-sized items (≤ 3 days, working agreement), taken from the project plan (Weeks 3–4b). HD-94 and HD-101 (both Done, 17 Dec) are no longer counted.
+
+| Area | Items (one card each) | Count |
+|---|---|---|
+| Persistence + API | ticket persistence (Flyway, JPA, repository); transition endpoints assign / start / resolve; reopen endpoint; cancel; manager sets priority (SR-5, SR-6); exception → ProblemDetail mapping (D1) | 7 |
+| Domain follow-ups | ticket history (HD-102, SR-13); reopen in Ticket (HD-105, Sinem); response deadline met (HD-106, PR #72, Esra); auto-close (T10); resolution deadline; new resolution deadline after reopen (SR-25); start / hold / resume by another technician (SR-19) | 7 |
+| Dashboard / NFR | overdue query, dashboard endpoint (C6), first NFR measurements (README for the demo users is done: HD-100) | 3 |
+| Change requests | CR-1 escalation in 2 cards (SR-21 – SR-24: High/Critical after the deadline and once per deadline type; not in On Hold / terminal states, history entry and flag), CR-2 On Hold pause (TDD #9), CR-3 technician limit (TDD #8) + concurrency test + dashboard 4/5, traceability / change log / diagrams after CRs | 6 |
+| Release & quality | v0.2 tag, Docker image + test deploy, deployment + rollback rehearsal, red pipeline evidence, 3 acceptance scenarios automated, fault injection, usability test (NFR-3), independent install test | 8 |
+| Process & documents | process improvement 1 and 2 (before/after), defect analysis, evidence index, client feedback, final report, quick-start guide, v1.0 tag, demo rehearsal, interim status (if the instructor asks for one) | 9 |
+| **Total** | | **≈ 40** |
+
+### Forecast
+
+- Time left: the final deadline is **29 Dec** (moved forward from the plan's 30 Dec / 1 Jan). From 18 Dec that is **12 days, about 1.7 weeks**.
+- At **20–25 cards per week** (our average), ≈ 40 cards take **1.6 – 2.0 weeks** → fits only at about 24 cards per week or more, **no buffer**.
+- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.3 – 5.0 weeks** – about two to three times the time we have.
+
+**Reading:** the real value is between these two, so the full list does not fit safely. Persistence and the endpoints must start in Week 3, the dashboard stays a "Should" (risk register: "scope overflows"), and the team should decide which items to cut or shrink. The forecast is checked every Thursday with the new throughput.
+
+### Open points (team meeting 17 Dec)
+
+1. Who takes ticket persistence (blocks the endpoints and most integration tests)?
+2. Is the item list complete?
+3. Measure code cards and process cards separately from Week 4 on?
+4. What do we cut if the pace stays near the TDD-card rate? Candidates: CR-3 (team proposal, not yet in the change log – CR-1 and CR-2 already meet the "at least 2 changes" rule), dashboard details, the optional prototype evaluation.
+5. Is there an interim report? `docs/change-log.md` says there is none (17 Dec); confirm and remove the "interim" wording from the plan cards.
