@@ -269,7 +269,7 @@ class TicketTest {
         ticket.start(technicianId);
 
         // Act + Assert
-        assertThatThrownBy(() -> ticket.reopen(1L, "Printer is still not working", CLOCK))
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK))
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
         assertThat(ticket.getReopenCount()).isZero();
@@ -281,7 +281,7 @@ class TicketTest {
     void reopenWithoutReasonIsRejectedAndStatusRemainsResolved(String reason) {
         Ticket ticket = resolvedTicket();
 
-        assertThatThrownBy(() -> ticket.reopen(1L, reason, CLOCK))
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, reason, CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(ticket.getReopenCount()).isZero();
@@ -299,7 +299,7 @@ class TicketTest {
     void reopenMovesTicketToAssignedKeepsAssigneeAndCountsTheReopen() {
         Ticket ticket = resolvedTicket();
 
-        ticket.reopen(1L, "Printer is still not working", CLOCK);
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK);
 
         assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
         assertThat(ticket.getAssigneeId()).isEqualTo(2L);
@@ -312,14 +312,14 @@ class TicketTest {
         reopenAndResolveAgain(ticket);
         reopenAndResolveAgain(ticket);
 
-        assertThatThrownBy(() -> ticket.reopen(1L, "Printer is still not working", CLOCK))
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK))
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(ticket.getReopenCount()).isEqualTo(2);
     }
 
     private void reopenAndResolveAgain(Ticket ticket) {
-        ticket.reopen(1L, "Printer is still not working", CLOCK);
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", CLOCK);
         ticket.start(2L);
         ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
     }
@@ -329,7 +329,7 @@ class TicketTest {
         Ticket ticket = resolvedTicket();
         Clock sevenDaysLater = Clock.offset(CLOCK, Duration.ofDays(7));
 
-        ticket.reopen(1L, "Printer is still not working", sevenDaysLater);
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", sevenDaysLater);
 
         assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
     }
@@ -339,7 +339,7 @@ class TicketTest {
         Ticket ticket = resolvedTicket();
         Clock tooLate = Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1));
 
-        assertThatThrownBy(() -> ticket.reopen(1L, "Printer is still not working", tooLate))
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", tooLate))
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(ticket.getReopenCount()).isZero();
@@ -351,7 +351,7 @@ class TicketTest {
         reopenAndResolveAgain(ticket);
         reopenAndResolveAgain(ticket);
 
-        assertThatThrownBy(() -> ticket.reopen(1L, "", CLOCK))
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "", CLOCK))
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getReopenCount()).isEqualTo(2);
     }

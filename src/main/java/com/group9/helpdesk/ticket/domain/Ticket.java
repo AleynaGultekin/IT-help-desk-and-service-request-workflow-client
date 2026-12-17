@@ -83,7 +83,7 @@ public class Ticket {
         this.resolvedAt = clock.instant();
     }
 
-    public void reopen(Long userId, String reason, Clock clock) {
+    public void reopen(Long userId, Role role, String reason, Clock clock) {
         requireStatus(Status.RESOLVED, "Only a resolved ticket can be reopened");
         if (reason == null || reason.isBlank()) {
             throw new InvalidTicketInputException("A reopen reason is required.");
