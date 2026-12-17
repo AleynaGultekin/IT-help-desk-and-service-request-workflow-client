@@ -27,13 +27,12 @@ public class TicketController {
     @PostMapping
     public ResponseEntity<TicketResponse> create(@Valid @RequestBody CreateTicketRequest request,
                                                  Principal principal) {
-        Long requesterId = principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
         Ticket ticket = Ticket.create(
                 request.title(),
                 request.description(),
                 request.category(),
                 request.contactInfo(),
-                requesterId,
+                requesterIdOf(principal),
                 clock
         );
 
@@ -45,5 +44,10 @@ public class TicketController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */
+    private static Long requesterIdOf(Principal principal) {
+        return principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
     }
 }
