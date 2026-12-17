@@ -211,4 +211,20 @@ class TicketTest {
         // Then
         assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
     }
+
+    @Test
+    void resolveRecordsResolutionTimeFromClock() {
+        // Given: a ticket in progress, assigned at 09:00
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId, CLOCK);
+        ticket.start(technicianId);
+        Clock resolveClock = Clock.fixed(Instant.parse("2026-12-17T11:30:00Z"), ZoneOffset.UTC);
+
+        // When: resolved at 11:30
+        ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware", resolveClock);
+
+        // Then
+        assertThat(ticket.getResolvedAt()).isEqualTo(resolveClock.instant());
+    }
 }
