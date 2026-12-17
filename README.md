@@ -90,5 +90,28 @@ Docker must be running: integration tests start their own PostgreSQL container w
 
 `verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` (later also `ticket.service`) must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
 
+## Contributing
+
+The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) and [`docs/kanban-policies.md`](docs/kanban-policies.md). In short:
+
+- **Work item first:** every change has a Jira card (`HD-<n>`). Move it on the board as you work; check the WIP limits before you pull a card or move it to Review.
+- **Branch:** `HD-<n>-short-name`, e.g. `HD-91-medium-low-deadlines`.
+- **Commits:** `HD-<n>: <what changed>`. TDD cycles use separate commits: `HD-<n>: RED – …`, `HD-<n>: GREEN – …`, `HD-<n>: REFACTOR – …`. A Red must fail on an assertion, not on a compile error. Record each cycle in `docs/tdd/HD-<n>.md`.
+- **Pull request:** fill in the template (`.github/pull_request_template.md`): Jira key, TDD box, test notes. Log any AI use in `docs/ai-usage.md`.
+- **Merge:** `main` is protected – 1 approval, green CI, branch up to date, all conversations resolved. Use a merge commit whose title starts with the card key and contains the PR number (D4):
+  ```bash
+  gh pr merge <PR> --merge --delete-branch --subject "HD-<n>: Merge pull request #<PR> – <title>"
+  ```
+  Type the PR number yourself – do not leave a placeholder.
+
 ## Project documents
-See `docs/`.
+
+| Area | Files |
+|---|---|
+| Requirements | [`proposal.md`](docs/proposal.md), [`SRS.md`](docs/SRS.md) (user and system requirements, NFRs, glossary), [`specifications.md`](docs/specifications.md) (scenarios), [`transition-permissions-draft.md`](docs/transition-permissions-draft.md), [`elicitation/`](docs/elicitation/) (interview, document analysis, requirements reviews, CR-1 answers) |
+| Traceability | [`traceability.md`](docs/traceability.md) – requirement → card → test → commit → PR |
+| Changes | [`change-log.md`](docs/change-log.md), [`change-requests/`](docs/change-requests/) (impact analysis, e.g. CR-1 escalation) |
+| Design | [`uml/`](docs/uml/) – use cases, domain classes, ticket states, sequence diagrams (PlantUML) |
+| Testing and quality | [`tdd/`](docs/tdd/) (one record per TDD card), [`coverage.md`](docs/coverage.md) (JaCoCo rule), [`defect-log.md`](docs/defect-log.md) |
+| Process | [`working-agreement.md`](docs/working-agreement.md), [`kanban-policies.md`](docs/kanban-policies.md), [`flow-metrics.md`](docs/flow-metrics.md), [`evidence/`](docs/evidence/) (board and chart screenshots), [`meetings/`](docs/meetings/), [`pairing-log.md`](docs/pairing-log.md), [`risks.md`](docs/risks.md), [`ai-usage.md`](docs/ai-usage.md) |
+| Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1) |
