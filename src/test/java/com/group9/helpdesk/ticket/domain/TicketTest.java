@@ -118,4 +118,18 @@ class TicketTest {
 
         assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
     }
+
+    @Test
+    void startOnTicketInProgressIsRejectedAndStatusRemainsInProgress() {
+        // Given: a ticket that is already in progress
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+
+        // When / Then
+        assertThatThrownBy(() -> ticket.start(technicianId))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
 }
