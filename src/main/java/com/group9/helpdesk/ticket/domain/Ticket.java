@@ -40,11 +40,18 @@ public class Ticket {
     }
 
     public void assign(Long technicianId) {
+        if (this.status == Status.RESOLVED) {
+            throw new InvalidTicketStateException("Cannot assign a resolved ticket");
+        }
+        if (technicianId == null) {
+            throw new InvalidTicketInputException("Technician ID cannot be null");
+        }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
     }
 
     public void start(Long technicianId) {
+        requireStatus(Status.ASSIGNED, "Ticket must be assigned before starting");
         this.status = Status.IN_PROGRESS;
     }
 
@@ -54,14 +61,23 @@ public class Ticket {
                     "Only the assigned technician can resolve this ticket."
             );
         }
-        if (note == null || note.length() < MIN_RESOLUTION_NOTE_LENGTH) {
+        requireStatus(Status.IN_PROGRESS, "Ticket must be in progress before resolving");
+        if (note == null || note.strip().length() < MIN_RESOLUTION_NOTE_LENGTH) {
             throw new InvalidTicketInputException(
                     "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
             );
         }
+        if (resolutionCategory == null || resolutionCategory.isBlank()) {
+            throw new InvalidTicketInputException("Resolution category is required.");
+        }
         this.resolutionNote = note;
         this.resolutionCategory = resolutionCategory;
         this.status = Status.RESOLVED;
+    }
+    private void requireStatus(Status expected, String message) {
+        if (this.status != expected) {
+            throw new InvalidTicketStateException(message);
+        }
     }
 
     public String getTitle() {
