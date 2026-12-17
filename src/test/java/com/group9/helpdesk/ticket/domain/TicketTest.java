@@ -292,4 +292,15 @@ class TicketTest {
         ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
         return ticket;
     }
+
+    @Test
+    void reopenMovesTicketToAssignedKeepsAssigneeAndCountsTheReopen() {
+        Ticket ticket = resolvedTicket();
+
+        ticket.reopen(1L, "Printer is still not working", CLOCK);
+
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(ticket.getAssigneeId()).isEqualTo(2L);
+        assertThat(ticket.getReopenCount()).isEqualTo(1);
+    }
 }
