@@ -9,6 +9,7 @@ import java.util.Set;
 public class Ticket {
 
     private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
+    private static final ReopenPolicy REOPEN_POLICY = new ReopenPolicy();
 
     private final String title;
     private final String description;
@@ -81,6 +82,29 @@ public class Ticket {
         this.status = Status.RESOLVED;
         this.resolvedAt = clock.instant();
     }
+
+    public void reopen(Long userId, Role role, String reason, Clock clock) {
+        boolean isOwner = requesterId != null && requesterId.equals(userId);
+        if (role != Role.MANAGER && !isOwner) {
+            throw new TransitionNotPermittedException(
+                    "Only the requester who owns the ticket or a manager can reopen it.");
+        }
+        requireStatus(Status.RESOLVED, "Only a resolved ticket can be reopened");
+        if (reason == null || reason.isBlank()) {
+            throw new InvalidTicketInputException("A reopen reason is required.");
+        }
+        if (!REOPEN_POLICY.canReopen(reopenCount)) {
+            throw new InvalidTicketStateException(
+                    "This ticket has already been reopened " + ReopenPolicy.MAX_REOPENS + " times.");
+        }
+        if (!REOPEN_POLICY.isWithinReopenWindow(resolvedAt, clock.instant())) {
+            throw new InvalidTicketStateException(
+                    "A ticket can only be reopened within 7 days after it was resolved.");
+        }
+        this.status = Status.ASSIGNED;
+        this.reopenCount++;
+    }
+
     private void requireStatus(Status expected, String message) {
         requireStatusIn(EnumSet.of(expected), message);
     }
