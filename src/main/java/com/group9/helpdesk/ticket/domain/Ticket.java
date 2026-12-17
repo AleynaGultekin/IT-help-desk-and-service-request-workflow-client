@@ -81,8 +81,11 @@ public class Ticket {
         }
         this.resolutionNote = note.strip();
         this.resolutionCategory = resolutionCategory;
+        Status previous = this.status;
         this.status = Status.RESOLVED;
         this.resolvedAt = clock.instant();
+        history.add(new TicketHistoryEntry(resolvedAt, technicianId, "status",
+                previous.name(), status.name(), null));
     }
     private void requireStatus(Status expected, String message) {
         requireStatusIn(EnumSet.of(expected), message);
