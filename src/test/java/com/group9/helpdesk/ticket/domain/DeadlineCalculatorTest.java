@@ -101,4 +101,32 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(overdue).isFalse();
     }
+
+    @Test
+    void highPriorityTicketAnsweredExactlyAtDeadlineIsNotOverdue() {
+        // Given: answered at 14:00:00 (deadline), now 15:00
+        Clock clock = Clock.fixed(Instant.parse("2026-12-09T15:00:00Z"), ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+        Instant firstRespondedAt = Instant.parse("2026-12-09T14:00:00Z");
+
+        // When
+        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, CREATED_AT, firstRespondedAt);
+
+        // Then
+        assertThat(overdue).isFalse();
+    }
+
+    @Test
+    void highPriorityTicketAnsweredOneSecondLateIsOverdue() {
+        // Given: answered at 14:00:01, now 15:00
+        Clock clock = Clock.fixed(Instant.parse("2026-12-09T15:00:00Z"), ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+        Instant firstRespondedAt = Instant.parse("2026-12-09T14:00:01Z");
+
+        // When
+        boolean overdue = calculator.isResponseOverdue(Priority.HIGH, CREATED_AT, firstRespondedAt);
+
+        // Then
+        assertThat(overdue).isTrue();
+    }
 }
