@@ -25,3 +25,23 @@
 | Note on Resolved (new) | – | T12 sets a new resolution deadline (SR-25); a new resolution restarts the window | CR-1 (F3), A7 |
 | Note on Closed | T13, T14 | + escalation is not drawn because it is not a state | CR-1 (E3) |
 | T8 | dashed, open question | unchanged – still open (SRS section 9) | – |
+
+## Review #75 (Aleyna, 17 Dec 2026)
+
+| Element | Change |
+|---|---|
+| `<<planned>>` | `Escalation`, `DeadlineType`, `isEscalated()`, `resolutionDeadline(...)`, `onHoldSince`, `totalOnHold` are marked as not in the code yet |
+| `DeadlineCalculator` | + `isResponseOverdue(priority, createdAt, firstRespondedAt)` from HD-106 (#72) |
+| Escalation note | ends at the first resolution after it or at manual removal; a reopen does not bring it back (A9) |
+| TicketHistoryEntry note | escalation entry format agreed on #74 (fieldName "escalation", newValue FIRST_RESPONSE / RESOLUTION / REMOVED) |
+
+## Sequence diagram – `seq-reopen-ticket.puml` (design → v1.1, 17 Dec 2026)
+
+| Element | Before (design) | v1.1 | Why |
+|---|---|---|---|
+| Where the checks are | in `TicketService` before calling `Ticket.reopen` | inside `Ticket.reopen(userId, role, reason, clock)`; the service maps the exceptions to 403 / 409 / 400 | HD-105 put the rules in the domain method (R1 – R6, R9) |
+| 403 | "neither the owner nor the manager" | + "a null owner never matches" | R9, Aleyna's note on HD-101 (#70) |
+| Window | `resolvedAt` | latest `resolvedAt` | A7, confirmed by the client |
+| Success | history entry | history entry (R8) and new resolution deadline (R7, SR-25) marked as planned | not implemented yet |
+
+The old version is in `docs/uml/v1.0/seq-reopen-ticket.puml`.

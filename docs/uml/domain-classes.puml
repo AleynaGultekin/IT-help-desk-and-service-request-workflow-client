@@ -1,5 +1,5 @@
 @startuml ticket-class-diagram
-title Help Desk - Class Diagram (v1.1, after CR-1; CR-2 planned)
+title Help Desk - Class Diagram (v1.1, after CR-1; <<planned>> = not in the code yet)
 
 enum Status {
     NEW
@@ -24,7 +24,7 @@ enum Priority {
     CRITICAL
 }
 
-enum DeadlineType {
+enum DeadlineType <<planned>> {
     FIRST_RESPONSE
     RESOLUTION
 }
@@ -52,18 +52,18 @@ class Ticket {
     - firstRespondedAt: Instant
     - resolvedAt: Instant
     - reopenCount: int
-    - onHoldSince: Instant
-    - totalOnHold: Duration
+    - onHoldSince: Instant <<planned>>
+    - totalOnHold: Duration <<planned>>
     - version: long
     + assign(technicianId: Long, clock: Clock)
     + start(technicianId: Long)
     + resolve(technicianId: Long, note: String, category: String, clock: Clock)
     + reopen(userId: Long, role: Role, reason: String, clock: Clock)
     + getHistory(): List<TicketHistoryEntry>
-    + isEscalated(): boolean
+    + isEscalated(): boolean <<planned>>
 }
 
-class Escalation {
+class Escalation <<planned>> {
     - id: Long
     - deadlineType: DeadlineType
     - priority: Priority
@@ -85,7 +85,8 @@ class DeadlineCalculator {
     - clock: Clock
     + responseDeadline(priority: Priority, createdAt: Instant): Instant
     + isResponseOverdue(priority: Priority, createdAt: Instant): boolean
-    + resolutionDeadline(priority: Priority, start: Instant): Instant
+    + isResponseOverdue(priority: Priority, createdAt: Instant, firstRespondedAt: Instant): boolean
+    + resolutionDeadline(priority: Priority, start: Instant): Instant <<planned>>
 }
 
 class ReopenPolicy {
@@ -125,9 +126,12 @@ end note
 note bottom of Escalation
   CR-1 (SR-21 – SR-24): a flag, not a status (E3).
   At most one per deadline type (A8), so 0..2.
-  Active while removedAt is empty and the ticket
-  is not Resolved; removal by the manager is
-  recorded in the history (SR-24).
+  Active from escalatedAt until the ticket is
+  resolved for the first time after it, or until
+  the manager removes it (removedAt, SR-24).
+  A reopen does not bring it back (A9); a missed
+  new resolution deadline after a reopen is a
+  new escalation (SR-25).
 end note
 
 note bottom of TicketHistoryEntry
@@ -135,9 +139,14 @@ note bottom of TicketHistoryEntry
   written by Ticket.changeStatus(...).
   The project plan's "StatusHistory" =
   entries with fieldName "status".
-  Reopen reason (SR-13), escalation (SR-22)
-  and the old resolution deadline (SR-25)
-  are planned as entries here too.
+  Reopen reason (SR-13) and the old resolution
+  deadline (SR-25) are planned as entries too.
+  Escalation (agreed on #74): fieldName "escalation",
+  newValue FIRST_RESPONSE / RESOLUTION,
+  reason = priority, changedBy null (system);
+  manual removal: newValue "REMOVED",
+  reason = manager's text, changedBy = manager.
+  Escalation = current flag; history entry = log.
 end note
 
 @enduml
