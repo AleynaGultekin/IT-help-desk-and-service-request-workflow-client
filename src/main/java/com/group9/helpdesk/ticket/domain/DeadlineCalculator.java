@@ -29,6 +29,10 @@ public class DeadlineCalculator {
     public Instant responseDeadline(Priority priority, Instant createdAt) {
         return createdAt.plus(responseTime(priority));
     }
+
+    public Instant resolutionDeadline(Priority priority, Instant createdAt) {
+        return createdAt;
+    }
     
     private Duration responseTime(Priority priority) {
         return switch (priority) {
