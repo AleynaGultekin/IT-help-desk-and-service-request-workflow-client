@@ -23,12 +23,14 @@ else ticket found
   alt user is not the assigned technician (SR-8, SR-19)
     S -> T : resolve(technicianId, note, category)
     T --> S : TransitionNotPermittedException (HD-64)
-    S --> U : 403 Forbidden, status stays IN_PROGRESS
+    S --> U : 403 Forbidden, status unchanged
   else status is not IN_PROGRESS (SR-8)
-    S --> U : 409 Conflict
-  else note shorter than 20 characters or no category (SR-16)
     S -> T : resolve(technicianId, note, category)
-    T --> S : InvalidTicketInputException (HD-75)
+    T --> S : InvalidTicketStateException (HD-76)
+    S --> U : 409 Conflict, status unchanged
+  else note shorter than 20 characters after strip(), or category null / blank (SR-16)
+    S -> T : resolve(technicianId, note, category)
+    T --> S : InvalidTicketInputException (HD-75, HD-76)
     S --> U : 400 Bad Request, status unchanged
   else all checks pass
     S -> T : resolve(technicianId, note, category)
@@ -44,9 +46,10 @@ end
 
 note over C, T
   Check order follows docs/specifications.md, section 1 (403 → 409 → 400).
-  Implemented so far: Ticket.resolve with the assignee rule (HD-64)
-  and the 20-character note rule (HD-75). Status check (409) and
-  the HTTP mapping come in HD-76; resolvedAt in HD-77.
+  Implemented in Ticket.resolve: assignee rule (HD-64), 20-character note
+  (HD-75), status check 409, stripped note and category check (HD-76).
+  Planned: TicketService, repository, HTTP mapping of the exceptions
+  to 403 / 409 / 400 as ProblemDetail (D1, later card); resolvedAt (HD-77).
 end note
 
 @enduml
