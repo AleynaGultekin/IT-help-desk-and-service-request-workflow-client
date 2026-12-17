@@ -59,4 +59,16 @@ class DemoUsersTest {
                 .content(VALID_BODY))
                 .hasStatus(HttpStatus.UNAUTHORIZED);
     }
+
+    @Test
+    void ticketCreatedByTheRequesterHasTheRequestersId() {
+        // Given: the demo requester (id 1) logged in with HTTP Basic
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.CREATED)
+                .bodyJson().extractingPath("$.requesterId").isEqualTo(1);
+    }
 }
