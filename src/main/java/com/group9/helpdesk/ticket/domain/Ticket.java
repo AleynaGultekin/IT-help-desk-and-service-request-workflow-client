@@ -66,7 +66,7 @@ public class Ticket {
         if (this.status != Status.IN_PROGRESS) {
             throw new InvalidTicketStateException("Ticket must be in progress before resolving");
         }
-        if (note == null || note.length() < MIN_RESOLUTION_NOTE_LENGTH) {
+        if (note == null || note.strip().length() < MIN_RESOLUTION_NOTE_LENGTH) {
             throw new InvalidTicketInputException(
                     "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
             );
