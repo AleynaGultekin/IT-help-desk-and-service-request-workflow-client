@@ -39,6 +39,10 @@ public class DeadlineCalculator {
             return createdAt.plus(Duration.ofHours(72));
         }
 
+        if (priority == Priority.LOW) {
+            return createdAt.plus(Duration.ofHours(120));
+        }
+
         return createdAt.plus(Duration.ofHours(24));
     }
     
