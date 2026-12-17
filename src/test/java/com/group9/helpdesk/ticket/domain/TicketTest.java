@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TicketTest {
 
@@ -97,5 +99,23 @@ class TicketTest {
                 "test@example.com",
                 1L
         );
+    }
+
+    @Test
+    void assignOnResolvedTicketIsRejectedAndStatusRemainsResolved() {
+        // Given: a resolved ticket
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+        Long otherTechnicianId = 3L;
+
+        ticket.assign(technicianId);
+        ticket.start(technicianId);
+        ticket.resolve(technicianId, "Replaced the toner cartridge", "Hardware");
+
+        // When / Then
+        assertThatThrownBy(() -> ticket.assign(otherTechnicianId))
+                .isInstanceOf(InvalidTicketStateException.class);
+
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
     }
 }
