@@ -31,7 +31,7 @@ public class DeadlineCalculator {
     }
 
     public Instant resolutionDeadline(Priority priority, Instant createdAt) {
-        return createdAt;
+        return createdAt.plus(Duration.ofHours(24));
     }
     
     private Duration responseTime(Priority priority) {
