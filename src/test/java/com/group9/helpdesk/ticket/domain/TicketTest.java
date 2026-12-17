@@ -198,4 +198,17 @@ class TicketTest {
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
     }
+
+    @Test
+    void assignRecordsFirstResponseTimeFromClock() {
+        // Given: a new ticket and a fixed clock
+        Ticket ticket = newTicket();
+        Long technicianId = 2L;
+
+        // When
+        ticket.assign(technicianId, CLOCK);
+
+        // Then
+        assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
+    }
 }
