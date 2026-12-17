@@ -66,7 +66,7 @@ Average of the full weeks: **24.5 cards / week**. A card is not a fixed size: We
 
 ### Why the backlog count is not enough
 
-The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6), each several days of work. The remaining work is therefore listed as card-sized items (≤ 3 days, working agreement), taken from the project plan (Weeks 3–4b). HD-94 (Done) and HD-101 (in Review, PR #70) are no longer counted.
+The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6), each several days of work. The remaining work is therefore listed as card-sized items (≤ 3 days, working agreement), taken from the project plan (Weeks 3–4b). HD-94 and HD-101 (both Done, 17 Dec) are no longer counted.
 
 | Area | Items (one card each) | Count |
 |---|---|---|
@@ -80,9 +80,9 @@ The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6)
 
 ### Forecast
 
-- Time left: v1.0 and the final report are due on **30 Dec** (submission 1 Jan, project plan). From 18 Dec that is the rest of Week 3 (18–21 Dec), Week 4 (22–28 Dec) and 29–30 Dec: **about 1.9 weeks**.
-- At **20–25 cards per week** (our average), ≈ 38 cards take **1.5 – 1.9 weeks** → it just fits, **no buffer**.
-- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.2 – 4.8 weeks** – about twice the time we have.
+- Time left: the final deadline is **29 Dec** (moved forward from the plan's 30 Dec / 1 Jan). From 18 Dec that is **12 days, about 1.7 weeks**.
+- At **20–25 cards per week** (our average), ≈ 38 cards take **1.5 – 1.9 weeks** → only fits at the upper end of our pace, **no buffer**.
+- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.2 – 4.8 weeks** – about two to three times the time we have.
 
 **Reading:** the real value is between these two, so the full list does not fit safely. Persistence and the endpoints must start in Week 3, the dashboard stays a "Should" (risk register: "scope overflows"), and the team should decide which items to cut or shrink. The forecast is checked every Thursday with the new throughput.
 
