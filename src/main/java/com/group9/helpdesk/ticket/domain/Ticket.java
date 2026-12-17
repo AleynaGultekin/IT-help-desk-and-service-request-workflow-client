@@ -71,6 +71,9 @@ public class Ticket {
                     "Resolution note must be at least " + MIN_RESOLUTION_NOTE_LENGTH + " characters."
             );
         }
+        if (resolutionCategory == null || resolutionCategory.isBlank()) {
+            throw new InvalidTicketInputException("Resolution category is required.");
+        }
         this.resolutionNote = note;
         this.resolutionCategory = resolutionCategory;
         this.status = Status.RESOLVED;
