@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.domain;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
@@ -320,5 +321,26 @@ class TicketTest {
         ticket.reopen(1L, "Printer is still not working", CLOCK);
         ticket.start(2L);
         ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
+    }
+
+    @Test
+    void reopenExactlySevenDaysAfterResolutionIsAccepted() {
+        Ticket ticket = resolvedTicket();
+        Clock sevenDaysLater = Clock.offset(CLOCK, Duration.ofDays(7));
+
+        ticket.reopen(1L, "Printer is still not working", sevenDaysLater);
+
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+    }
+
+    @Test
+    void reopenOneSecondAfterSevenDaysIsRejectedAndStatusRemainsResolved() {
+        Ticket ticket = resolvedTicket();
+        Clock tooLate = Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1));
+
+        assertThatThrownBy(() -> ticket.reopen(1L, "Printer is still not working", tooLate))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getReopenCount()).isZero();
     }
 }
