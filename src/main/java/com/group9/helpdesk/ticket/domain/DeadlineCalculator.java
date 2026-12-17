@@ -16,19 +16,15 @@ public class DeadlineCalculator {
         return clock.instant().isAfter(responseDeadline(priority, createdAt));
     }
 public Instant responseDeadline(Priority priority, Instant createdAt) {
+    return createdAt.plus(responseTime(priority));
+}
 
-    if (priority == Priority.CRITICAL) {
-        return createdAt.plus(Duration.ofHours(1));
-    }
-
-    if (priority == Priority.MEDIUM) {
-        return createdAt.plus(Duration.ofHours(8));
-    }
-
-    if (priority == Priority.LOW) {
-        return createdAt.plus(Duration.ofHours(24));
-    }
-
-    return createdAt.plus(Duration.ofHours(4));
+private Duration responseTime(Priority priority) {
+    return switch (priority) {
+        case CRITICAL -> Duration.ofHours(1);
+        case HIGH -> Duration.ofHours(4);
+        case MEDIUM -> Duration.ofHours(8);
+        case LOW -> Duration.ofHours(24);
+    };
 }
 }
