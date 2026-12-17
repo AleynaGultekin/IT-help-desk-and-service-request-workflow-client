@@ -48,6 +48,9 @@ public class Ticket {
     }
 
     public void start(Long technicianId) {
+        if (this.status != Status.ASSIGNED) {
+            throw new InvalidTicketStateException("Ticket must be assigned before starting");
+        }
         this.status = Status.IN_PROGRESS;
     }
 
