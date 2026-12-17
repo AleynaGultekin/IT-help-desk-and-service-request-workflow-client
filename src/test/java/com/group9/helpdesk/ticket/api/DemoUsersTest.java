@@ -52,4 +52,15 @@ class DemoUsersTest {
                 .content(VALID_BODY))
                 .hasStatus(HttpStatus.CREATED);
     }
+
+    @Test
+    void wrongPasswordIsUnauthorized() {
+        // Given: the demo requester with a wrong password
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(httpBasic("requester", "wrong-password"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.UNAUTHORIZED);
+    }
 }
