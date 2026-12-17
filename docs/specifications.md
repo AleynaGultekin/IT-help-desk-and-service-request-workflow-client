@@ -40,7 +40,7 @@
 
 ### 2.1 Planned test cases for `Ticket.reopen` (TDD, Sinem – after HD-77)
 
-Domain tests on `Ticket.reopen(userId, reason, now)` with a fixed `Clock` time; each rejected case also checks that status, reopen count and deadlines did not change. The first cycle starts with a stub `reopen` that does nothing, so every Red fails on an assertion (`docs/kanban-policies.md`).
+Domain tests on `Ticket.reopen(userId, reason, clock)` with a fixed `Clock` (same style as `create`, `assign` and `resolve`, HD-67, HD-77); each rejected case also checks that status, reopen count and deadlines did not change. The first cycle starts with a stub `reopen` that does nothing, so every Red fails on an assertion (`docs/kanban-policies.md`).
 
 | # | Given | When | Then | Rule | Depends on |
 |---|---|---|---|---|---|
@@ -51,10 +51,12 @@ Domain tests on `Ticket.reopen(userId, reason, now)` with a fixed `Clock` time; 
 | R5 | Ticket Resolved, reopen count 0, assignee 2 | reopen by the owner with a valid reason | status Assigned, assignee still 2, reopen count 1 | SR-13, T12 | – |
 | R6 | Same as R5, check order | empty reason **and** limit used up | 400, not 409 (input is checked before history rules) | SR-8, section 2 order | – |
 | R7 | High ticket resolved, reopened at R | reopen succeeds | new resolution deadline = R + 24 h; the old deadline is kept in the history | SR-25 | resolution deadlines (Esra) |
-| R8 | Reopen succeeds | – | one history entry with user, reason and time | SR-13 | ticket history |
-| R9 | User is neither the owner nor the manager | reopen | `TransitionNotPermittedException` (403) | SR-8 | HD-93 (roles) |
+| R8 | Reopen succeeds | – | one history entry with user, reason and time | SR-13 | ticket history (card to open) |
+| R9 | User is neither the owner nor the manager | reopen | `TransitionNotPermittedException` (403) | SR-8 | `requesterId` from the logged-in user and the user's role passed to `reopen` (card to open); HD-93 checks roles only at HTTP level |
 
 R1 – R6 can start as soon as HD-77 is merged (R4 needs `resolvedAt`). R7 – R9 wait for the cards in the last column.
+
+Note on R5 and CR-3: after a reopen the ticket is Assigned again and counts as active for its technician. The project plan assumes reopened tickets are exempt from the 5-ticket limit (CR-3, Aleyna); this is decided in CR-3, and R5 must not check the technician limit.
 
 ## 3. Decision table
 
