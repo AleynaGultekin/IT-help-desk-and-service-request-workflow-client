@@ -1,10 +1,10 @@
 package com.group9.helpdesk.ticket.domain;
 
-import java.util.EnumSet;
-import java.util.Set;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 
 public class Ticket {
 
@@ -82,9 +82,7 @@ public class Ticket {
         this.resolvedAt = clock.instant();
     }
     private void requireStatus(Status expected, String message) {
-        if (this.status != expected) {
-            throw new InvalidTicketStateException(message);
-        }
+        requireStatusIn(EnumSet.of(expected), message);
     }
 
     public String getTitle() {
