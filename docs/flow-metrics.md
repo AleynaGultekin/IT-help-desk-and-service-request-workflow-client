@@ -60,7 +60,7 @@
 |---|---|---|
 | 1 | 21 | almost only setup and document cards, all done on 3 Dec |
 | 2 | 28 | incl. HD-72 (Done 12 Dec) |
-| 3 (partial) | 17 by 17 Dec, 18:00 | HD-76, HD-77, HD-86 – HD-100 (JQL `status CHANGED TO Done DURING ("2026-12-15", now())`; screenshot docs/evidence/2026-12-17-week3-done-jql.png, 17 Dec 18:06). Mostly small cards (CI, docs, traceability) next to 5 TDD cards |
+| 3 (partial) | 17 by 17 Dec, 18:06 | HD-76, HD-77, HD-86, HD-87, HD-88, HD-89, HD-90, HD-91, HD-92, HD-93, HD-94, HD-95, HD-96, HD-97, HD-98, HD-99, HD-100 (JQL `project = HD AND status CHANGED TO Done DURING ("2026-12-15", "2026-12-17 18:06")`, checked in the issue search without board filters: 17/17; screenshot docs/evidence/2026-12-17-week3-done-jql.png). HD-104 was merged at 16:49 but its card was still in Review at 18:06, so it is not counted yet. Mostly small cards (CI, docs, traceability) next to 5 TDD cards |
 
 Average of the full weeks: **24.5 cards / week**. A card is not a fixed size: Week 1 was setup, Weeks 2–3 mix TDD cards (1–2 days) with small process cards (AI log, meeting note). Throughput is therefore used as a range.
 
@@ -71,18 +71,18 @@ The backlog on 17 Dec has 10 cards, but HD-1 … HD-6 are capabilities (C1–C6)
 | Area | Items (one card each) | Count |
 |---|---|---|
 | Persistence + API | ticket persistence (Flyway, JPA, repository); transition endpoints assign / start / resolve; reopen endpoint; cancel; manager sets priority (SR-5, SR-6); exception → ProblemDetail mapping (D1) | 7 |
-| Domain follow-ups | ticket history (HD-102, SR-13); reopen in Ticket (HD-105, Sinem); auto-close (T10); resolution deadline; start / hold / resume by another technician (SR-19) | 5 |
-| Dashboard / NFR | overdue query, dashboard endpoint (C6), first NFR measurements, README for the demo users (Esra) | 4 |
-| Change requests | CR-1 escalation (HD-95), CR-2 On Hold pause (TDD #9), CR-3 technician limit (TDD #8) + concurrency test + dashboard 4/5, traceability / change log / diagrams after CRs | 5 |
+| Domain follow-ups | ticket history (HD-102, SR-13); reopen in Ticket (HD-105, Sinem); response deadline met (HD-106, PR #72, Esra); auto-close (T10); resolution deadline; new resolution deadline after reopen (SR-25); start / hold / resume by another technician (SR-19) | 7 |
+| Dashboard / NFR | overdue query, dashboard endpoint (C6), first NFR measurements (README for the demo users is done: HD-100) | 3 |
+| Change requests | CR-1 escalation in 2 cards (SR-21 – SR-24: High/Critical after the deadline and once per deadline type; not in On Hold / terminal states, history entry and flag), CR-2 On Hold pause (TDD #9), CR-3 technician limit (TDD #8) + concurrency test + dashboard 4/5, traceability / change log / diagrams after CRs | 6 |
 | Release & quality | v0.2 tag, Docker image + test deploy, deployment + rollback rehearsal, red pipeline evidence, 3 acceptance scenarios automated, fault injection, usability test (NFR-3), independent install test | 8 |
 | Process & documents | process improvement 1 and 2 (before/after), defect analysis, evidence index, client feedback, final report, quick-start guide, v1.0 tag, demo rehearsal, interim status (if the instructor asks for one) | 9 |
-| **Total** | | **≈ 38** |
+| **Total** | | **≈ 40** |
 
 ### Forecast
 
 - Time left: the final deadline is **29 Dec** (moved forward from the plan's 30 Dec / 1 Jan). From 18 Dec that is **12 days, about 1.7 weeks**.
-- At **20–25 cards per week** (our average), ≈ 38 cards take **1.5 – 1.9 weeks** → only fits at the upper end of our pace, **no buffer**.
-- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.2 – 4.8 weeks** – about two to three times the time we have.
+- At **20–25 cards per week** (our average), ≈ 40 cards take **1.6 – 2.0 weeks** → fits only at about 24 cards per week or more, **no buffer**.
+- The items above are larger on average than the Week 1–2 cards (endpoints, integration tests, CRs). At the pace of our TDD cards (**≈ 8–12 per week**), the same work takes **3.3 – 5.0 weeks** – about two to three times the time we have.
 
 **Reading:** the real value is between these two, so the full list does not fit safely. Persistence and the endpoints must start in Week 3, the dashboard stays a "Should" (risk register: "scope overflows"), and the team should decide which items to cut or shrink. The forecast is checked every Thursday with the new throughput.
 
