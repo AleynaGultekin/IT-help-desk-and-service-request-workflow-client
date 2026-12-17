@@ -241,6 +241,7 @@ class TicketTest {
 
         // Then: the first response is still 09:00
         assertThat(ticket.getFirstRespondedAt()).isEqualTo(CLOCK.instant());
+        assertThat(ticket.getAssigneeId()).isEqualTo(3L);
     }
 
     @Test
