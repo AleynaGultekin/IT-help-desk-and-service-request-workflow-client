@@ -35,6 +35,7 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(overdue).isTrue();
     }
+
     @Test
     void highPriorityTicketIsNotOverdueExactlyAtResponseDeadline() {
         // Given
@@ -59,5 +60,31 @@ class DeadlineCalculatorTest {
 
         // Then
         assertThat(deadline).isEqualTo(Instant.parse("2026-12-09T11:00:00Z"));
+    }
+
+    @Test
+    void mediumPriorityResponseDeadlineIsEightHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.responseDeadline(Priority.MEDIUM, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-09T18:00:00Z"));
+    }
+
+    @Test
+    void lowPriorityResponseDeadlineIsTwentyFourHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.responseDeadline(Priority.LOW, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-10T10:00:00Z"));
     }
 }
