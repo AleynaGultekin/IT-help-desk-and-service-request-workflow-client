@@ -168,4 +168,17 @@ class DeadlineCalculatorTest {
         // Then
         assertThat(deadline).isEqualTo(Instant.parse("2026-12-12T10:00:00Z"));
     }
+
+    @Test
+    void lowPriorityResolutionDeadlineIsOneHundredTwentyHoursAfterCreation() {
+        // Given
+        Clock clock = Clock.fixed(CREATED_AT, ZoneOffset.UTC);
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
+        // When
+        Instant deadline = calculator.resolutionDeadline(Priority.LOW, CREATED_AT);
+
+        // Then
+        assertThat(deadline).isEqualTo(Instant.parse("2026-12-14T10:00:00Z"));
+    }
 }
