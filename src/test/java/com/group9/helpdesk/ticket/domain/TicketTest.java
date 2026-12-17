@@ -259,7 +259,8 @@ class TicketTest {
         // Then: the stored note is stripped
         assertThat(ticket.getResolutionNote()).isEqualTo("Replaced the toner cartridge");
     }
-        @Test
+
+    @Test
     void reopenOnTicketInProgressIsRejectedAndStatusRemainsInProgress() {
         // Arrange
         Ticket ticket = newTicket();
