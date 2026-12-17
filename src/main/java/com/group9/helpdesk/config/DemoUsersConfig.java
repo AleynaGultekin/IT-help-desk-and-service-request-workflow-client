@@ -1,5 +1,7 @@
 package com.group9.helpdesk.config;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +13,10 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 @Configuration
 public class DemoUsersConfig {
+
+    /** Ids of the demo users until users are stored in the database (HD-101). */
+    public static final Map<String, Long> DEMO_USER_IDS =
+            Map.of("requester", 1L, "technician", 2L, "manager", 3L);
 
     @Bean
     UserDetailsService demoUsers(
