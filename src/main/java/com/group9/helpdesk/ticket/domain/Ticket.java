@@ -210,6 +210,12 @@ public class Ticket {
     private Set<String> activeEscalations() {
         Set<String> active = new HashSet<>();
         for (TicketHistoryEntry entry : history) {
+            if ("status".equals(entry.fieldName())
+                    && "RESOLVED".equals(entry.oldValue())
+                    && "ASSIGNED".equals(entry.newValue())) {
+                active.clear();
+                continue;
+            }
             if (!"escalation".equals(entry.fieldName())) {
                 continue;
             }
