@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /** SR-11, SR-14: when a ticket is overdue (base of the dashboard, D18). */
 class TicketOverdueTest {
 
-    /** Created at 10:00 â High: first response 14:00, resolution next day 10:00; Medium: 18:00 / 12 Dec 10:00. */
+    /** Created at 10:00 Ã¢ÂÂ High: first response 14:00, resolution next day 10:00; Medium: 18:00 / 12 Dec 10:00. */
     private static final Clock CREATED = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
     private static final Long MANAGER_ID = 9L;
 
@@ -42,7 +42,7 @@ class TicketOverdueTest {
 
     @Test
     void ticketWithoutPriorityUsesTheMediumDeadlines() {
-        // Given: no priority yet – deadlines as for Medium (SR-14): first response 18:00
+        // Given: no priority yet â deadlines as for Medium (SR-14): first response 18:00
         Ticket ticket = newTicket();
 
         // When
@@ -102,6 +102,22 @@ class TicketOverdueTest {
 
         // When: later the same day, before the resolution deadline (next day 10:00)
         boolean overdue = ticket.isOverdue(at("2026-12-09T18:00:00Z"));
+
+        // Then
+        assertThat(overdue).isFalse();
+    }
+
+    @Test
+    void reopenedTicketCountsItsResolutionDeadlineFromTheReopeningTime() {
+        // Given: resolved at 16:00, reopened the next day at 09:00 – new resolution deadline 11 Dec 09:00 (SR-25)
+        Ticket ticket = highTicket();
+        ticket.assign(2L, at("2026-12-09T10:30:00Z"));
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the toner and cleaned the rollers.", "Hardware", at("2026-12-09T16:00:00Z"));
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", at("2026-12-10T09:00:00Z"));
+
+        // When: after the old deadline (10 Dec 10:00) but before the new one
+        boolean overdue = ticket.isOverdue(at("2026-12-10T10:00:01Z"));
 
         // Then
         assertThat(overdue).isFalse();
