@@ -17,6 +17,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -172,6 +174,66 @@ public class Ticket {
         }
         changeStatus(Status.ASSIGNED, userId, reason, clock.instant());
         this.reopenCount++;
+    }
+
+    /** CR-1, SR-21 – SR-24: records a missed deadline as an escalation entry in the history (D16). */
+    public void checkEscalation(Clock clock) {
+        EscalationPolicy policy = new EscalationPolicy(new DeadlineCalculator(clock));
+        if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
+            escalateOnce("FIRST_RESPONSE", clock.instant());
+        }
+        if (policy.shouldEscalateForResolution(priority, status, createdAt)) {
+            escalateOnce("RESOLUTION", clock.instant());
+        }
+    }
+
+    /** A8: at most one escalation entry per deadline type, also after a removal (D16). */
+    private void escalateOnce(String deadlineType, Instant at) {
+        boolean alreadyEscalated = history.stream().anyMatch(entry ->
+                "escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue()));
+        if (!alreadyEscalated) {
+            record("escalation", null, deadlineType, null, priority.name(), at);
+        }
+    }
+
+    /** SR-24: the manager removes the escalation flag with a reason (D16). */
+    public void removeEscalation(Long userId, Role role, String reason, Clock clock) {
+        if (role != Role.MANAGER) {
+            throw new TransitionNotPermittedException("Only managers can remove escalation");
+        }
+        for (String type : activeEscalations()) {
+            record("escalation", type, "REMOVED", userId, reason, clock.instant());
+        }
+    }
+
+    /** SR-24: escalated until the flag is removed or the ticket is resolved. */
+    public boolean isEscalated() {
+        if (status == Status.RESOLVED || status == Status.CLOSED || status == Status.CANCELLED) {
+            return false;
+        }
+        return !activeEscalations().isEmpty();
+    }
+
+    /** Deadline types escalated and not removed yet, read from the history (D16). */
+    private Set<String> activeEscalations() {
+        Set<String> active = new HashSet<>();
+        for (TicketHistoryEntry entry : history) {
+            if ("status".equals(entry.fieldName())
+                    && "RESOLVED".equals(entry.oldValue())
+                    && "ASSIGNED".equals(entry.newValue())) {
+                active.clear();
+                continue;
+            }
+            if (!"escalation".equals(entry.fieldName())) {
+                continue;
+            }
+            if ("REMOVED".equals(entry.newValue())) {
+                active.remove(entry.oldValue());
+            } else {
+                active.add(entry.newValue());
+            }
+        }
+        return active;
     }
 
     /** T5, SR-19: the assigned technician puts an In Progress ticket On Hold. */
