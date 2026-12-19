@@ -5,10 +5,10 @@ import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.service.TicketService;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.security.Principal;
 import java.time.Clock;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,7 +41,8 @@ public class TicketController {
                 clock
         ));
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(TicketResponse.from(ticket));
+        return ResponseEntity.created(URI.create("/api/tickets/" + ticket.getId()))
+                .body(TicketResponse.from(ticket));
     }
 
     @GetMapping("/{id}")
