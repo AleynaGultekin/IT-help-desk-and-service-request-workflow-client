@@ -86,7 +86,7 @@ class DeadlineCalculator {
     + responseDeadline(priority: Priority, createdAt: Instant): Instant
     + isResponseOverdue(priority: Priority, createdAt: Instant): boolean
     + isResponseOverdue(priority: Priority, createdAt: Instant, firstRespondedAt: Instant): boolean
-    + resolutionDeadline(priority: Priority, start: Instant): Instant <<planned>>
+    + resolutionDeadline(priority: Priority, createdAt: Instant): Instant
 }
 
 class ReopenPolicy {
@@ -139,8 +139,8 @@ note bottom of TicketHistoryEntry
   written by Ticket.changeStatus(...).
   The project plan's "StatusHistory" =
   entries with fieldName "status".
-  Reopen reason (SR-13) and the old resolution
-  deadline (SR-25) are planned as entries too.
+  Reopen: user, reason, time (SR-13, HD-113).
+  Old resolution deadline (SR-25): planned.
   Escalation (agreed on #74): fieldName "escalation",
   newValue FIRST_RESPONSE / RESOLUTION,
   reason = priority, changedBy null (system);

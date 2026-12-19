@@ -81,7 +81,7 @@ The transition decision table (role × current status × target status) is kept 
 | Normal flow | 1. 2 Dec – Ayşe reopens with the reason "Wi-Fi drops again" → Assigned, count 1. 2. 3 Dec 10:00 – Mert resolves again. 3. 4 Dec – Deniz (manager) reopens with a reason → Assigned, count 2 (manager reopens count, SR-9). 4. 5 Dec 10:00 – Mert resolves again. 5. 6 Dec – Ayşe tries a third reopen → **409**, status stays Resolved, count stays 2. |
 | What can go wrong | Reopen without a reason → 400 (SR-13). Window: after step 2 (count 1, resolved 3 Dec 10:00), a reopen on 10 Dec 10:00:00 is still allowed, on 10 Dec 10:00:01 → 409 (SR-10). At step 5 the window does not matter: the limit is checked first (section 2, step 4), so any third reopen gets 409 because of SR-9. |
 | Final state | Resolved; auto-close at 12 Dec 10:00:01 (T10). Ayşe must open a new ticket if the problem comes back. |
-| Assumption | The 7-day window counts from the latest resolution. To confirm in the next client review. |
+| Rule | The 7-day window counts from the latest resolution – confirmed by the client on 17 Dec 2026 (A7, `docs/elicitation/a7-a10-answers-raw.md`). |
 
 ### Scenario 3 – Deadline missed, escalation and concurrent assignment (revised after CR-1)
 
