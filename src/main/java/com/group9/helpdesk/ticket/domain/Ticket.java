@@ -151,6 +151,7 @@ public class Ticket {
 
     /** T5, SR-19: the assigned technician puts an In Progress ticket On Hold. */
     public void hold(Long technicianId, String reason, Clock clock) {
+        changeStatus(Status.ON_HOLD, technicianId, reason, clock.instant());
     }
 
     /** T6, SR-19: the assigned technician resumes work on an On Hold ticket. */
