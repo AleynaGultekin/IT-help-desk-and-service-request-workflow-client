@@ -111,4 +111,16 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isFalse();
     }
+
+    @Test
+    void mediumTicketInProgressIsNotEscalatedAfterResolutionDeadline() {
+        // Given: a Medium ticket created at 10:00 (resolution deadline 12 Dec 10:00), still In Progress
+        EscalationPolicy policy = policyAt("2026-12-12T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.MEDIUM, Status.IN_PROGRESS, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
