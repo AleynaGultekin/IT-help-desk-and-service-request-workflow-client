@@ -34,6 +34,18 @@ class TicketReopenDeadlineTest {
         assertThat(ticket.resolutionDeadline(CALCULATOR)).isEqualTo(Instant.parse("2026-12-12T10:00:00Z"));
     }
 
+    @Test
+    void reopenedHighTicketGetsANewResolutionDeadlineFromTheReopeningTime() {
+        // Given: a High ticket resolved on 10 Dec at 10:00
+        Ticket ticket = resolvedHighTicket();
+
+        // When: the owner reopens it on 12 Dec at 09:30
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", at(REOPENED));
+
+        // Then: new resolution deadline = reopening time + 24 h (R7, SR-25)
+        assertThat(ticket.resolutionDeadline(CALCULATOR)).isEqualTo(Instant.parse("2026-12-13T09:30:00Z"));
+    }
+
     private static Ticket highTicket() {
         Ticket ticket = newTicket();
         ticket.changePriority(Priority.HIGH, 9L, Role.MANAGER, at(CREATED));
