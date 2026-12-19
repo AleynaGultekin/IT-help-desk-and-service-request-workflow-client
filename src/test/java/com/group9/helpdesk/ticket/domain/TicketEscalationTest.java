@@ -1,0 +1,41 @@
+package com.group9.helpdesk.ticket.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
+
+/** CR-1 part 2b: escalations recorded in the history (SR-21 – SR-24, D16). */
+class TicketEscalationTest {
+
+    /** Created at 10:00 – High: first response 14:00, resolution next day 10:00. */
+    private static final Clock CREATED = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
+    private static final Long MANAGER_ID = 9L;
+
+    private static Clock at(String instant) {
+        return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
+    }
+
+    private Ticket highTicket() {
+        Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware", "test@example.com", 1L, CREATED);
+        ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CREATED);
+        return ticket;
+    }
+
+    @Test
+    void unansweredHighTicketIsEscalatedForTheFirstResponse() {
+        // Given: nobody assigned the High ticket
+        Ticket ticket = highTicket();
+
+        // When: the check runs one second after the first-response deadline
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+
+        // Then: one escalation entry in the D16 format, and the ticket is escalated
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                Instant.parse("2026-12-09T14:00:01Z"), null, "escalation", null, "FIRST_RESPONSE", "HIGH"));
+        assertThat(ticket.isEscalated()).isTrue();
+    }
+}
