@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -28,6 +30,11 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class TicketReadApiTest {
 
     private static final Clock CLOCK = Clock.fixed(FixedClockTestConfig.NOW, ZoneOffset.UTC);
+
+    private static final String VALID_BODY = """
+            {"title": "Projector in B-204 is broken", "description": "It does not turn on.",
+             "category": "Hardware", "contactInfo": "ext. 2204"}
+            """;
 
     @Autowired
     MockMvcTester mvc;
@@ -58,5 +65,21 @@ class TicketReadApiTest {
         assertThat(mvc.get().uri("/api/tickets/999").with(httpBasic("requester", "test-requester")))
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .bodyJson().extractingPath("$.detail").isEqualTo("Ticket 999 not found.");
+    }
+
+    @Test
+    void createdTicketHasALocationHeaderWithItsId() {
+        // Given: the service stores the ticket with id 42
+        given(ticketService.create(any(Ticket.class))).willAnswer(call -> {
+            Ticket stored = call.getArgument(0);
+            ReflectionTestUtils.setField(stored, "id", 42L);
+            return stored;
+        });
+
+        // When / Then: the requester creates a ticket
+        assertThat(mvc.post().uri("/api/tickets").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .hasStatus(HttpStatus.CREATED)
+                .headers().hasValue("Location", "/api/tickets/42");
     }
 }
