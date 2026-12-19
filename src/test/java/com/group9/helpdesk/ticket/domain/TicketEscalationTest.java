@@ -103,4 +103,19 @@ class TicketEscalationTest {
         // Then
         assertThat(ticket.isEscalated()).isFalse();
     }
+
+    @Test
+    void managerRemovesTheEscalationWithAReason() {
+        // Given: escalated for the first response at 14:00:01
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+
+        // When: the manager removes the flag at 14:30
+        ticket.removeEscalation(MANAGER_ID, Role.MANAGER, "Technician is on the way", at("2026-12-09T14:30:00Z"));
+
+        // Then: a removal entry (D16) and the ticket is no longer escalated
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                Instant.parse("2026-12-09T14:30:00Z"), MANAGER_ID, "escalation", "FIRST_RESPONSE", "REMOVED", "Technician is on the way"));
+        assertThat(ticket.isEscalated()).isFalse();
+    }
 }
