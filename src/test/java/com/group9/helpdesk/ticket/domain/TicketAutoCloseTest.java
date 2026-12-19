@@ -73,6 +73,45 @@ class TicketAutoCloseTest {
         assertThat(ticket.getHistory()).isEqualTo(historyBefore);
     }
 
+    @Test
+    void ticketThatWasNeverResolvedIsNotClosed() {
+        // Given: a new ticket, so there is no resolution time at all
+        Ticket ticket = new Ticket(
+                "Printer broken",
+                "Printer does not work",
+                "Hardware",
+                "test@example.com",
+                1L);
+
+        // When: the system checks it a long time later
+        boolean closed = ticket.autoCloseIfDue(Clock.offset(CLOCK, Duration.ofDays(30)));
+
+        // Then: nothing changes and no error is thrown
+        assertThat(closed).isFalse();
+        assertThat(ticket.getStatus()).isEqualTo(Status.NEW);
+        assertThat(ticket.getHistory()).isEmpty();
+    }
+
+    @Test
+    void sevenDaysCountFromTheLatestResolution() {
+        // Given: resolved on 17 Dec, reopened on 19 Dec and resolved again on 20 Dec
+        Ticket ticket = resolvedTicket();
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working",
+                Clock.offset(CLOCK, Duration.ofDays(2)));
+        ticket.start(2L);
+        Clock secondResolution = Clock.offset(CLOCK, Duration.ofDays(3));
+        ticket.resolve(2L, "Replaced the toner and the fuser unit.", "Hardware", secondResolution);
+
+        // When / Then: 9 days after the first resolution it is not closed (A7, latest resolution)
+        assertThat(ticket.autoCloseIfDue(Clock.offset(CLOCK, Duration.ofDays(9)))).isFalse();
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+
+        // When / Then: 7 days and 1 second after the second resolution it is closed
+        assertThat(ticket.autoCloseIfDue(
+                Clock.offset(secondResolution, Duration.ofDays(7).plusSeconds(1)))).isTrue();
+        assertThat(ticket.getStatus()).isEqualTo(Status.CLOSED);
+    }
+
     private Ticket resolvedTicket() {
         Ticket ticket = new Ticket(
                 "Printer broken",
