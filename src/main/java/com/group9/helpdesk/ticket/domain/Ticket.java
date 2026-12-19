@@ -190,6 +190,9 @@ public class Ticket {
 
     /** SR-24: the manager removes the escalation flag with a reason (D16). */
     public void removeEscalation(Long userId, Role role, String reason, Clock clock) {
+        if (role != Role.MANAGER) {
+            throw new TransitionNotPermittedException("Only managers can remove escalation");
+        }
         for (String type : activeEscalations()) {
             record("escalation", type, "REMOVED", userId, reason, clock.instant());
         }
