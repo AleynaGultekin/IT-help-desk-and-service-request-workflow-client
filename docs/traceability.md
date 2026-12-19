@@ -70,7 +70,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 - System requirements: 7 ✅, 10 🟡, 9 ⏳ of 26 (17 Dec 2026: SR-10 done in HD-89; SR-8 and SR-16 updated in HD-97; SR-21 – SR-25 added by CR-1; HD-105: SR-9 and SR-10 used by `Ticket.reopen`, SR-8 reopen 409. 19 Dec 2026: SR-20 🟡 with HD-111 (optimistic locking, #78); SR-13 ✅ with HD-113 (history, R8); SR-15 ✅ with HD-107 (resolution deadlines); SR-11 updated with HD-106; HD-116: SR-26 added (🟡), ✅ with the nightly job in HD-119 (#87, #90); SR-5 🟡 and SR-6 ✅ with HD-122 (#89); SR-21 and SR-24 🟡 with HD-112 (#80) and HD-115 (#83) – escalation decision in `EscalationPolicy`, the flag in `Ticket` comes with part 2b).
 - Non-functional requirements: 2 ✅, 1 🟡, 7 ⏳ of 10 (19 Dec 2026: NFR-8 ✅ and NFR-7 🟡 after HD-93).
-- Fault injection (HD-125, 19 Dec 2026, `docs/fault-injection.md`): F1 reopen limit (SR-9) caught by 2 tests, F2 7-day boundary (SR-10, SR-26) by 4 tests, F3 optimistic lock (SR-20) by 4 tests (database level only); all restored, suite green.
+- Fault injection (HD-125, 19 Dec 2026, `docs/fault-injection.md`): F1 reopen limit (SR-9) caught by 2 tests, F2 7-day boundary (SR-10, SR-26) by 4 tests, F3 optimistic lock (SR-20) by 2 tests (database level only); all restored, suite green.
 - Cards still to open: SR-3, SR-4, null priority = Medium (SR-14), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
 
 ## 5. Merge titles with placeholders (team decision D15, 17 Dec 2026)
