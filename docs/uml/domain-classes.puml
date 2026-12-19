@@ -73,6 +73,11 @@ class Escalation <<planned>> {
     - removedAt: Instant
 }
 
+class AutoCloseJob <<scheduled 02:00 UTC>> {
+    + closeDueTickets(): int
+}
+AutoCloseJob ..> Ticket : autoCloseIfDue(clock)
+
 class TicketHistoryEntry <<record>> {
     changedAt: Instant
     changedBy: Long

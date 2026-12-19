@@ -54,3 +54,4 @@ The old version is in `docs/uml/v1.0/seq-reopen-ticket.puml`.
 | TicketHistoryEntry note | reopen entry is implemented | HD-113 (R8) |
 | `seq-reopen-ticket.puml` | history entry on success is no longer "planned" | HD-113 (R8) |
 | `Ticket.autoCloseIfDue(clock): boolean` | added (T10 in the state diagram was already there) | HD-116 (SR-26) |
+| `AutoCloseJob` (new) | nightly job that calls `Ticket.autoCloseIfDue` for Resolved tickets | HD-119 (SR-26) |
