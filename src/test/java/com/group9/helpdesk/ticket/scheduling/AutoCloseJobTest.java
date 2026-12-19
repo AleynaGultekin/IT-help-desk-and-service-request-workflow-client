@@ -1,17 +1,22 @@
 package com.group9.helpdesk.ticket.scheduling;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
+import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TicketHistoryEntry;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,6 +99,48 @@ class AutoCloseJobTest {
 
         // Then: the auto-close job is one of the scheduled tasks
         assertThat(tasks).anyMatch(task -> task.contains("AutoCloseJob.closeDueTickets"));
+    }
+
+    @Test
+    void ticketChangedByAnotherUserIsSkippedAndTheOtherTicketsAreStillClosed() {
+        // Given: two tickets resolved on 17 Dec; while the job is loading, the requester
+        // reopens the first one through another copy (exactly 7 days later, still allowed)
+        Long reopened = repository.saveAndFlush(resolvedTicket(CLOCK)).getId();
+        Long other = repository.saveAndFlush(resolvedTicket(CLOCK)).getId();
+        TicketRepository reopenWhileLoading =
+                reopenAfterLoading(reopened, Clock.offset(CLOCK, Duration.ofDays(7)));
+        AutoCloseJob job = new AutoCloseJob(reopenWhileLoading,
+                Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1)));
+        AtomicInteger closed = new AtomicInteger();
+
+        // When: the job runs with its outdated copy of the first ticket (@Version, HD-111)
+        assertThatCode(() -> closed.set(job.closeDueTickets())).doesNotThrowAnyException();
+
+        // Then: the outdated ticket is skipped and stays reopened; the other one is closed
+        assertThat(closed).hasValue(1);
+        assertThat(repository.findById(other).orElseThrow().getStatus()).isEqualTo(Status.CLOSED);
+        assertThat(repository.findById(reopened).orElseThrow().getStatus()).isEqualTo(Status.ASSIGNED);
+    }
+
+    /** The real repository, but right after findByStatus the requester reopens one ticket. */
+    private TicketRepository reopenAfterLoading(Long id, Clock reopenClock) {
+        return (TicketRepository) Proxy.newProxyInstance(
+                TicketRepository.class.getClassLoader(),
+                new Class<?>[] {TicketRepository.class},
+                (proxy, method, args) -> {
+                    Object result;
+                    try {
+                        result = method.invoke(repository, args);
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                    if (method.getName().equals("findByStatus")) {
+                        Ticket requestersCopy = repository.findById(id).orElseThrow();
+                        requestersCopy.reopen(1L, Role.REQUESTER, "Printer is still not working", reopenClock);
+                        repository.saveAndFlush(requestersCopy);
+                    }
+                    return result;
+                });
     }
 
     private static Ticket resolvedTicket(Clock resolvedAt) {
