@@ -29,6 +29,10 @@ public class EscalationPolicy {
     }
 
     public boolean shouldEscalateForResolution(Priority priority, Status status, Instant createdAt) {
+        if (!ESCALATED_PRIORITIES.contains(priority)) {
+            return false;
+        }
+
         if (status == Status.ON_HOLD) {
             return false;
         }
