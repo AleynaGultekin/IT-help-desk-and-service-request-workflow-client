@@ -46,6 +46,21 @@ class TicketReopenDeadlineTest {
         assertThat(ticket.resolutionDeadline(CALCULATOR)).isEqualTo(Instant.parse("2026-12-13T09:30:00Z"));
     }
 
+    @Test
+    void reopenKeepsTheOldResolutionDeadlineInTheHistory() {
+        // Given: a High ticket resolved on 10 Dec at 10:00 (old deadline 10 Dec 10:00)
+        Ticket ticket = resolvedHighTicket();
+
+        // When: the owner reopens it on 12 Dec at 09:30
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", at(REOPENED));
+
+        // Then: one entry with the old and the new deadline, by the owner, at the reopening time (SR-25, SR-13)
+        assertThat(ticket.getHistory())
+                .filteredOn(entry -> "resolutionDeadline".equals(entry.fieldName()))
+                .containsExactly(new TicketHistoryEntry(REOPENED, 1L, "resolutionDeadline",
+                        "2026-12-10T10:00:00Z", "2026-12-13T09:30:00Z", null));
+    }
+
     private static Ticket highTicket() {
         Ticket ticket = newTicket();
         ticket.changePriority(Priority.HIGH, 9L, Role.MANAGER, at(CREATED));
