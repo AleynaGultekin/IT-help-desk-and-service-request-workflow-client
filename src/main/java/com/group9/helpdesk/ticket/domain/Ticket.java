@@ -161,6 +161,10 @@ public class Ticket {
 
     /** T6, SR-19: the assigned technician resumes work on an On Hold ticket. */
     public void resume(Long technicianId, Clock clock) {
+        if (!Objects.equals(technicianId, this.assigneeId)) {
+            throw new TransitionNotPermittedException(
+                    "Only the assigned technician can resume this ticket.");
+        }
         requireStatus(Status.ON_HOLD, "Only an On Hold ticket can be resumed");
         changeStatus(Status.IN_PROGRESS, technicianId, null, clock.instant());
     }
