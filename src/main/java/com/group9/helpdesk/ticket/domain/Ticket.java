@@ -157,6 +157,7 @@ public class Ticket {
 
     /** T6, SR-19: the assigned technician resumes work on an On Hold ticket. */
     public void resume(Long technicianId, Clock clock) {
+        requireStatus(Status.ON_HOLD, "Only an On Hold ticket can be resumed");
         changeStatus(Status.IN_PROGRESS, technicianId, null, clock.instant());
     }
 
