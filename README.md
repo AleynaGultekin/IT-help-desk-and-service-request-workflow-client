@@ -82,6 +82,8 @@ docker compose down        # keeps the data
 docker compose down -v     # also deletes the data volume
 ```
 
+> **After pulling HD-120 (Flyway V4, `requester_id NOT NULL`):** if the application does not start because V4 fails, your local volume still has tickets from before HD-101 without a requester. Run `docker compose down -v` once (this deletes only local test data).
+
 ## Running tests
 ```bash
 ./mvnw -B verify
