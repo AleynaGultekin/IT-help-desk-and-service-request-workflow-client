@@ -54,4 +54,16 @@ class TicketPriorityTest {
         assertThat(ticket.getPriority()).isNull();
         assertThat(ticket.getHistory()).isEmpty();
     }
+
+    @Test
+    void requesterCannotChangeThePriority() {
+        // Given: the requester who owns the ticket
+        Ticket ticket = newTicket();
+
+        // When / Then: 403 and nothing changes (SR-5)
+        assertThatThrownBy(() -> ticket.changePriority(Priority.HIGH, 1L, Role.REQUESTER, CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getPriority()).isNull();
+        assertThat(ticket.getHistory()).isEmpty();
+    }
 }
