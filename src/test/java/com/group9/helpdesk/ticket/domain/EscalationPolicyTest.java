@@ -99,4 +99,16 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isTrue();
     }
+
+    @Test
+    void highTicketOnHoldIsNotEscalatedAfterResolutionDeadline() {
+        // Given: a High ticket created at 10:00, waiting for the requester when the resolution deadline passes
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.ON_HOLD, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
