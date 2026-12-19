@@ -26,4 +26,16 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isTrue();
     }
+
+    @Test
+    void unansweredMediumTicketIsNotEscalatedAfterFirstResponseDeadline() {
+        // Given: a Medium ticket created at 10:00 (deadline 18:00), nobody assigned it
+        EscalationPolicy policy = policyAt("2026-12-09T18:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForFirstResponse(Priority.MEDIUM, Status.NEW, CREATED_AT, null);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
