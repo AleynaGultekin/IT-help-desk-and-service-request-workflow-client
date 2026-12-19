@@ -16,14 +16,14 @@ public class TicketService {
         this.repository = repository;
     }
 
-    /** Stores a new ticket. Skeleton: not stored yet. */
+    /** Stores a new ticket. */
     public Ticket create(Ticket ticket) {
-        return ticket;
+        return repository.save(ticket);
     }
 
-    /** Loads a ticket by id. Skeleton: not implemented yet. */
+    /** Loads a ticket by id. */
     @Transactional(readOnly = true)
     public Ticket get(Long id) {
-        return null;
+        return repository.findById(id).orElse(null);
     }
 }
