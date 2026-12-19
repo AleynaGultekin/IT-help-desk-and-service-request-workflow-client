@@ -128,7 +128,10 @@ public class Ticket {
     }
 
     public void changePriority(Priority newPriority, Long userId, Role role, Clock clock) {
+        Priority previous = this.priority;
         this.priority = newPriority;
+        history.add(new TicketHistoryEntry(clock.instant(), userId, "priority",
+                previous == null ? null : previous.name(), newPriority.name(), null));
     }
 
     public void reopen(Long userId, Role role, String reason, Clock clock) {
