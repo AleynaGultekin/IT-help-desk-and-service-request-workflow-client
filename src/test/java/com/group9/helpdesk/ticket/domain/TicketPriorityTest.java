@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
@@ -77,5 +78,23 @@ class TicketPriorityTest {
                 .isInstanceOf(InvalidTicketInputException.class);
         assertThat(ticket.getPriority()).isNull();
         assertThat(ticket.getHistory()).isEmpty();
+    }
+
+    @Test
+    void priorityOfAClosedTicketCannotBeChanged() {
+        // Given: resolved at 09:00, auto-closed 7 days and 1 second later (T10, HD-116)
+        Ticket ticket = newTicket();
+        ticket.assign(2L, CLOCK);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the toner and cleaned the rollers.", "Hardware", CLOCK);
+        Clock later = Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1));
+        ticket.autoCloseIfDue(later);
+        var historyBefore = ticket.getHistory();
+
+        // When / Then: 409 and nothing changes (T13, T14)
+        assertThatThrownBy(() -> ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, later))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getPriority()).isNull();
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
     }
 }
