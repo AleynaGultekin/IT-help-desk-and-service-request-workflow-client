@@ -1,0 +1,54 @@
+package com.group9.helpdesk.ticket.domain;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** Put a ticket on hold and resume it, only the assignee (T5, T6, SR-19, HD-123). */
+class TicketHoldTest {
+
+    private static final Clock CLOCK =
+            Clock.fixed(Instant.parse("2026-12-19T09:00:00Z"), ZoneOffset.UTC);
+    private static final Long ASSIGNEE = 2L;
+    private static final String HOLD_REASON = "Waiting for the requester to send the error message";
+
+    @Test
+    void assigneePutsAnInProgressTicketOnHoldWithOneHistoryEntry() {
+        // Given: a ticket the assignee is working on
+        Ticket ticket = inProgressTicket();
+        int entriesBefore = ticket.getHistory().size();
+        Clock oneHourLater = Clock.offset(CLOCK, Duration.ofHours(1));
+
+        // When: the assignee puts it on hold one hour later
+        ticket.hold(ASSIGNEE, HOLD_REASON, oneHourLater);
+
+        // Then: it is On Hold, with one entry for who, why and when (SR-13)
+        assertThat(ticket.getStatus()).isEqualTo(Status.ON_HOLD);
+        assertThat(ticket.getHistory()).hasSize(entriesBefore + 1);
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                oneHourLater.instant(),
+                ASSIGNEE,
+                "status",
+                Status.IN_PROGRESS.name(),
+                Status.ON_HOLD.name(),
+                HOLD_REASON));
+    }
+
+    private Ticket inProgressTicket() {
+        Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware",
+                "test@example.com", 1L, CLOCK);
+        ticket.assign(ASSIGNEE, CLOCK);
+        ticket.start(ASSIGNEE);
+        return ticket;
+    }
+}
