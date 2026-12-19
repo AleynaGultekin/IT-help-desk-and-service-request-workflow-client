@@ -3,7 +3,7 @@
 > Owner: Sinem Tanrıver. Status: **draft for SRS v1.0**, updated as cards are finished.
 > Chain (project plan): Requirement → Jira card → test class / method → commit / PR → release tag.
 > Requirements: `docs/SRS.md` v1.0 (baseline). Stories HD-1 – HD-6 are capabilities C1 – C6 (SRS section 2.1).
-> Release tags: none yet – `v0.1` is planned for the end of week 2 (project plan), `v0.2` for week 4. The Tag column is filled when a tag is created.
+> Release tags: `v0.1` on `af63b82` (11 Dec 2026, HD-85, #50, `docs/releases/v0.1.md`); `v0.2` planned for 23 Dec.
 
 Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
@@ -49,6 +49,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-23 Escalated tickets on the dashboard, reassignment suggested (CR-1) | Dashboard card (Esra) | planned | – | – | – | ⏳ |
 | SR-24 Escalation ends at Resolved or manual removal (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
 | SR-25 New resolution deadline after reopen (CR-1) | Reopen transition (Sinem) + deadlines (Esra) | planned: reopen at time T → resolution deadline = T + resolution time; old deadline in history | – | – | – | ⏳ |
+| SR-26 Auto-close 7 days after the latest resolution (A2, T10) | HD-116 (TDD #7) | `TicketAutoCloseTest.resolvedTicketIsClosedOneSecondAfterSevenDaysWithASystemHistoryEntry`, `resolvedTicketStaysResolvedExactlySevenDaysAfterResolution` (boundary shared with SR-10), `reopenedTicketIsNotClosedEvenIfItsOldResolutionIsMoreThanSevenDaysAgo`, `ticketThatWasNeverResolvedIsNotClosed`, `sevenDaysCountFromTheLatestResolution` | `6cb2b74` / `f856cea`, `612fb54` / `f9dd6af`, `be15c52` / `0ffa722`, test `689ec41`, refactor `304c9e9` | #85 | – | 🟡 – domain rule; the nightly scheduler is the next card |
 
 ## 3. Non-functional requirements
 
