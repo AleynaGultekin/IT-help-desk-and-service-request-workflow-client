@@ -449,6 +449,27 @@ class TicketTest {
         assertThat(ticket.getReopenCount()).isEqualTo(1);
     }
 
+    @Test
+    void reopenRecordsOneHistoryEntryWithUserReasonAndClockTime() {
+        // Given: a resolved ticket owned by requester 1
+        Ticket ticket = resolvedTicket();
+        int entriesBefore = ticket.getHistory().size();
+        Clock reopenClock = Clock.offset(CLOCK, Duration.ofDays(2));
+
+        // When: the owner reopens it two days later with a reason
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", reopenClock);
+
+        // Then: one entry with who, what, why and when (SR-13, R8)
+        assertThat(ticket.getHistory()).hasSize(entriesBefore + 1);
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                reopenClock.instant(),
+                1L,
+                "status",
+                Status.RESOLVED.name(),
+                Status.ASSIGNED.name(),
+                "Printer is still not working"));
+    }
+
     private Ticket resolvedTicket() {
         Ticket ticket = newTicket();
         ticket.assign(2L, CLOCK);
