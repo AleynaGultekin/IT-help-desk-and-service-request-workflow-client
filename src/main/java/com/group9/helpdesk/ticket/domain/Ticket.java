@@ -151,7 +151,8 @@ public class Ticket {
 
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
     public boolean autoCloseIfDue(Clock clock) {
-        return false;
+        changeStatus(Status.CLOSED, null, AUTO_CLOSE_REASON, clock.instant());
+        return true;
     }
 
     private void requireStatus(Status expected, String message) {
