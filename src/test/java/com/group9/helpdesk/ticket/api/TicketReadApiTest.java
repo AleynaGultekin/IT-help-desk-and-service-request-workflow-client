@@ -8,6 +8,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.TicketNotFoundException;
 import com.group9.helpdesk.ticket.service.TicketService;
 import java.time.Clock;
@@ -97,5 +98,18 @@ class TicketReadApiTest {
                 .contentType(MediaType.APPLICATION_JSON).content(body))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .bodyJson().extractingPath("$.errors.title").isNotNull();
+    }
+
+    @Test
+    void createByUnknownUserGives403WithProblemDetail() {
+        // Given: the service refuses the ticket (no known requester)
+        given(ticketService.create(any(Ticket.class)))
+                .willThrow(new TransitionNotPermittedException("Only a known requester can create a ticket."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Only a known requester can create a ticket.");
     }
 }
