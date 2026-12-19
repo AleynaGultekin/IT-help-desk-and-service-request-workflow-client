@@ -8,10 +8,10 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 
-/** CR-1 part 2b: escalations recorded in the history (SR-21 – SR-24, D16). */
+/** CR-1 part 2b: escalations recorded in the history (SR-21 â SR-24, D16). */
 class TicketEscalationTest {
 
-    /** Created at 10:00 – High: first response 14:00, resolution next day 10:00. */
+    /** Created at 10:00 â High: first response 14:00, resolution next day 10:00. */
     private static final Clock CREATED = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
     private static final Long MANAGER_ID = 9L;
 
@@ -65,5 +65,42 @@ class TicketEscalationTest {
         // Then
         assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
                 Instant.parse("2026-12-10T10:00:01Z"), null, "escalation", null, "RESOLUTION", "HIGH"));
+    }
+
+    @Test
+    void mediumTicketIsNeverEscalated() {
+        // Given: a Medium ticket nobody assigned (first-response deadline 18:00)
+        Ticket ticket = Ticket.create("Mouse broken", "Mouse does not work", "Hardware", "test@example.com", 1L, CREATED);
+        ticket.changePriority(Priority.MEDIUM, MANAGER_ID, Role.MANAGER, CREATED);
+
+        // When
+        ticket.checkEscalation(at("2026-12-09T18:00:01Z"));
+
+        // Then (E1)
+        assertThat(ticket.isEscalated()).isFalse();
+    }
+
+    @Test
+    void ticketWithoutPriorityIsNotEscalated() {
+        // Given: no priority yet – counts as Medium (SR-14), and Medium is never escalated (E1)
+        Ticket ticket = Ticket.create("Mouse broken", "Mouse does not work", "Hardware", "test@example.com", 1L, CREATED);
+
+        // When
+        ticket.checkEscalation(at("2026-12-10T10:00:01Z"));
+
+        // Then
+        assertThat(ticket.isEscalated()).isFalse();
+    }
+
+    @Test
+    void highTicketIsNotEscalatedBeforeItsDeadline() {
+        // Given
+        Ticket ticket = highTicket();
+
+        // When: exactly at the first-response deadline (E9)
+        ticket.checkEscalation(at("2026-12-09T14:00:00Z"));
+
+        // Then
+        assertThat(ticket.isEscalated()).isFalse();
     }
 }
