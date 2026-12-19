@@ -102,11 +102,7 @@ public class Ticket {
     }
 
     public void resolve(Long technicianId, String note, String resolutionCategory, Clock clock) {
-        if (!Objects.equals(technicianId, this.assigneeId)) {
-            throw new TransitionNotPermittedException(
-                    "Only the assigned technician can resolve this ticket."
-            );
-        }
+        requireAssignee(technicianId, "Only the assigned technician can resolve this ticket.");
         requireStatus(Status.IN_PROGRESS, "Ticket must be in progress before resolving");
         if (note == null || note.strip().length() < MIN_RESOLUTION_NOTE_LENGTH) {
             throw new InvalidTicketInputException(
@@ -231,6 +227,20 @@ public class Ticket {
         return active;
     }
 
+    /** T5, SR-19: the assigned technician puts an In Progress ticket On Hold. */
+    public void hold(Long technicianId, String reason, Clock clock) {
+        requireAssignee(technicianId, "Only the assigned technician can put this ticket on hold.");
+        requireStatus(Status.IN_PROGRESS, "Only an In Progress ticket can be put on hold");
+        changeStatus(Status.ON_HOLD, technicianId, reason, clock.instant());
+    }
+
+    /** T6, SR-19: the assigned technician resumes work on an On Hold ticket. */
+    public void resume(Long technicianId, Clock clock) {
+        requireAssignee(technicianId, "Only the assigned technician can resume this ticket.");
+        requireStatus(Status.ON_HOLD, "Only an On Hold ticket can be resumed");
+        changeStatus(Status.IN_PROGRESS, technicianId, null, clock.instant());
+    }
+
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
     public boolean autoCloseIfDue(Clock clock) {
         Instant now = clock.instant();
@@ -239,6 +249,13 @@ public class Ticket {
         }
         changeStatus(Status.CLOSED, null, AUTO_CLOSE_REASON, now);
         return true;
+    }
+
+    /** SR-19: only the technician assigned to the ticket. */
+    private void requireAssignee(Long technicianId, String message) {
+        if (!Objects.equals(technicianId, this.assigneeId)) {
+            throw new TransitionNotPermittedException(message);
+        }
     }
 
     private void requireStatus(Status expected, String message) {
