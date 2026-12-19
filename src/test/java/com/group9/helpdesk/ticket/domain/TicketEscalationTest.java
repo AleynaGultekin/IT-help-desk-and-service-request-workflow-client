@@ -160,4 +160,20 @@ class TicketEscalationTest {
         // Then: the flag ends with the resolution (SR-24)
         assertThat(ticket.isEscalated()).isFalse();
     }
+
+    @Test
+    void oldEscalationDoesNotComeBackAfterAReopen() {
+        // Given: escalated at 14:00:01, then resolved at 16:00
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+        ticket.assign(2L, at("2026-12-09T14:30:00Z"));
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the toner and cleaned the rollers.", "Hardware", at("2026-12-09T16:00:00Z"));
+
+        // When: the requester reopens it the next day
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", at("2026-12-10T09:00:00Z"));
+
+        // Then: the escalation ended with the first resolution (D17, A9)
+        assertThat(ticket.isEscalated()).isFalse();
+    }
 }
