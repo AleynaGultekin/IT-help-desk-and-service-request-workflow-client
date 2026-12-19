@@ -17,6 +17,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -188,11 +190,30 @@ public class Ticket {
 
     /** SR-24: the manager removes the escalation flag with a reason (D16). */
     public void removeEscalation(Long userId, Role role, String reason, Clock clock) {
+        for (String type : activeEscalations()) {
+            record("escalation", type, "REMOVED", userId, reason, clock.instant());
+        }
     }
 
     /** SR-24: escalated until the flag is removed or the ticket is resolved. */
     public boolean isEscalated() {
-        return history.stream().anyMatch(entry -> "escalation".equals(entry.fieldName()));
+        return !activeEscalations().isEmpty();
+    }
+
+    /** Deadline types escalated and not removed yet, read from the history (D16). */
+    private Set<String> activeEscalations() {
+        Set<String> active = new HashSet<>();
+        for (TicketHistoryEntry entry : history) {
+            if (!"escalation".equals(entry.fieldName())) {
+                continue;
+            }
+            if ("REMOVED".equals(entry.newValue())) {
+                active.remove(entry.oldValue());
+            } else {
+                active.add(entry.newValue());
+            }
+        }
+        return active;
     }
 
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
