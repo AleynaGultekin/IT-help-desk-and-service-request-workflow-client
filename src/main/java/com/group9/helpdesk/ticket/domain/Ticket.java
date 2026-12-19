@@ -189,6 +189,16 @@ public class Ticket {
         return true;
     }
 
+    /** SR-15, SR-25: the resolution deadline of this ticket; SR-14: Medium while no priority is set. */
+    public Instant resolutionDeadline(DeadlineCalculator calculator) {
+        return calculator.resolutionDeadline(effectivePriority(), createdAt);
+    }
+
+    /** SR-14: a ticket without a priority is handled as Medium. */
+    private Priority effectivePriority() {
+        return priority == null ? Priority.MEDIUM : priority;
+    }
+
     /** SR-19: only the technician assigned to the ticket. */
     private void requireAssignee(Long technicianId, String message) {
         if (!Objects.equals(technicianId, this.assigneeId)) {
