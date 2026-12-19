@@ -81,6 +81,19 @@ class TicketHoldTest {
         assertThat(ticket.getHistory()).isEqualTo(historyBefore);
     }
 
+    @Test
+    void resumeIsRejectedUnlessTheTicketIsOnHold() {
+        // Given: a ticket the assignee is working on
+        Ticket ticket = inProgressTicket();
+        List<TicketHistoryEntry> historyBefore = ticket.getHistory();
+
+        // When / Then: it cannot be resumed, it is not On Hold (T6)
+        assertThatThrownBy(() -> ticket.resume(ASSIGNEE, CLOCK))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+    }
+
     private Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware",
                 "test@example.com", 1L, CLOCK);
