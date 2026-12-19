@@ -61,6 +61,34 @@ class TicketReopenDeadlineTest {
                         "2026-12-10T10:00:00Z", "2026-12-13T09:30:00Z", null));
     }
 
+    @Test
+    void priorityChangedAfterTheReopenCountsFromTheReopeningTime() {
+        // Given: a High ticket reopened on 12 Dec at 09:30
+        Ticket ticket = resolvedHighTicket();
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", at(REOPENED));
+
+        // When: the manager makes it Critical one hour later
+        ticket.changePriority(Priority.CRITICAL, 9L, Role.MANAGER, at(REOPENED.plus(Duration.ofHours(1))));
+
+        // Then: reopening time + 8 h, not creation time + 8 h (A10)
+        assertThat(ticket.resolutionDeadline(CALCULATOR)).isEqualTo(Instant.parse("2026-12-12T17:30:00Z"));
+    }
+
+    @Test
+    void secondReopenCountsFromTheLatestReopen() {
+        // Given: a High ticket reopened on 12 Dec, resolved again on 13 Dec at 08:00
+        Ticket ticket = resolvedHighTicket();
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", at(REOPENED));
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the printer power supply.", "Hardware", at(Instant.parse("2026-12-13T08:00:00Z")));
+
+        // When: the owner reopens it again on 14 Dec at 12:00
+        ticket.reopen(1L, Role.REQUESTER, "It stopped again", at(Instant.parse("2026-12-14T12:00:00Z")));
+
+        // Then: the deadline counts from the latest reopen (AC5)
+        assertThat(ticket.resolutionDeadline(CALCULATOR)).isEqualTo(Instant.parse("2026-12-15T12:00:00Z"));
+    }
+
     private static Ticket highTicket() {
         Ticket ticket = newTicket();
         ticket.changePriority(Priority.HIGH, 9L, Role.MANAGER, at(CREATED));
