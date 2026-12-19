@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
 import com.group9.helpdesk.ticket.domain.Ticket;
@@ -49,5 +50,13 @@ class TicketServiceTest {
         assertThat(service.get(created.getId()))
                 .usingRecursiveComparison()
                 .isEqualTo(created);
+    }
+
+    @Test
+    void unknownIdIsRejectedWithTicketNotFound() {
+        // Given: no ticket with id 999 in the database
+        // When / Then
+        assertThatThrownBy(() -> service.get(999L))
+                .isInstanceOf(TicketNotFoundException.class);
     }
 }
