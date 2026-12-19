@@ -131,6 +131,9 @@ public class Ticket {
         if (role != Role.MANAGER) {
             throw new TransitionNotPermittedException("Only managers can change ticket priority");
         }
+        if (newPriority == null) {
+            throw new InvalidTicketInputException("Priority is required");
+        }
         Priority previous = this.priority;
         this.priority = newPriority;
         history.add(new TicketHistoryEntry(clock.instant(), userId, "priority",
