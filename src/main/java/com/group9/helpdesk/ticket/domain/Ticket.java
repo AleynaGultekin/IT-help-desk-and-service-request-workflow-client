@@ -124,7 +124,27 @@ public class Ticket {
     private void changeStatus(Status target, Long userId, String reason, Instant at) {
         Status previous = this.status;
         this.status = target;
-        history.add(new TicketHistoryEntry(at, userId, "status", previous.name(), target.name(), reason));
+        record("status", previous.name(), target.name(), userId, reason, at);
+    }
+
+    /** One history entry for a changed field (SR-6, SR-13); also used by escalation later (D16). */
+    private void record(String field, String oldValue, String newValue, Long userId, String reason, Instant at) {
+        history.add(new TicketHistoryEntry(at, userId, field, oldValue, newValue, reason));
+    }
+
+    public void changePriority(Priority newPriority, Long userId, Role role, Clock clock) {
+        if (role != Role.MANAGER) {
+            throw new TransitionNotPermittedException("Only managers can change ticket priority");
+        }
+        if (newPriority == null) {
+            throw new InvalidTicketInputException("Priority is required");
+        }
+        if (status == Status.CLOSED || status == Status.CANCELLED) {
+            throw new InvalidTicketStateException("Priority cannot be changed for closed or cancelled tickets");
+        }
+        Priority previous = this.priority;
+        this.priority = newPriority;
+        record("priority", previous == null ? null : previous.name(), newPriority.name(), userId, null, clock.instant());
     }
 
     public void reopen(Long userId, Role role, String reason, Clock clock) {
