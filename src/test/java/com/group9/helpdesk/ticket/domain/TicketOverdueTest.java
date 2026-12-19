@@ -51,4 +51,18 @@ class TicketOverdueTest {
         // Then
         assertThat(overdue).isTrue();
     }
+
+    @Test
+    void ticketAnsweredOnTimeIsOverdueAfterTheResolutionDeadline() {
+        // Given: assigned and started at 10:30 (first response on time), still In Progress
+        Ticket ticket = highTicket();
+        ticket.assign(2L, at("2026-12-09T10:30:00Z"));
+        ticket.start(2L);
+
+        // When: one second after the resolution deadline (next day 10:00)
+        boolean overdue = ticket.isOverdue(at("2026-12-10T10:00:01Z"));
+
+        // Then
+        assertThat(overdue).isTrue();
+    }
 }
