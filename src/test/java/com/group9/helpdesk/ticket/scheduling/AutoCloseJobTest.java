@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.config.CronTask;
 import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.context.TestPropertySource;
 
@@ -92,13 +93,15 @@ class AutoCloseJobTest {
     @Test
     void jobIsScheduledByTheApplication() {
         // Given / When: the application context has started
-        List<String> tasks = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
+        List<String> cronExpressions = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
                 .flatMap(holder -> holder.getScheduledTasks().stream())
-                .map(task -> task.getTask().toString())
+                .map(task -> task.getTask())
+                .filter(task -> task instanceof CronTask)
+                .map(task -> ((CronTask) task).getExpression())
                 .toList();
 
-        // Then: the auto-close job is one of the scheduled tasks
-        assertThat(tasks).anyMatch(task -> task.contains("AutoCloseJob.closeDueTickets"));
+        // Then: a cron task runs every night at 02:00 (public API, no toString() text)
+        assertThat(cronExpressions).contains("0 0 2 * * *");
     }
 
     @Test
