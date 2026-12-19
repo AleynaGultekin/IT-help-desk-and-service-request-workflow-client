@@ -151,6 +151,7 @@ public class Ticket {
 
     /** T5, SR-19: the assigned technician puts an In Progress ticket On Hold. */
     public void hold(Long technicianId, String reason, Clock clock) {
+        requireStatus(Status.IN_PROGRESS, "Only an In Progress ticket can be put on hold");
         changeStatus(Status.ON_HOLD, technicianId, reason, clock.instant());
     }
 
