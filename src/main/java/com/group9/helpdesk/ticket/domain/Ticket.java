@@ -171,11 +171,15 @@ public class Ticket {
 
     /** CR-1, SR-21 – SR-24: records a missed deadline as an escalation entry in the history (D16). */
     public void checkEscalation(Clock clock) {
+        EscalationPolicy policy = new EscalationPolicy(new DeadlineCalculator(clock));
+        if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
+            record("escalation", null, "FIRST_RESPONSE", null, priority.name(), clock.instant());
+        }
     }
 
     /** SR-24: escalated until the flag is removed or the ticket is resolved. */
     public boolean isEscalated() {
-        return false;
+        return history.stream().anyMatch(entry -> "escalation".equals(entry.fieldName()));
     }
 
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
