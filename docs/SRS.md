@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.1.4 (baseline 1.0 + CR-1)\
+**Version:** 1.1.5 (baseline 1.0 + CR-1)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -208,7 +208,7 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-7 | The system shall allow only IT Unit Managers to assign or reassign tickets to users with the Technician role and shall set the ticket status to Assigned after a successful assignment. | UR-4 |
 | SR-8 | The system shall return HTTP 403 Forbidden when a user attempts a status transition without the required role or without the required relation to the ticket (a requester who is not the owner, a technician who is not the assignee). The system shall return HTTP 409 Conflict when a status transition is invalid for the ticket's current status, even if the user has the required role. In both cases, the ticket status shall remain unchanged. When the actor and the transition are allowed but a business rule fails, the system shall return HTTP 400 Bad Request for invalid input (a resolution note shorter than the minimum length) and HTTP 409 Conflict when the ticket's state or history does not allow it (reopen limit reached, 7-day reopen window passed); the status shall remain unchanged. | UR-4 |
 | SR-9 | The system shall reject any reopening attempt when a ticket has already been reopened twice, counting reopens by the requester and by the IT Unit Manager together. | UR-5 |
-| SR-10 | The system shall allow a resolved ticket to be reopened not later than 7 days after its resolution time, using the configured `Clock` as the time source. | UR-5 |
+| SR-10 | The system shall allow a resolved ticket to be reopened not later than 7 days after its latest resolution time, using the configured `Clock` as the time source. A new resolution after a reopen restarts the 7-day window (A7, confirmed by the client). | UR-5 |
 | SR-11 | The system shall classify a ticket as overdue if its first-response or resolution deadline has passed and the corresponding obligation has not been fulfilled by that deadline. A ticket shall not be classified as overdue at the exact deadline time or if the corresponding obligation was fulfilled on or before the deadline. Resolved and Closed tickets shall not be classified as overdue for resolution. | UR-6 |
 | SR-12 | The system shall allow IT Unit Managers and Technicians to view the dashboard, which shall display the total number and separate lists of open tickets and overdue tickets, with the deadlines of each ticket. For an IT Unit Manager the dashboard shall include all tickets; for a Technician it shall include only the tickets assigned to that Technician. | UR-6 |
 | SR-13 | The system shall require a non-empty reason for every reopening and shall record every reopening in the ticket history, including the user who reopened the ticket, the reason and the time obtained from the configured `Clock`. A reopen without a reason shall be rejected with HTTP 400 Bad Request. | UR-5 |
@@ -259,18 +259,19 @@ Each system requirement refines one user requirement. Times always come from the
 | A4 | Deadlines use calendar hours | D-6, DR-8 | Confirmed (review 1, F1) |
 | A5 | Deadlines do not pause during On Hold in v1 | D-7, DR-7 | Client wants a pause (review 2, G1) – handled as change request CR-2 after the v1.0 baseline |
 | A6 | Resolution note of at least 20 characters | P2, T7 | Confirmed (review 2, G2) |
-| A7 | The 7-day reopen window counts from the latest resolution | Specifications, scenario 2 | Yes – next client review |
+| A7 | The 7-day reopen window counts from the latest resolution | Specifications, scenario 2 | Confirmed by the client (17 Dec 2026, `docs/elicitation/a7-a10-answers-raw.md`): a new resolution restarts the window |
 | A8 | Escalation happens at most once per deadline type (first response, resolution); a manually removed flag is not set again for the same deadline | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec, follow-up F2) |
 | A9 | After a reopen, an earlier escalation does not come back; the reopened ticket gets a new resolution deadline from the reopening time (SR-25) | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec, follow-up F3) |
-| A10 | If the priority of a reopened ticket changes, the resolution deadline is recalculated from the reopening time with the new priority (SR-25 replaces the creation time as the start for resolution); the first-response deadline still counts from the creation time | CR-1, Esra's review of HD-95 | Team assumption – follows the client's F3 ("the original resolution deadline should no longer apply"); to confirm at the next client review |
+| A10 | If the priority of a reopened ticket changes, the resolution deadline is recalculated from the reopening time with the new priority (SR-25 replaces the creation time as the start for resolution); the first-response deadline still counts from the creation time | CR-1, Esra's review of HD-95 | Confirmed by the client (17 Dec 2026, `docs/elicitation/a7-a10-answers-raw.md`): from the latest reopening time with the current priority, not from the time of the priority change |
 
 ## 9. Open questions for the next client meeting
 
 All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and 2. The On Hold pause (review 2, G1) will be handled as change request CR-2. Still open for the next client review (team assumptions in brackets):
 
-1. Does the 7-day reopen window count from the latest resolution? (yes – A7)
-2. Can a technician resolve directly from On Hold? (no – back to In Progress first; decision table T8)
-3. Does reassigning an In Progress or On Hold ticket reset it to Assigned? (yes – decision table T15, T16)
+1. Can a technician resolve directly from On Hold? (no – back to In Progress first; decision table T8)
+2. Does reassigning an In Progress or On Hold ticket reset it to Assigned? (yes – decision table T15, T16)
+
+Answered on 17 Dec 2026: A7 (window from the latest resolution) and A10 (priority change after a reopen) – `docs/elicitation/a7-a10-answers-raw.md`.
 
 ## 10. Specifications, models and traceability
 
@@ -305,3 +306,4 @@ All questions from SRS v0.2 and v0.3 were answered in requirements reviews 1 and
 | 1.1.2 | 2026-12-17 | Client follow-up (F1 – F3): A8 confirmed; A9 decided – new SR-25 (new resolution deadline after reopen); SR-15 note on reopen. CR-2: both deadlines pause while On Hold (change log) | Sinem |
 | 1.1.3 | 2026-12-17 | Review by Esra (HD-95): header version; SR-14 note and A10 – priority change after a reopen recalculates the resolution deadline from the reopening time | Sinem |
 | 1.1.4 | 2026-12-17 | Scenario 3 revised for CR-1 (High ticket, escalation step, acceptance criteria AC3.1 – AC3.6 in `docs/specifications.md`); CR-3 (technician workload limit) proposed in the change log, waiting for the client – no requirement changed | Sinem |
+| 1.1.5 | 2026-12-17 | Client confirmed A7 and A10 in writing (`docs/elicitation/a7-a10-answers-raw.md`): SR-10 counts the window from the latest resolution; A10 confirmed; section 9 – two questions left (T8, T15/T16) | Sinem |
