@@ -200,6 +200,9 @@ public class Ticket {
 
     /** SR-24: escalated until the flag is removed or the ticket is resolved. */
     public boolean isEscalated() {
+        if (status == Status.RESOLVED || status == Status.CLOSED || status == Status.CANCELLED) {
+            return false;
+        }
         return !activeEscalations().isEmpty();
     }
 
