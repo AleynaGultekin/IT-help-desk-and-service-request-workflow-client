@@ -44,7 +44,7 @@ else !P.isWithinReopenWindow(latest resolvedAt, now) (SR-10, R4)
 else all checks pass
   note right of T
     status = ASSIGNED (same assignee), reopenCount + 1 (R5)
-    planned: history entry with user, reason, now (R8, HD-102)
+    history entry with user, reason, now (R8, HD-113)
     planned: new resolution deadline from now (R7, SR-25)
   end note
   T --> S : ok
@@ -59,7 +59,8 @@ note over C, P
   docs/specifications.md section 2 (403, 409 status, 400, 409 limit,
   409 window). The service only maps the exceptions to HTTP codes.
   Implemented: Ticket.reopen (HD-105), ReopenPolicy (HD-55, HD-89).
-  Planned: controller, service, repository, R7, R8.
+  Implemented since: R8 – history entry (HD-113, 19 Dec 2026).
+  Planned: controller, service, repository, R7.
 end note
 
 @enduml

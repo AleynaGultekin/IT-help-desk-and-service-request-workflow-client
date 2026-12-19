@@ -45,3 +45,11 @@
 | Success | history entry | history entry (R8) and new resolution deadline (R7, SR-25) marked as planned | not implemented yet |
 
 The old version is in `docs/uml/v1.0/seq-reopen-ticket.puml`.
+
+## Follow-up (19 Dec 2026, HD-113)
+
+| Element | Change | Why |
+|---|---|---|
+| `DeadlineCalculator.resolutionDeadline` | «planned» removed; parameter named `createdAt` as in the code | implemented in HD-107 (#76); for SR-25 the reopening time is passed as the start |
+| TicketHistoryEntry note | reopen entry is implemented | HD-113 (R8) |
+| `seq-reopen-ticket.puml` | history entry on success is no longer "planned" | HD-113 (R8) |
