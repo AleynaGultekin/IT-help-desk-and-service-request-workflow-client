@@ -121,7 +121,8 @@ public class Ticket {
         Priority effective = priority == null ? Priority.MEDIUM : priority;
         DeadlineCalculator calculator = new DeadlineCalculator(clock);
         return calculator.isResponseOverdue(effective, createdAt, firstRespondedAt)
-                || calculator.isResolutionOverdue(effective, createdAt);
+                || (status != Status.RESOLVED && status != Status.CLOSED
+                && calculator.isResolutionOverdue(effective, createdAt));
     }
 
     /** Sets the new status and records the change in the history (SR-13, HD-102). */
