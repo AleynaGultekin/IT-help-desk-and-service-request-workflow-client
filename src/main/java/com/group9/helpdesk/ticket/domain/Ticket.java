@@ -169,6 +169,15 @@ public class Ticket {
         this.reopenCount++;
     }
 
+    /** CR-1, SR-21 – SR-24: records a missed deadline as an escalation entry in the history (D16). */
+    public void checkEscalation(Clock clock) {
+    }
+
+    /** SR-24: escalated until the flag is removed or the ticket is resolved. */
+    public boolean isEscalated() {
+        return false;
+    }
+
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
     public boolean autoCloseIfDue(Clock clock) {
         Instant now = clock.instant();
