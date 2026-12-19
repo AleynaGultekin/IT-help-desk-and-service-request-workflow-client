@@ -1,0 +1,18 @@
+package com.group9.helpdesk.ticket.domain;
+
+import java.time.Instant;
+
+/** Decides whether a ticket must be escalated (CR-1, SR-21). */
+public class EscalationPolicy {
+
+    private final DeadlineCalculator calculator;
+
+    public EscalationPolicy(DeadlineCalculator calculator) {
+        this.calculator = calculator;
+    }
+
+    public boolean shouldEscalateForFirstResponse(Priority priority, Status status,
+                                                  Instant createdAt, Instant firstRespondedAt) {
+        return false;
+    }
+}
