@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /** SR-11, SR-14: when a ticket is overdue (base of the dashboard, D18). */
 class TicketOverdueTest {
 
-    /** Created at 10:00 – High: first response 14:00, resolution next day 10:00; Medium: 18:00 / 12 Dec 10:00. */
+    /** Created at 10:00 â High: first response 14:00, resolution next day 10:00; Medium: 18:00 / 12 Dec 10:00. */
     private static final Clock CREATED = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
     private static final Long MANAGER_ID = 9L;
 
@@ -35,6 +35,18 @@ class TicketOverdueTest {
 
         // When
         boolean overdue = ticket.isOverdue(at("2026-12-09T14:00:01Z"));
+
+        // Then
+        assertThat(overdue).isTrue();
+    }
+
+    @Test
+    void ticketWithoutPriorityUsesTheMediumDeadlines() {
+        // Given: no priority yet – deadlines as for Medium (SR-14): first response 18:00
+        Ticket ticket = newTicket();
+
+        // When
+        boolean overdue = ticket.isOverdue(at("2026-12-09T18:00:01Z"));
 
         // Then
         assertThat(overdue).isTrue();
