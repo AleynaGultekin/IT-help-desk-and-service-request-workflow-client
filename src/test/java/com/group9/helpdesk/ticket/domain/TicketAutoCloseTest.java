@@ -39,6 +39,22 @@ class TicketAutoCloseTest {
                 Ticket.AUTO_CLOSE_REASON));
     }
 
+    @Test
+    void resolvedTicketStaysResolvedExactlySevenDaysAfterResolution() {
+        // Given: a ticket resolved on 17 Dec at 09:00
+        Ticket ticket = resolvedTicket();
+        List<TicketHistoryEntry> historyBefore = ticket.getHistory();
+        Clock sevenDaysLater = Clock.offset(CLOCK, Duration.ofDays(7));
+
+        // When: the system checks it exactly 7 days later
+        boolean closed = ticket.autoCloseIfDue(sevenDaysLater);
+
+        // Then: it can still be reopened (SR-10), so it is not closed
+        assertThat(closed).isFalse();
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+    }
+
     private Ticket resolvedTicket() {
         Ticket ticket = new Ticket(
                 "Printer broken",
