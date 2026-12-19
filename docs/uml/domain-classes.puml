@@ -59,6 +59,7 @@ class Ticket {
     + start(technicianId: Long)
     + resolve(technicianId: Long, note: String, category: String, clock: Clock)
     + reopen(userId: Long, role: Role, reason: String, clock: Clock)
+    + autoCloseIfDue(clock: Clock): boolean
     + getHistory(): List<TicketHistoryEntry>
     + isEscalated(): boolean <<planned>>
 }

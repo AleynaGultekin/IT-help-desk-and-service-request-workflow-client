@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.1.5 (baseline 1.0 + CR-1)\
+**Version:** 1.1.6 (baseline 1.0 + CR-1)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -224,6 +224,7 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-23 | The dashboard shall list escalated tickets for the IT Unit Manager with ticket ID, priority, escalation reason and escalation time. For a Critical ticket that was escalated for its first-response deadline and then also misses its resolution deadline, the dashboard shall suggest reassignment; the system shall not reassign automatically. (CR-1, E5, E7) | UR-6 |
 | SR-24 | An escalation shall stay active until the ticket is resolved, also if the first response or resolution happens after the deadline. The IT Unit Manager shall be able to remove the escalation flag manually; the removal shall be recorded in the ticket history, and the ticket shall not be escalated again for a deadline that was already escalated (A8). (CR-1, E6) | UR-6 |
 | SR-25 | When a resolved ticket is reopened, the system shall set a new resolution deadline from the reopening time (time from the configured `Clock`) using the resolution time of the ticket's priority (SR-15). The previous resolution deadline shall be kept in the ticket history and shall no longer apply. A missed new resolution deadline counts as a different deadline for escalation (SR-21). (CR-1, F3) | UR-5, UR-6 |
+| SR-26 | The system shall close a Resolved ticket automatically when the current time from the configured `Clock` is strictly later than 7 days after its latest resolution time, and shall record the closing in the ticket history with no user (the system), the reason and that time. A ticket in any other status shall not be changed. At exactly 7 days the ticket stays Resolved and can still be reopened (SR-10); there is no moment when both are possible. (A2, T10) | UR-5, UR-8 |
 
 ### Non-functional requirements
 
@@ -307,3 +308,4 @@ Answered on 17 Dec 2026: A7 (window from the latest resolution) and A10 (priorit
 | 1.1.3 | 2026-12-17 | Review by Esra (HD-95): header version; SR-14 note and A10 – priority change after a reopen recalculates the resolution deadline from the reopening time | Sinem |
 | 1.1.4 | 2026-12-17 | Scenario 3 revised for CR-1 (High ticket, escalation step, acceptance criteria AC3.1 – AC3.6 in `docs/specifications.md`); CR-3 (technician workload limit) proposed in the change log, waiting for the client – no requirement changed | Sinem |
 | 1.1.5 | 2026-12-17 | Client confirmed A7 and A10 in writing (`docs/elicitation/a7-a10-answers-raw.md`): SR-10 counts the window from the latest resolution; A10 confirmed; section 9 – two questions left (T8, T15/T16) | Sinem |
+| 1.1.6 | 2026-12-19 | SR-26 added for auto-close (HD-116). No new rule: A2 (confirmed) and T10 were in the baseline, but no system requirement covered them, so the trace from T10 to a test was missing | Sinem |
