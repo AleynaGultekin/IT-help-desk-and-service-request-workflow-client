@@ -116,6 +116,11 @@ public class Ticket {
         changeStatus(Status.RESOLVED, technicianId, null, resolvedAt);
     }
 
+    /** SR-11, SR-14: a deadline has passed and its obligation was not fulfilled in time. */
+    public boolean isOverdue(Clock clock) {
+        return false;
+    }
+
     /** Sets the new status and records the change in the history (SR-13, HD-102). */
     private void changeStatus(Status target, Long userId, String reason, Instant at) {
         Status previous = this.status;
