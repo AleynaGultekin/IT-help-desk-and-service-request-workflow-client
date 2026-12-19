@@ -33,6 +33,10 @@ public class EscalationPolicy {
             return false;
         }
 
+        if (TERMINAL_STATUSES.contains(status)) {
+            return false;
+        }
+
         if (status == Status.ON_HOLD) {
             return false;
         }
