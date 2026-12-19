@@ -1,0 +1,53 @@
+package com.group9.helpdesk.ticket.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.group9.helpdesk.TestcontainersConfiguration;
+import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.persistence.TicketRepository;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
+
+/** TicketService against PostgreSQL in Testcontainers (HD-120). */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@TestPropertySource(locations = "classpath:demo-users-test.properties")
+class TicketServiceTest {
+
+    private static final Clock CLOCK =
+            Clock.fixed(Instant.parse("2026-12-19T09:00:00Z"), ZoneOffset.UTC);
+
+    @Autowired
+    TicketService service;
+
+    @Autowired
+    TicketRepository repository;
+
+    @AfterEach
+    void cleanUp() {
+        repository.deleteAll();
+    }
+
+    @Test
+    void createdTicketIsStoredAndLoadedById() {
+        // Given: a new ticket from requester 1
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+
+        // When: the service creates it
+        Ticket created = service.create(ticket);
+
+        // Then: it has an id and can be loaded again by that id
+        assertThat(created.getId()).isNotNull();
+        assertThat(service.get(created.getId()))
+                .usingRecursiveComparison()
+                .isEqualTo(created);
+    }
+}
