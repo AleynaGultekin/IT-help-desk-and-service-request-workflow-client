@@ -172,4 +172,17 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isTrue();
     }
+
+    @Test
+    void highTicketOnHoldIsNotEscalatedForALateFirstResponse() {
+        // Given: first response at 14:30 (deadline 14:00), the ticket is On Hold at 15:00 (SR-21, E8)
+        EscalationPolicy policy = policyAt("2026-12-09T15:00:00Z");
+        Instant firstRespondedAt = Instant.parse("2026-12-09T14:30:00Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForFirstResponse(Priority.HIGH, Status.ON_HOLD, CREATED_AT, firstRespondedAt);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
