@@ -66,6 +66,21 @@ class TicketHoldTest {
                 null));
     }
 
+    @Test
+    void holdIsRejectedUnlessTheTicketIsInProgress() {
+        // Given: a ticket that is assigned but not started yet
+        Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware",
+                "test@example.com", 1L, CLOCK);
+        ticket.assign(ASSIGNEE, CLOCK);
+        List<TicketHistoryEntry> historyBefore = ticket.getHistory();
+
+        // When / Then: the assignee cannot put it on hold (T5 starts only from In Progress)
+        assertThatThrownBy(() -> ticket.hold(ASSIGNEE, HOLD_REASON, CLOCK))
+                .isInstanceOf(InvalidTicketStateException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+    }
+
     private Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware",
                 "test@example.com", 1L, CLOCK);
