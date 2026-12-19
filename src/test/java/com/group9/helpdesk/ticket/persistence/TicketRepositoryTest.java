@@ -46,4 +46,22 @@ class TicketRepositoryTest {
         assertThat(id).isNotNull();
         assertThat(loaded).usingRecursiveComparison().isEqualTo(ticket);
     }
+
+    @Test
+    void historyOfAResolvedTicketIsLoadedFromTheDatabase() {
+        // Given: a resolved ticket with one history entry (HD-102)
+        Ticket ticket = Ticket.create("Printer on floor 2 is broken",
+                "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
+        ticket.assign(2L, CLOCK);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the toner and cleaned the rollers.", "Hardware", CLOCK);
+
+        // When: it is saved and loaded again
+        Long id = repository.saveAndFlush(ticket).getId();
+        Ticket loaded = repository.findById(id).orElseThrow();
+
+        // Then: the history comes back with the same entries in the same order
+        assertThat(loaded.getHistory()).isNotEmpty();
+        assertThat(loaded.getHistory()).containsExactlyElementsOf(ticket.getHistory());
+    }
 }
