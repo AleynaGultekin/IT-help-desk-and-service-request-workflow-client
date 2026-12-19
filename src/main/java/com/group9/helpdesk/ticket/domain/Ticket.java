@@ -127,6 +127,9 @@ public class Ticket {
         history.add(new TicketHistoryEntry(at, userId, "status", previous.name(), target.name(), reason));
     }
 
+    public void changePriority(Priority newPriority, Long userId, Role role, Clock clock) {
+    }
+
     public void reopen(Long userId, Role role, String reason, Clock clock) {
         boolean isOwner = requesterId != null && requesterId.equals(userId);
         if (role != Role.MANAGER && !isOwner) {
