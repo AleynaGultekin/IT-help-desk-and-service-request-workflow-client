@@ -55,6 +55,24 @@ class TicketAutoCloseTest {
         assertThat(ticket.getHistory()).isEqualTo(historyBefore);
     }
 
+    @Test
+    void reopenedTicketIsNotClosedEvenIfItsOldResolutionIsMoreThanSevenDaysAgo() {
+        // Given: resolved on 17 Dec, reopened on 19 Dec, so the technician works on it again
+        Ticket ticket = resolvedTicket();
+        ticket.reopen(1L, Role.REQUESTER, "Printer is still not working",
+                Clock.offset(CLOCK, Duration.ofDays(2)));
+        List<TicketHistoryEntry> historyBefore = ticket.getHistory();
+        Clock tenDaysLater = Clock.offset(CLOCK, Duration.ofDays(10));
+
+        // When: the system checks it 10 days after the old resolution
+        boolean closed = ticket.autoCloseIfDue(tenDaysLater);
+
+        // Then: only a Resolved ticket is auto-closed (SR-26)
+        assertThat(closed).isFalse();
+        assertThat(ticket.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+    }
+
     private Ticket resolvedTicket() {
         Ticket ticket = new Ticket(
                 "Printer broken",
