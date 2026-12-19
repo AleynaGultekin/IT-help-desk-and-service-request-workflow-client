@@ -145,4 +145,19 @@ class TicketEscalationTest {
                 .isInstanceOf(TransitionNotPermittedException.class);
         assertThat(ticket.isEscalated()).isTrue();
     }
+
+    @Test
+    void resolvedTicketIsNoLongerEscalated() {
+        // Given: escalated at 14:00:01, then assigned, started and resolved
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+        ticket.assign(2L, at("2026-12-09T14:30:00Z"));
+        ticket.start(2L);
+
+        // When
+        ticket.resolve(2L, "Replaced the toner and cleaned the rollers.", "Hardware", at("2026-12-09T16:00:00Z"));
+
+        // Then: the flag ends with the resolution (SR-24)
+        assertThat(ticket.isEscalated()).isFalse();
+    }
 }
