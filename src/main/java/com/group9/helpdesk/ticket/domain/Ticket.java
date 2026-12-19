@@ -172,7 +172,13 @@ public class Ticket {
             throw new InvalidTicketStateException(
                     "A ticket can only be reopened within 7 days after it was resolved.");
         }
-        changeStatus(Status.ASSIGNED, userId, reason, clock.instant());
+        Instant now = clock.instant();
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+        Instant start = resolutionStart();
+        String oldDeadline = start == null ? null : calculator.resolutionDeadline(effectivePriority(), start).toString();
+        record("resolutionDeadline", oldDeadline,
+                calculator.resolutionDeadline(effectivePriority(), now).toString(), userId, null, now);
+        changeStatus(Status.ASSIGNED, userId, reason, now);
         this.reopenCount++;
     }
 
@@ -258,6 +264,29 @@ public class Ticket {
         }
         changeStatus(Status.CLOSED, null, AUTO_CLOSE_REASON, now);
         return true;
+    }
+
+    /** SR-15, SR-25: the resolution deadline of this ticket; SR-14: Medium while no priority is set. */
+    public Instant resolutionDeadline(DeadlineCalculator calculator) {
+        return calculator.resolutionDeadline(effectivePriority(), resolutionStart());
+    }
+
+    /** SR-25: the resolution deadline starts at the latest reopen (from the history), otherwise at creation. */
+    private Instant resolutionStart() {
+        for (int i = history.size() - 1; i >= 0; i--) {
+            TicketHistoryEntry entry = history.get(i);
+            if ("status".equals(entry.fieldName())
+                    && Status.RESOLVED.name().equals(entry.oldValue())
+                    && Status.ASSIGNED.name().equals(entry.newValue())) {
+                return entry.changedAt();
+            }
+        }
+        return createdAt;
+    }
+
+    /** SR-14: a ticket without a priority is handled as Medium. */
+    private Priority effectivePriority() {
+        return priority == null ? Priority.MEDIUM : priority;
     }
 
     /** SR-19: only the technician assigned to the ticket. */
