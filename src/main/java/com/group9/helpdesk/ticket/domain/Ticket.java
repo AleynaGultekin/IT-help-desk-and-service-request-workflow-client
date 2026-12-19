@@ -128,6 +128,7 @@ public class Ticket {
     }
 
     public void changePriority(Priority newPriority, Long userId, Role role, Clock clock) {
+        this.priority = newPriority;
     }
 
     public void reopen(Long userId, Role role, String reason, Clock clock) {
