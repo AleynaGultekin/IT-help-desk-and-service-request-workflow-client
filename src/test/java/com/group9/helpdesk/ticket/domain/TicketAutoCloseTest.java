@@ -76,12 +76,13 @@ class TicketAutoCloseTest {
     @Test
     void ticketThatWasNeverResolvedIsNotClosed() {
         // Given: a new ticket, so there is no resolution time at all
-        Ticket ticket = new Ticket(
+        Ticket ticket = Ticket.create(
                 "Printer broken",
                 "Printer does not work",
                 "Hardware",
                 "test@example.com",
-                1L);
+                1L,
+                CLOCK);
 
         // When: the system checks it a long time later
         boolean closed = ticket.autoCloseIfDue(Clock.offset(CLOCK, Duration.ofDays(30)));
@@ -113,12 +114,13 @@ class TicketAutoCloseTest {
     }
 
     private Ticket resolvedTicket() {
-        Ticket ticket = new Ticket(
+        Ticket ticket = Ticket.create(
                 "Printer broken",
                 "Printer does not work",
                 "Hardware",
                 "test@example.com",
-                1L);
+                1L,
+                CLOCK);
         ticket.assign(2L, CLOCK);
         ticket.start(2L);
         ticket.resolve(2L, "Replaced the faulty network cable.", "Hardware", CLOCK);
