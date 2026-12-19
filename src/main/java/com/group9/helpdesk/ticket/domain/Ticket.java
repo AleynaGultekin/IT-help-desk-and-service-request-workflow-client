@@ -1,5 +1,18 @@
 package com.group9.helpdesk.ticket.domain;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -8,18 +21,30 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+@Entity
+@Table(name = "ticket")
 public class Ticket {
 
     private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
     private static final ReopenPolicy REOPEN_POLICY = new ReopenPolicy();
 
-    private final String title;
-    private final String description;
-    private final String category;
-    private final String contactInfo;
-    private final Long requesterId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    /** Optimistic locking: a save based on an outdated copy is rejected (SR-20, HD-111). */
+    @Version
+    private long version;
+
+    private String title;
+    private String description;
+    private String category;
+    private String contactInfo;
+    private Long requesterId;
+
+    @Enumerated(EnumType.STRING)
     private Status status;
+    @Enumerated(EnumType.STRING)
     private Priority priority;
     private Long assigneeId;
     private String resolutionNote;
@@ -28,7 +53,14 @@ public class Ticket {
     private Instant createdAt;
     private Instant firstRespondedAt;
     private Instant resolvedAt;
-    private final List<TicketHistoryEntry> history = new ArrayList<>();
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
+    @OrderColumn(name = "entry_index")
+    private List<TicketHistoryEntry> history = new ArrayList<>();
+
+    /** For JPA only. */
+    protected Ticket() {
+    }
 
     public Ticket(String title, String description, String category,
                   String contactInfo, Long requesterId) {
@@ -117,6 +149,14 @@ public class Ticket {
 
     private void requireStatus(Status expected, String message) {
         requireStatusIn(EnumSet.of(expected), message);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public long getVersion() {
+        return version;
     }
 
     public String getTitle() {
