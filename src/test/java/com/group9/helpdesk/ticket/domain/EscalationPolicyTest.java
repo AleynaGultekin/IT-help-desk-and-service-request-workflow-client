@@ -123,4 +123,16 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isFalse();
     }
+
+    @Test
+    void resolvedHighTicketIsNotEscalatedAfterResolutionDeadline() {
+        // Given: a High ticket created at 10:00 that was resolved before its resolution deadline (10:00 the next day)
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.RESOLVED, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
