@@ -1,13 +1,17 @@
 package com.group9.helpdesk.ticket.domain;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -44,8 +48,10 @@ public class Ticket {
     private Instant createdAt;
     private Instant firstRespondedAt;
     private Instant resolvedAt;
-    @Transient // stored from HD-111 cycle 2
-    private final List<TicketHistoryEntry> history = new ArrayList<>();
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "ticket_history", joinColumns = @JoinColumn(name = "ticket_id"))
+    @OrderColumn(name = "entry_index")
+    private List<TicketHistoryEntry> history = new ArrayList<>();
 
     /** For JPA only. */
     protected Ticket() {
