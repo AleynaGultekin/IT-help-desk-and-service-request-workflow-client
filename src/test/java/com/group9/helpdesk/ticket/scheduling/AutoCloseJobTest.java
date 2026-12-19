@@ -63,6 +63,27 @@ class AutoCloseJobTest {
                 Ticket.AUTO_CLOSE_REASON));
     }
 
+    @Test
+    void jobClosesOnlyTheTicketsWhoseWindowIsOver() {
+        // Given: resolved on 17 Dec (window over), resolved on 22 Dec (window open), and one In Progress
+        Long old = repository.saveAndFlush(resolvedTicket(CLOCK)).getId();
+        Long recent = repository.saveAndFlush(resolvedTicket(Clock.offset(CLOCK, Duration.ofDays(5)))).getId();
+        Ticket working = Ticket.create("Laptop does not start",
+                "The power LED stays off.", "Hardware", "ext. 5678", 1L, CLOCK);
+        working.assign(2L, CLOCK);
+        working.start(2L);
+        Long inProgress = repository.saveAndFlush(working).getId();
+
+        // When: the job runs on 24 Dec at 09:00:01
+        int closed = new AutoCloseJob(repository, Clock.offset(CLOCK, Duration.ofDays(7).plusSeconds(1))).closeDueTickets();
+
+        // Then: only the old one is closed
+        assertThat(closed).isEqualTo(1);
+        assertThat(repository.findById(old).orElseThrow().getStatus()).isEqualTo(Status.CLOSED);
+        assertThat(repository.findById(recent).orElseThrow().getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(repository.findById(inProgress).orElseThrow().getStatus()).isEqualTo(Status.IN_PROGRESS);
+    }
+
     private static Ticket resolvedTicket(Clock resolvedAt) {
         Ticket ticket = Ticket.create("Printer on floor 2 is broken",
                 "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
