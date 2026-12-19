@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.service.TicketNotFoundException;
 import com.group9.helpdesk.ticket.service.TicketService;
 import java.time.Clock;
 import java.time.ZoneOffset;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -45,5 +47,16 @@ class TicketReadApiTest {
         assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("requester", "test-requester")))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void unknownIdGives404WithProblemDetail() {
+        // Given: no ticket 999
+        given(ticketService.get(999L)).willThrow(new TicketNotFoundException(999L));
+
+        // When / Then
+        assertThat(mvc.get().uri("/api/tickets/999").with(httpBasic("requester", "test-requester")))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Ticket 999 not found.");
     }
 }
