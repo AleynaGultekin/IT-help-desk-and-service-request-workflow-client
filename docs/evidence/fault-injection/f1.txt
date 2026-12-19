@@ -1,0 +1,9 @@
+# F1: `ReopenPolicy.canReopen`: `previousReopens < MAX_REOPENS` → `<=`
+# with the fault
+[ERROR] com.group9.helpdesk.ticket.domain.TicketTest.thirdReopenIsRejectedAndCountStaysTwo -- Time elapsed: 0.004 s <<< FAILURE!
+[ERROR] com.group9.helpdesk.ticket.domain.ReopenPolicyTest.canReopenOnlyBelowLimit(int, boolean)[3] -- Time elapsed: 0.005 s <<< FAILURE!
+[ERROR] Tests run: 108, Failures: 2, Errors: 0, Skipped: 0
+[ERROR] BUILD FAILURE
+# after restore
+[INFO] Tests run: 108, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
