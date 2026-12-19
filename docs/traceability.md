@@ -43,7 +43,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | SR-17 Cancel only while New, with reason | to open | – | – | – | – | ⏳ |
 | SR-18 Manager force close with reason | to open | – | – | – | – | ⏳ |
 | SR-19 Only the assignee starts / holds / resumes / resolves | HD-70 (T4 start, supporting cycle), HD-64 (T7 by another technician → 403, TDD #1) | `TicketTest.assignedTechnicianStartsWorkAndStatusChangesToInProgress` (happy path), `differentTechnicianCannotResolveTicketAndStatusRemainsInProgress` (403 on resolve) | `8b6b775` / `8d5f618` (HD-70), `cfd1a4d` / `02a332b` (HD-64) | #35, #39 | – | 🟡 – resolve covered; start / hold / resume by another technician not tested yet |
-| SR-20 Concurrent updates → second gets 409 | Optimistic locking card (Aleyna, CR-3 concurrency test in week 4) | planned: two managers assign at once (scenario 3) | – | – | – | ⏳ |
+| SR-20 Concurrent updates → second gets 409 | HD-111 (persistence, `@Version`); HTTP 409 in the endpoint card | `TicketRepositoryTest.secondConcurrentChangeIsRejectedAndTheFirstOneIsKept` (second save of an outdated copy → `OptimisticLockingFailureException`, first assignment kept; PostgreSQL in Testcontainers) | `170514d` (Red), `4ec3829` (Green) | #78 | – | 🟡 – persistence level only; 409 (ProblemDetail) and the two-managers API test (scenario 3) come with the endpoints |
 | SR-21 Escalate High/Critical strictly after a missed deadline (CR-1) | Escalation TDD cycle #6 (Esra) | planned: High/Critical escalated 1 s after the deadline, not at it; Medium/Low and On Hold not escalated | – | – | – | ⏳ |
 | SR-22 Escalation recorded in history (CR-1) | Escalation card (Esra) | planned | – | – | – | ⏳ |
 | SR-23 Escalated tickets on the dashboard, reassignment suggested (CR-1) | Dashboard card (Esra) | planned | – | – | – | ⏳ |
@@ -61,15 +61,15 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | NFR-4 Health UP within 60 s | HD-12 (Compose), HD-68 (Dockerfile); measurement week 3 (Esra) | Clean machine, README steps | – | ⏳ |
 | NFR-5 Create ≤ 1 s (p95) | with the ticket creation API | Testcontainers integration test | – | ⏳ |
 | NFR-6 List ≤ 1 s (p95) | to open | Testcontainers integration test | – | ⏳ |
-| NFR-7 BCrypt passwords | Security card (Aleyna, week 3) | Test on the stored hash | – | ⏳ |
-| NFR-8 401 without credentials | Security card (Aleyna, week 3) | Integration test | – | ⏳ |
+| NFR-7 BCrypt passwords | HD-93 (#60) | `DemoUsersTest.requesterLogsInWithHttpBasicAndCreatesTicket` (login checked against the hash from `DemoUsersConfig` – bcrypt via the delegating encoder, the default `{bcrypt}` prefix), `wrongPasswordIsUnauthorized` (401) | `c402c14` (Red), `21fd88d` (Green), guard `a16e711`, PR #60 | 🟡 – demo users only; no test checks the stored hash format; real users come later |
+| NFR-8 401 without credentials | HD-93 (#60) | `TicketSecurityTest.createTicketWithoutLoginIsUnauthorized`, `DemoUsersTest.wrongPasswordIsUnauthorized`; full context with Testcontainers: `HealthEndpointTest.infoEndpointNeedsLogin` | guard tests `55193fc`, `82cb5d1`, `a16e711`, PR #60 | ✅ |
 | NFR-9 Injectable Clock | HD-9 | `HelpdeskApplicationTests.contextLoadsAndProvidesUtcClock`; every time test uses `Clock.fixed` | `987d751`, PR #3 | ✅ |
 | NFR-10 80% domain coverage (JaCoCo) | JaCoCo card (Esra) | JaCoCo report in CI | – | ⏳ |
 
 ## 4. Summary (19 Dec 2026)
 
-- System requirements: 5 ✅, 6 🟡, 14 ⏳ of 25 (17 Dec 2026: SR-10 done in HD-89; SR-8 and SR-16 updated in HD-97; SR-21 – SR-25 added by CR-1; HD-105: SR-9 and SR-10 used by `Ticket.reopen`, SR-8 reopen 409. 19 Dec 2026: SR-13 ✅ with HD-113 (history, R8); SR-15 ✅ with HD-107 (resolution deadlines); SR-11 updated with HD-106).
-- Non-functional requirements: 1 ✅, 9 ⏳ of 10.
+- System requirements: 5 ✅, 7 🟡, 13 ⏳ of 25 (17 Dec 2026: SR-10 done in HD-89; SR-8 and SR-16 updated in HD-97; SR-21 – SR-25 added by CR-1; HD-105: SR-9 and SR-10 used by `Ticket.reopen`, SR-8 reopen 409. 19 Dec 2026: SR-20 🟡 with HD-111 (optimistic locking, #78); SR-13 ✅ with HD-113 (history, R8); SR-15 ✅ with HD-107 (resolution deadlines); SR-11 updated with HD-106).
+- Non-functional requirements: 2 ✅, 1 🟡, 7 ⏳ of 10 (19 Dec 2026: NFR-8 ✅ and NFR-7 🟡 after HD-93).
 - Cards still to open: SR-3, SR-4, priority (SR-5, SR-6, SR-14), cancel and force close (SR-17, SR-18), ticket list (NFR-6).
 
 ## 5. Merge titles with placeholders (team decision D15, 17 Dec 2026)
