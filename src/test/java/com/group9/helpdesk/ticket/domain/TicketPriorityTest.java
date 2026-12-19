@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -40,5 +41,17 @@ class TicketPriorityTest {
         // Then: one entry – who, which field, old value, new value (SR-6)
         assertThat(ticket.getHistory()).containsExactly(new TicketHistoryEntry(
                 Instant.parse("2026-12-17T09:00:00Z"), MANAGER_ID, "priority", null, "HIGH", null));
+    }
+
+    @Test
+    void technicianCannotChangeThePriority() {
+        // Given
+        Ticket ticket = newTicket();
+
+        // When / Then: 403 and nothing changes (SR-5)
+        assertThatThrownBy(() -> ticket.changePriority(Priority.HIGH, 2L, Role.TECHNICIAN, CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getPriority()).isNull();
+        assertThat(ticket.getHistory()).isEmpty();
     }
 }
