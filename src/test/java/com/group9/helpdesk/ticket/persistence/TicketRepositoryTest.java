@@ -36,8 +36,7 @@ class TicketRepositoryTest {
     @Test
     void savedTicketIsLoadedWithAllFields() {
         // Given: a new ticket, assigned to technician 2
-        Ticket ticket = Ticket.create("Printer on floor 2 is broken",
-                "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
+        Ticket ticket = newTicket();
         ticket.assign(2L, CLOCK);
 
         // When: it is saved and loaded again in a new transaction
@@ -52,8 +51,7 @@ class TicketRepositoryTest {
     @Test
     void historyOfAResolvedTicketIsLoadedFromTheDatabase() {
         // Given: a resolved ticket with one history entry (HD-102)
-        Ticket ticket = Ticket.create("Printer on floor 2 is broken",
-                "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
+        Ticket ticket = newTicket();
         ticket.assign(2L, CLOCK);
         ticket.start(2L);
         ticket.resolve(2L, "Replaced the toner and cleaned the rollers.", "Hardware", CLOCK);
@@ -70,8 +68,7 @@ class TicketRepositoryTest {
     @Test
     void secondConcurrentChangeIsRejectedAndTheFirstOneIsKept() {
         // Given: a saved new ticket, opened by two managers at the same time
-        Ticket ticket = Ticket.create("Printer on floor 2 is broken",
-                "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
+        Ticket ticket = newTicket();
         Long id = repository.saveAndFlush(ticket).getId();
         Ticket firstManagersCopy = repository.findById(id).orElseThrow();
         Ticket secondManagersCopy = repository.findById(id).orElseThrow();
@@ -85,5 +82,10 @@ class TicketRepositoryTest {
         assertThatThrownBy(() -> repository.saveAndFlush(secondManagersCopy))
                 .isInstanceOf(OptimisticLockingFailureException.class);
         assertThat(repository.findById(id).orElseThrow().getAssigneeId()).isEqualTo(2L);
+    }
+
+    private static Ticket newTicket() {
+        return Ticket.create("Printer on floor 2 is broken",
+                "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
     }
 }
