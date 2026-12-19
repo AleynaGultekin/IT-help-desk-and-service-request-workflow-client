@@ -58,6 +58,8 @@ class Ticket {
     + assign(technicianId: Long, clock: Clock)
     + start(technicianId: Long)
     + resolve(technicianId: Long, note: String, category: String, clock: Clock)
+    + hold(technicianId: Long, reason: String, clock: Clock)
+    + resume(technicianId: Long, clock: Clock)
     + reopen(userId: Long, role: Role, reason: String, clock: Clock)
     + autoCloseIfDue(clock: Clock): boolean
     + getHistory(): List<TicketHistoryEntry>

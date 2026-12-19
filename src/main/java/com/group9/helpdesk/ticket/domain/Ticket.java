@@ -17,6 +17,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -100,11 +102,7 @@ public class Ticket {
     }
 
     public void resolve(Long technicianId, String note, String resolutionCategory, Clock clock) {
-        if (!Objects.equals(technicianId, this.assigneeId)) {
-            throw new TransitionNotPermittedException(
-                    "Only the assigned technician can resolve this ticket."
-            );
-        }
+        requireAssignee(technicianId, "Only the assigned technician can resolve this ticket.");
         requireStatus(Status.IN_PROGRESS, "Ticket must be in progress before resolving");
         if (note == null || note.strip().length() < MIN_RESOLUTION_NOTE_LENGTH) {
             throw new InvalidTicketInputException(
@@ -165,8 +163,88 @@ public class Ticket {
             throw new InvalidTicketStateException(
                     "A ticket can only be reopened within 7 days after it was resolved.");
         }
-        changeStatus(Status.ASSIGNED, userId, reason, clock.instant());
+        Instant now = clock.instant();
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+        Instant start = resolutionStart();
+        String oldDeadline = start == null ? null : calculator.resolutionDeadline(effectivePriority(), start).toString();
+        record("resolutionDeadline", oldDeadline,
+                calculator.resolutionDeadline(effectivePriority(), now).toString(), userId, null, now);
+        changeStatus(Status.ASSIGNED, userId, reason, now);
         this.reopenCount++;
+    }
+
+    /** CR-1, SR-21 – SR-24: records a missed deadline as an escalation entry in the history (D16). */
+    public void checkEscalation(Clock clock) {
+        EscalationPolicy policy = new EscalationPolicy(new DeadlineCalculator(clock));
+        if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
+            escalateOnce("FIRST_RESPONSE", clock.instant());
+        }
+        if (policy.shouldEscalateForResolution(priority, status, createdAt)) {
+            escalateOnce("RESOLUTION", clock.instant());
+        }
+    }
+
+    /** A8: at most one escalation entry per deadline type, also after a removal (D16). */
+    private void escalateOnce(String deadlineType, Instant at) {
+        boolean alreadyEscalated = history.stream().anyMatch(entry ->
+                "escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue()));
+        if (!alreadyEscalated) {
+            record("escalation", null, deadlineType, null, priority.name(), at);
+        }
+    }
+
+    /** SR-24: the manager removes the escalation flag with a reason (D16). */
+    public void removeEscalation(Long userId, Role role, String reason, Clock clock) {
+        if (role != Role.MANAGER) {
+            throw new TransitionNotPermittedException("Only managers can remove escalation");
+        }
+        for (String type : activeEscalations()) {
+            record("escalation", type, "REMOVED", userId, reason, clock.instant());
+        }
+    }
+
+    /** SR-24: escalated until the flag is removed or the ticket is resolved. */
+    public boolean isEscalated() {
+        if (status == Status.RESOLVED || status == Status.CLOSED || status == Status.CANCELLED) {
+            return false;
+        }
+        return !activeEscalations().isEmpty();
+    }
+
+    /** Deadline types escalated and not removed yet, read from the history (D16). */
+    private Set<String> activeEscalations() {
+        Set<String> active = new HashSet<>();
+        for (TicketHistoryEntry entry : history) {
+            if ("status".equals(entry.fieldName())
+                    && "RESOLVED".equals(entry.oldValue())
+                    && "ASSIGNED".equals(entry.newValue())) {
+                active.clear();
+                continue;
+            }
+            if (!"escalation".equals(entry.fieldName())) {
+                continue;
+            }
+            if ("REMOVED".equals(entry.newValue())) {
+                active.remove(entry.oldValue());
+            } else {
+                active.add(entry.newValue());
+            }
+        }
+        return active;
+    }
+
+    /** T5, SR-19: the assigned technician puts an In Progress ticket On Hold. */
+    public void hold(Long technicianId, String reason, Clock clock) {
+        requireAssignee(technicianId, "Only the assigned technician can put this ticket on hold.");
+        requireStatus(Status.IN_PROGRESS, "Only an In Progress ticket can be put on hold");
+        changeStatus(Status.ON_HOLD, technicianId, reason, clock.instant());
+    }
+
+    /** T6, SR-19: the assigned technician resumes work on an On Hold ticket. */
+    public void resume(Long technicianId, Clock clock) {
+        requireAssignee(technicianId, "Only the assigned technician can resume this ticket.");
+        requireStatus(Status.ON_HOLD, "Only an On Hold ticket can be resumed");
+        changeStatus(Status.IN_PROGRESS, technicianId, null, clock.instant());
     }
 
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
@@ -177,6 +255,36 @@ public class Ticket {
         }
         changeStatus(Status.CLOSED, null, AUTO_CLOSE_REASON, now);
         return true;
+    }
+
+    /** SR-15, SR-25: the resolution deadline of this ticket; SR-14: Medium while no priority is set. */
+    public Instant resolutionDeadline(DeadlineCalculator calculator) {
+        return calculator.resolutionDeadline(effectivePriority(), resolutionStart());
+    }
+
+    /** SR-25: the resolution deadline starts at the latest reopen (from the history), otherwise at creation. */
+    private Instant resolutionStart() {
+        for (int i = history.size() - 1; i >= 0; i--) {
+            TicketHistoryEntry entry = history.get(i);
+            if ("status".equals(entry.fieldName())
+                    && Status.RESOLVED.name().equals(entry.oldValue())
+                    && Status.ASSIGNED.name().equals(entry.newValue())) {
+                return entry.changedAt();
+            }
+        }
+        return createdAt;
+    }
+
+    /** SR-14: a ticket without a priority is handled as Medium. */
+    private Priority effectivePriority() {
+        return priority == null ? Priority.MEDIUM : priority;
+    }
+
+    /** SR-19: only the technician assigned to the ticket. */
+    private void requireAssignee(Long technicianId, String message) {
+        if (!Objects.equals(technicianId, this.assigneeId)) {
+            throw new TransitionNotPermittedException(message);
+        }
     }
 
     private void requireStatus(Status expected, String message) {

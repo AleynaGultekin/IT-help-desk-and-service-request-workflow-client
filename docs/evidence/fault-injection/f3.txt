@@ -1,0 +1,12 @@
+# F3: @Version removed from Ticket
+# with the fault
+[ERROR] com.group9.helpdesk.ticket.scheduling.AutoCloseJobTest.ticketChangedByAnotherUserIsSkippedAndTheOtherTicketsAreStillClosed -- Time elapsed: 0.079 s <<< FAILURE!
+[ERROR] com.group9.helpdesk.ticket.persistence.TicketRepositoryTest.secondConcurrentChangeIsRejectedAndTheFirstOneIsKept -- Time elapsed: 0.028 s <<< FAILURE!
+[ERROR] com.group9.helpdesk.HealthEndpointTest.healthEndpointIsReachableWithoutLogin -- Time elapsed: 0.002 s <<< ERROR!
+[ERROR] com.group9.helpdesk.HealthEndpointTest.infoEndpointNeedsLogin -- Time elapsed: 0.001 s <<< ERROR!
+[ERROR] Tests run: 108, Failures: 2, Errors: 2, Skipped: 0
+[ERROR] BUILD FAILURE
+# after restore
+[INFO] Tests run: 108, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+# HealthEndpointTest run alone with the same fault: Tests run: 2, Failures: 0, Errors: 0 (side effect of the full run, not counted)
