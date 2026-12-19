@@ -156,6 +156,7 @@ public class Ticket {
 
     /** T6, SR-19: the assigned technician resumes work on an On Hold ticket. */
     public void resume(Long technicianId, Clock clock) {
+        changeStatus(Status.IN_PROGRESS, technicianId, null, clock.instant());
     }
 
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
