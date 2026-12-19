@@ -38,4 +38,17 @@ class TicketEscalationTest {
                 Instant.parse("2026-12-09T14:00:01Z"), null, "escalation", null, "FIRST_RESPONSE", "HIGH"));
         assertThat(ticket.isEscalated()).isTrue();
     }
+
+    @Test
+    void secondCheckDoesNotAddASecondEntryForTheSameDeadline() {
+        // Given: escalated for the first response at 14:00:01
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+
+        // When: the check runs again an hour later
+        ticket.checkEscalation(at("2026-12-09T15:00:00Z"));
+
+        // Then: still one escalation entry (A8: once per deadline type)
+        assertThat(ticket.getHistory()).filteredOn(entry -> "escalation".equals(entry.fieldName())).hasSize(1);
+    }
 }
