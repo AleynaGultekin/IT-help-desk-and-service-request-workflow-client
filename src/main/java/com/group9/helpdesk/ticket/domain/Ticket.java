@@ -124,7 +124,7 @@ public class Ticket {
         DeadlineCalculator calculator = new DeadlineCalculator(clock);
         return calculator.isResponseOverdue(effective, createdAt, firstRespondedAt)
                 || (status != Status.RESOLVED && status != Status.CLOSED
-                && calculator.isResolutionOverdue(effective, createdAt));
+                && clock.instant().isAfter(resolutionDeadline(calculator)));
     }
 
     /** Sets the new status and records the change in the history (SR-13, HD-102). */
