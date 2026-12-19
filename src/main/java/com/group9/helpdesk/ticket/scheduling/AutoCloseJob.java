@@ -4,8 +4,7 @@ import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -21,16 +20,22 @@ public class AutoCloseJob {
         this.clock = clock;
     }
 
-    /** Every night at 02:00 UTC; returns how many tickets were closed. */
+    /** Every night at 02:00 UTC; each ticket is saved on its own, returns how many were closed. */
     @Scheduled(cron = "${helpdesk.auto-close.cron:0 0 2 * * *}", zone = "UTC")
     public int closeDueTickets() {
-        List<Ticket> closed = new ArrayList<>();
+        int closed = 0;
         for (Ticket ticket : repository.findByStatus(Status.RESOLVED)) {
-            if (ticket.autoCloseIfDue(clock)) {
-                closed.add(ticket);
+            if (!ticket.autoCloseIfDue(clock)) {
+                continue;
+            }
+            try {
+                repository.save(ticket);
+                closed++;
+            } catch (OptimisticLockingFailureException changedMeanwhile) {
+                // Someone changed the ticket after it was loaded (@Version, HD-111):
+                // skip it, the next run looks at it again.
             }
         }
-        repository.saveAll(closed);
-        return closed.size();
+        return closed;
     }
 }
