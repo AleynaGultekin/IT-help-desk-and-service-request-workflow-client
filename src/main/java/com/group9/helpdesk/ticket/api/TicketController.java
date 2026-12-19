@@ -10,6 +10,8 @@ import java.time.Clock;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,14 +41,12 @@ public class TicketController {
                 clock
         ));
 
-        TicketResponse response = new TicketResponse(
-                ticket.getTitle(),
-                ticket.getStatus(),
-                ticket.getCreatedAt(),
-                ticket.getRequesterId()
-        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(TicketResponse.from(ticket));
+    }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @GetMapping("/{id}")
+    public TicketResponse get(@PathVariable Long id) {
+        return TicketResponse.from(ticketService.get(id));
     }
 
     /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */

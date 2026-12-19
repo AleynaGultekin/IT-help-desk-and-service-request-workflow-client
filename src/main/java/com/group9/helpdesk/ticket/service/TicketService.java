@@ -24,6 +24,6 @@ public class TicketService {
     /** Loads a ticket by id. */
     @Transactional(readOnly = true)
     public Ticket get(Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
     }
 }
