@@ -1,0 +1,42 @@
+package com.group9.helpdesk.ticket.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
+
+/** SR-11, SR-14: when a ticket is overdue (base of the dashboard, D18). */
+class TicketOverdueTest {
+
+    /** Created at 10:00 – High: first response 14:00, resolution next day 10:00; Medium: 18:00 / 12 Dec 10:00. */
+    private static final Clock CREATED = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
+    private static final Long MANAGER_ID = 9L;
+
+    private static Clock at(String instant) {
+        return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
+    }
+
+    private Ticket newTicket() {
+        return Ticket.create("Printer broken", "Printer does not work", "Hardware", "test@example.com", 1L, CREATED);
+    }
+
+    private Ticket highTicket() {
+        Ticket ticket = newTicket();
+        ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CREATED);
+        return ticket;
+    }
+
+    @Test
+    void unansweredHighTicketIsOverdueAfterTheFirstResponseDeadline() {
+        // Given: nobody assigned the High ticket
+        Ticket ticket = highTicket();
+
+        // When
+        boolean overdue = ticket.isOverdue(at("2026-12-09T14:00:01Z"));
+
+        // Then
+        assertThat(overdue).isTrue();
+    }
+}
