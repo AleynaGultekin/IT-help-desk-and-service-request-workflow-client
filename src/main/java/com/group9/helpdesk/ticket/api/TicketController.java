@@ -3,6 +3,7 @@ package com.group9.helpdesk.ticket.api;
 
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.service.TicketService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.Clock;
@@ -19,22 +20,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class TicketController {
 
     private final Clock clock;
+    private final TicketService ticketService;
 
-    public TicketController(Clock clock) {
+    public TicketController(Clock clock, TicketService ticketService) {
         this.clock = clock;
+        this.ticketService = ticketService;
     }
 
     @PostMapping
     public ResponseEntity<TicketResponse> create(@Valid @RequestBody CreateTicketRequest request,
                                                  Principal principal) {
-        Ticket ticket = Ticket.create(
+        Ticket ticket = ticketService.create(Ticket.create(
                 request.title(),
                 request.description(),
                 request.category(),
                 request.contactInfo(),
                 requesterIdOf(principal),
                 clock
-        );
+        ));
 
         TicketResponse response = new TicketResponse(
                 ticket.getTitle(),
