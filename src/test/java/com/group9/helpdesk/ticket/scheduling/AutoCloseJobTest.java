@@ -84,6 +84,18 @@ class AutoCloseJobTest {
         assertThat(repository.findById(inProgress).orElseThrow().getStatus()).isEqualTo(Status.IN_PROGRESS);
     }
 
+    @Test
+    void jobIsScheduledByTheApplication() {
+        // Given / When: the application context has started
+        List<String> tasks = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
+                .flatMap(holder -> holder.getScheduledTasks().stream())
+                .map(task -> task.getTask().toString())
+                .toList();
+
+        // Then: the auto-close job is one of the scheduled tasks
+        assertThat(tasks).anyMatch(task -> task.contains("AutoCloseJob.closeDueTickets"));
+    }
+
     private static Ticket resolvedTicket(Clock resolvedAt) {
         Ticket ticket = Ticket.create("Printer on floor 2 is broken",
                 "It shows error E5 and prints nothing.", "Hardware", "ext. 1234", 1L, CLOCK);
