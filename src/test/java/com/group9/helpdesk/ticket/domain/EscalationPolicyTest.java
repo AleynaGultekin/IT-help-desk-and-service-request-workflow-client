@@ -38,4 +38,16 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isFalse();
     }
+
+    @Test
+    void cancelledHighTicketIsNotEscalatedAfterFirstResponseDeadline() {
+        // Given: a High ticket created at 10:00 (deadline 14:00), cancelled before anyone assigned it
+        EscalationPolicy policy = policyAt("2026-12-09T14:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForFirstResponse(Priority.HIGH, Status.CANCELLED, CREATED_AT, null);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
