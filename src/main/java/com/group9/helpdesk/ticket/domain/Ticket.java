@@ -161,7 +161,13 @@ public class Ticket {
             throw new InvalidTicketStateException(
                     "A ticket can only be reopened within 7 days after it was resolved.");
         }
-        changeStatus(Status.ASSIGNED, userId, reason, clock.instant());
+        Instant now = clock.instant();
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+        Instant start = resolutionStart();
+        String oldDeadline = start == null ? null : calculator.resolutionDeadline(effectivePriority(), start).toString();
+        record("resolutionDeadline", oldDeadline,
+                calculator.resolutionDeadline(effectivePriority(), now).toString(), userId, null, now);
+        changeStatus(Status.ASSIGNED, userId, reason, now);
         this.reopenCount++;
     }
 
