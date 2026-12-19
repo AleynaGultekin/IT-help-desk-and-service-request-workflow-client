@@ -118,7 +118,7 @@ public class Ticket {
 
     /** SR-11, SR-14: a deadline has passed and its obligation was not fulfilled in time. */
     public boolean isOverdue(Clock clock) {
-        return false;
+        return new DeadlineCalculator(clock).isResponseOverdue(priority, createdAt, firstRespondedAt);
     }
 
     /** Sets the new status and records the change in the history (SR-13, HD-102). */
