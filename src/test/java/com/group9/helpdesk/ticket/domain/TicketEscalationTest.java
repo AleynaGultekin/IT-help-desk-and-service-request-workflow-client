@@ -51,4 +51,19 @@ class TicketEscalationTest {
         // Then: still one escalation entry (A8: once per deadline type)
         assertThat(ticket.getHistory()).filteredOn(entry -> "escalation".equals(entry.fieldName())).hasSize(1);
     }
+
+    @Test
+    void highTicketStillInProgressIsEscalatedForTheResolution() {
+        // Given: assigned and started at 10:30 (first response on time), still In Progress
+        Ticket ticket = highTicket();
+        ticket.assign(2L, at("2026-12-09T10:30:00Z"));
+        ticket.start(2L);
+
+        // When: the check runs one second after the resolution deadline (next day 10:00)
+        ticket.checkEscalation(at("2026-12-10T10:00:01Z"));
+
+        // Then
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                Instant.parse("2026-12-10T10:00:01Z"), null, "escalation", null, "RESOLUTION", "HIGH"));
+    }
 }
