@@ -470,6 +470,21 @@ class TicketTest {
                 "Printer is still not working"));
     }
 
+    @Test
+    void rejectedReopenLeavesTheHistoryUnchanged() {
+        // Given: a resolved ticket and its history
+        Ticket ticket = resolvedTicket();
+        var historyBefore = ticket.getHistory();
+
+        // When: the owner tries to reopen it without a reason
+        assertThatThrownBy(() -> ticket.reopen(1L, Role.REQUESTER, "   ", CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+
+        // Then: nothing was recorded
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+        assertThat(ticket.getStatus()).isEqualTo(Status.RESOLVED);
+    }
+
     private Ticket resolvedTicket() {
         Ticket ticket = newTicket();
         ticket.assign(2L, CLOCK);
