@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -58,5 +59,17 @@ class TicketServiceTest {
         // When / Then
         assertThatThrownBy(() -> service.get(999L))
                 .isInstanceOf(TicketNotFoundException.class);
+    }
+
+    @Test
+    void ticketWithoutRequesterIsRejected() {
+        // Given: a ticket from a user who is not in the demo table (requesterId null)
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", null, CLOCK);
+
+        // When / Then: fail closed - nothing is stored (HD-101 risk)
+        assertThatThrownBy(() -> service.create(ticket))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(repository.count()).isZero();
     }
 }
