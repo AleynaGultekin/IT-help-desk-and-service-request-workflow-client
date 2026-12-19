@@ -24,11 +24,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-/** GET /api/tickets/{id} and its error mapping, with the service mocked (HD-120). */
+/** Ticket API (create, read, error mapping), with the service mocked (HD-120). */
 @WebMvcTest(TicketController.class)
 @Import({SecurityConfig.class, DemoUsersConfig.class, FixedClockTestConfig.class})
 @TestPropertySource(locations = "classpath:demo-users-test.properties")
-class TicketReadApiTest {
+class TicketApiTest {
 
     private static final Clock CLOCK = Clock.fixed(FixedClockTestConfig.NOW, ZoneOffset.UTC);
 
