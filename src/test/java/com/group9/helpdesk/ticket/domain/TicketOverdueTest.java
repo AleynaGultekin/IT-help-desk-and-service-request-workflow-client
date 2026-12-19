@@ -80,4 +80,30 @@ class TicketOverdueTest {
         // Then: Resolved tickets are not overdue for resolution (SR-11)
         assertThat(overdue).isFalse();
     }
+
+    @Test
+    void ticketIsNotOverdueExactlyAtTheFirstResponseDeadline() {
+        // Given
+        Ticket ticket = highTicket();
+
+        // When: exactly 14:00:00 (E9)
+        boolean overdue = ticket.isOverdue(at("2026-12-09T14:00:00Z"));
+
+        // Then
+        assertThat(overdue).isFalse();
+    }
+
+    @Test
+    void ticketAnsweredOnTimeIsNotOverdueBeforeTheResolutionDeadline() {
+        // Given: assigned at 10:30, still In Progress
+        Ticket ticket = highTicket();
+        ticket.assign(2L, at("2026-12-09T10:30:00Z"));
+        ticket.start(2L);
+
+        // When: later the same day, before the resolution deadline (next day 10:00)
+        boolean overdue = ticket.isOverdue(at("2026-12-09T18:00:00Z"));
+
+        // Then
+        assertThat(overdue).isFalse();
+    }
 }
