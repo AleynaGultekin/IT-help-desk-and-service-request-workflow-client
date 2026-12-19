@@ -459,8 +459,8 @@ class TicketTest {
         // When: the owner reopens it two days later with a reason
         ticket.reopen(1L, Role.REQUESTER, "Printer is still not working", reopenClock);
 
-        // Then: one entry with who, what, why and when (SR-13, R8)
-        assertThat(ticket.getHistory()).hasSize(entriesBefore + 1);
+        // Then: the status entry with who, what, why and when is last (SR-13, R8); SR-25 adds the resolution deadline entry before it
+        assertThat(ticket.getHistory()).hasSize(entriesBefore + 2);
         assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
                 reopenClock.instant(),
                 1L,
