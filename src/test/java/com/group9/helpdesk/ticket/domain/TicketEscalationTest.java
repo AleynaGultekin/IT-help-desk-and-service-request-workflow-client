@@ -118,4 +118,18 @@ class TicketEscalationTest {
                 Instant.parse("2026-12-09T14:30:00Z"), MANAGER_ID, "escalation", "FIRST_RESPONSE", "REMOVED", "Technician is on the way"));
         assertThat(ticket.isEscalated()).isFalse();
     }
+
+    @Test
+    void removedEscalationIsNotAddedAgainForTheSameDeadline() {
+        // Given: escalated at 14:00:01, removed by the manager at 14:30
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+        ticket.removeEscalation(MANAGER_ID, Role.MANAGER, "Technician is on the way", at("2026-12-09T14:30:00Z"));
+
+        // When: the check runs again at 15:00
+        ticket.checkEscalation(at("2026-12-09T15:00:00Z"));
+
+        // Then: not escalated again for the first response (A8)
+        assertThat(ticket.isEscalated()).isFalse();
+    }
 }
