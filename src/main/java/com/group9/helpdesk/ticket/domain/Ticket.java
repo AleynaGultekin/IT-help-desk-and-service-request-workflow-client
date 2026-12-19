@@ -186,6 +186,10 @@ public class Ticket {
         }
     }
 
+    /** SR-24: the manager removes the escalation flag with a reason (D16). */
+    public void removeEscalation(Long userId, Role role, String reason, Clock clock) {
+    }
+
     /** SR-24: escalated until the flag is removed or the ticket is resolved. */
     public boolean isEscalated() {
         return history.stream().anyMatch(entry -> "escalation".equals(entry.fieldName()));
