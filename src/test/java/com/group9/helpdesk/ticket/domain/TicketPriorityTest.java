@@ -1,0 +1,31 @@
+package com.group9.helpdesk.ticket.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
+
+/** SR-5 (domain part) and SR-6: setting the priority of a ticket. */
+class TicketPriorityTest {
+
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-17T09:00:00Z"), ZoneOffset.UTC);
+    private static final Long MANAGER_ID = 9L;
+
+    private Ticket newTicket() {
+        return Ticket.create("Printer broken", "Printer does not work", "Hardware", "test@example.com", 1L, CLOCK);
+    }
+
+    @Test
+    void managerSetsThePriorityOfANewTicket() {
+        // Given
+        Ticket ticket = newTicket();
+
+        // When
+        ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CLOCK);
+
+        // Then
+        assertThat(ticket.getPriority()).isEqualTo(Priority.HIGH);
+    }
+}
