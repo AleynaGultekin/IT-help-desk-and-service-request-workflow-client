@@ -13,6 +13,6 @@ public class EscalationPolicy {
 
     public boolean shouldEscalateForFirstResponse(Priority priority, Status status,
                                                   Instant createdAt, Instant firstRespondedAt) {
-        return false;
+        return calculator.isResponseOverdue(priority, createdAt, firstRespondedAt);
     }
 }
