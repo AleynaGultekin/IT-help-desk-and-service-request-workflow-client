@@ -82,4 +82,20 @@ class TicketReadApiTest {
                 .hasStatus(HttpStatus.CREATED)
                 .headers().hasValue("Location", "/api/tickets/42");
     }
+
+    @Test
+    void titleLongerThan255CharactersIsRejectedWith400AndFieldName() {
+        // Given: the service would store anything it gets
+        given(ticketService.create(any(Ticket.class))).willAnswer(call -> call.getArgument(0));
+        String body = """
+                {"title": "%s", "description": "It does not turn on.",
+                 "category": "Hardware", "contactInfo": "ext. 2204"}
+                """.formatted("a".repeat(256));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.errors.title").isNotNull();
+    }
 }
