@@ -134,6 +134,9 @@ public class Ticket {
         if (newPriority == null) {
             throw new InvalidTicketInputException("Priority is required");
         }
+        if (status == Status.CLOSED || status == Status.CANCELLED) {
+            throw new InvalidTicketStateException("Priority cannot be changed for closed or cancelled tickets");
+        }
         Priority previous = this.priority;
         this.priority = newPriority;
         history.add(new TicketHistoryEntry(clock.instant(), userId, "priority",
