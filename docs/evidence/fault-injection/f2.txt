@@ -1,0 +1,11 @@
+# F2: `ReopenPolicy.isWithinReopenWindow`: `!now.isAfter(deadline)` → `now.isBefore(deadline)`
+# with the fault
+[ERROR] com.group9.helpdesk.ticket.scheduling.AutoCloseJobTest.ticketChangedByAnotherUserIsSkippedAndTheOtherTicketsAreStillClosed -- Time elapsed: 0.035 s <<< FAILURE!
+[ERROR] com.group9.helpdesk.ticket.domain.TicketTest.reopenExactlySevenDaysAfterResolutionIsAccepted -- Time elapsed: 0 s <<< ERROR!
+[ERROR] com.group9.helpdesk.ticket.domain.TicketAutoCloseTest.resolvedTicketStaysResolvedExactlySevenDaysAfterResolution -- Time elapsed: 0.002 s <<< FAILURE!
+[ERROR] com.group9.helpdesk.ticket.domain.ReopenPolicyTest.reopenIsAllowedOnlyWithinSevenDaysAfterResolution(Duration, boolean)[2] -- Time elapsed: 0.002 s <<< FAILURE!
+[ERROR] Tests run: 108, Failures: 3, Errors: 1, Skipped: 0
+[ERROR] BUILD FAILURE
+# after restore
+[INFO] Tests run: 108, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
