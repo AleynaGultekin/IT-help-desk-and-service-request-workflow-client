@@ -87,4 +87,16 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isFalse();
     }
+
+    @Test
+    void highTicketInProgressIsEscalatedOneSecondAfterResolutionDeadline() {
+        // Given: a High ticket created at 10:00 (resolution deadline 10:00 the next day), still In Progress
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.IN_PROGRESS, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isTrue();
+    }
 }
