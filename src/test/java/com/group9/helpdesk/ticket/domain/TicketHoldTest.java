@@ -109,6 +109,21 @@ class TicketHoldTest {
         assertThat(ticket.getHistory()).isEqualTo(historyBefore);
     }
 
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = 3L)
+    void onlyTheAssigneeCanResumeATicket(Long otherUser) {
+        // Given: a ticket the assignee (technician 2) has put on hold
+        Ticket ticket = onHoldTicket();
+        List<TicketHistoryEntry> historyBefore = ticket.getHistory();
+
+        // When / Then: another technician (or no user) cannot resume it (SR-19, 403)
+        assertThatThrownBy(() -> ticket.resume(otherUser, CLOCK))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.getStatus()).isEqualTo(Status.ON_HOLD);
+        assertThat(ticket.getHistory()).isEqualTo(historyBefore);
+    }
+
     private Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware",
                 "test@example.com", 1L, CLOCK);
