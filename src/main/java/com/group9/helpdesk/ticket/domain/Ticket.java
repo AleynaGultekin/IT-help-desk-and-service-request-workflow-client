@@ -151,6 +151,9 @@ public class Ticket {
 
     /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
     public boolean autoCloseIfDue(Clock clock) {
+        if (status != Status.RESOLVED) {
+            return false;
+        }
         if (REOPEN_POLICY.isWithinReopenWindow(resolvedAt, clock.instant())) {
             return false;
         }
