@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.service;
 
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,8 +17,11 @@ public class TicketService {
         this.repository = repository;
     }
 
-    /** Stores a new ticket. */
+    /** Stores a new ticket. A ticket without a known requester is rejected (fail closed, HD-101 risk). */
     public Ticket create(Ticket ticket) {
+        if (ticket.getRequesterId() == null) {
+            throw new TransitionNotPermittedException("Only a known requester can create a ticket.");
+        }
         return repository.save(ticket);
     }
 
