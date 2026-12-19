@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -131,5 +132,17 @@ class TicketEscalationTest {
 
         // Then: not escalated again for the first response (A8)
         assertThat(ticket.isEscalated()).isFalse();
+    }
+
+    @Test
+    void technicianCannotRemoveTheEscalation() {
+        // Given: escalated at 14:00:01
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+
+        // When / Then: 403 and the ticket stays escalated
+        assertThatThrownBy(() -> ticket.removeEscalation(2L, Role.TECHNICIAN, "I am on it", at("2026-12-09T14:30:00Z")))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        assertThat(ticket.isEscalated()).isTrue();
     }
 }
