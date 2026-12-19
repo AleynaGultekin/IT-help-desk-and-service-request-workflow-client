@@ -15,7 +15,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(TicketController.class)
-@Import(FixedClockTestConfig.class)
+@Import({FixedClockTestConfig.class, StubTicketServiceConfig.class})
 @WithMockUser
 class TicketControllerTest {
 

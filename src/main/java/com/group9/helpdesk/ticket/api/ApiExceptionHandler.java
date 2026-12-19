@@ -1,6 +1,8 @@
 
 package com.group9.helpdesk.ticket.api;
 
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
+import com.group9.helpdesk.ticket.service.TicketNotFoundException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,5 +32,19 @@ public class ApiExceptionHandler {
         problem.setProperty("errors", errors);
 
         return ResponseEntity.badRequest().body(problem);
+    }
+
+    /** Unknown ticket id → 404 (D1, HD-120). */
+    @ExceptionHandler(TicketNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleTicketNotFound(TicketNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    /** Missing role or relation to the ticket → 403 (D1, SR-8, HD-120). */
+    @ExceptionHandler(TransitionNotPermittedException.class)
+    public ResponseEntity<ProblemDetail> handleNotPermitted(TransitionNotPermittedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
     }
 }

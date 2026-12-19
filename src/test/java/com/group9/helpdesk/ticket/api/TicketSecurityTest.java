@@ -14,7 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @WebMvcTest(TicketController.class)
-@Import({SecurityConfig.class, FixedClockTestConfig.class})
+@Import({SecurityConfig.class, FixedClockTestConfig.class, StubTicketServiceConfig.class})
 class TicketSecurityTest {
 
     private static final String VALID_BODY = """

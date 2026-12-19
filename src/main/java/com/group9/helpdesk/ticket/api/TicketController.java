@@ -3,12 +3,15 @@ package com.group9.helpdesk.ticket.api;
 
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.service.TicketService;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.security.Principal;
 import java.time.Clock;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,31 +22,32 @@ import org.springframework.web.bind.annotation.RestController;
 public class TicketController {
 
     private final Clock clock;
+    private final TicketService ticketService;
 
-    public TicketController(Clock clock) {
+    public TicketController(Clock clock, TicketService ticketService) {
         this.clock = clock;
+        this.ticketService = ticketService;
     }
 
     @PostMapping
     public ResponseEntity<TicketResponse> create(@Valid @RequestBody CreateTicketRequest request,
                                                  Principal principal) {
-        Ticket ticket = Ticket.create(
+        Ticket ticket = ticketService.create(Ticket.create(
                 request.title(),
                 request.description(),
                 request.category(),
                 request.contactInfo(),
                 requesterIdOf(principal),
                 clock
-        );
+        ));
 
-        TicketResponse response = new TicketResponse(
-                ticket.getTitle(),
-                ticket.getStatus(),
-                ticket.getCreatedAt(),
-                ticket.getRequesterId()
-        );
+        return ResponseEntity.created(URI.create("/api/tickets/" + ticket.getId()))
+                .body(TicketResponse.from(ticket));
+    }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @GetMapping("/{id}")
+    public TicketResponse get(@PathVariable Long id) {
+        return TicketResponse.from(ticketService.get(id));
     }
 
     /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */
