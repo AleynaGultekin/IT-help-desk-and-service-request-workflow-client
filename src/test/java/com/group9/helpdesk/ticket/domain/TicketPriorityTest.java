@@ -66,4 +66,16 @@ class TicketPriorityTest {
         assertThat(ticket.getPriority()).isNull();
         assertThat(ticket.getHistory()).isEmpty();
     }
+
+    @Test
+    void priorityIsRequired() {
+        // Given
+        Ticket ticket = newTicket();
+
+        // When / Then: 400 and nothing changes
+        assertThatThrownBy(() -> ticket.changePriority(null, MANAGER_ID, Role.MANAGER, CLOCK))
+                .isInstanceOf(InvalidTicketInputException.class);
+        assertThat(ticket.getPriority()).isNull();
+        assertThat(ticket.getHistory()).isEmpty();
+    }
 }
