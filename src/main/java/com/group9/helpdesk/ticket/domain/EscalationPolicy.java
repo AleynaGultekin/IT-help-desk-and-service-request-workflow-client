@@ -29,6 +29,10 @@ public class EscalationPolicy {
     }
 
     public boolean shouldEscalateForResolution(Priority priority, Status status, Instant createdAt) {
+        if (status == Status.ON_HOLD) {
+            return false;
+        }
+
         return calculator.isResolutionOverdue(priority, createdAt);
     }
 }
