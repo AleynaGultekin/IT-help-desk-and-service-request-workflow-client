@@ -191,7 +191,20 @@ public class Ticket {
 
     /** SR-15, SR-25: the resolution deadline of this ticket; SR-14: Medium while no priority is set. */
     public Instant resolutionDeadline(DeadlineCalculator calculator) {
-        return calculator.resolutionDeadline(effectivePriority(), createdAt);
+        return calculator.resolutionDeadline(effectivePriority(), resolutionStart());
+    }
+
+    /** SR-25: the resolution deadline starts at the latest reopen (from the history), otherwise at creation. */
+    private Instant resolutionStart() {
+        for (int i = history.size() - 1; i >= 0; i--) {
+            TicketHistoryEntry entry = history.get(i);
+            if ("status".equals(entry.fieldName())
+                    && Status.RESOLVED.name().equals(entry.oldValue())
+                    && Status.ASSIGNED.name().equals(entry.newValue())) {
+                return entry.changedAt();
+            }
+        }
+        return createdAt;
     }
 
     /** SR-14: a ticket without a priority is handled as Medium. */
