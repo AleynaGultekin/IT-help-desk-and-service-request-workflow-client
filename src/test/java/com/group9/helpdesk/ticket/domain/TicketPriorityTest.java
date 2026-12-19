@@ -28,4 +28,17 @@ class TicketPriorityTest {
         // Then
         assertThat(ticket.getPriority()).isEqualTo(Priority.HIGH);
     }
+
+    @Test
+    void priorityChangeIsRecordedInTheHistory() {
+        // Given: a new ticket without a priority, the clock shows 09:00
+        Ticket ticket = newTicket();
+
+        // When
+        ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CLOCK);
+
+        // Then: one entry – who, which field, old value, new value (SR-6)
+        assertThat(ticket.getHistory()).containsExactly(new TicketHistoryEntry(
+                Instant.parse("2026-12-17T09:00:00Z"), MANAGER_ID, "priority", null, "HIGH", null));
+    }
 }
