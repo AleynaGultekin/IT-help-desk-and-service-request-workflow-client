@@ -44,11 +44,39 @@ class TicketHoldTest {
                 HOLD_REASON));
     }
 
+    @Test
+    void assigneeResumesAnOnHoldTicketWithOneHistoryEntry() {
+        // Given: a ticket the assignee has put on hold
+        Ticket ticket = onHoldTicket();
+        int entriesBefore = ticket.getHistory().size();
+        Clock nextDay = Clock.offset(CLOCK, Duration.ofDays(1));
+
+        // When: the assignee resumes it the next day
+        ticket.resume(ASSIGNEE, nextDay);
+
+        // Then: it is In Progress again, with one entry (SR-13)
+        assertThat(ticket.getStatus()).isEqualTo(Status.IN_PROGRESS);
+        assertThat(ticket.getHistory()).hasSize(entriesBefore + 1);
+        assertThat(ticket.getHistory()).last().isEqualTo(new TicketHistoryEntry(
+                nextDay.instant(),
+                ASSIGNEE,
+                "status",
+                Status.ON_HOLD.name(),
+                Status.IN_PROGRESS.name(),
+                null));
+    }
+
     private Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware",
                 "test@example.com", 1L, CLOCK);
         ticket.assign(ASSIGNEE, CLOCK);
         ticket.start(ASSIGNEE);
+        return ticket;
+    }
+
+    private Ticket onHoldTicket() {
+        Ticket ticket = inProgressTicket();
+        ticket.hold(ASSIGNEE, HOLD_REASON, CLOCK);
         return ticket;
     }
 }
