@@ -27,6 +27,8 @@ public class Ticket {
 
     private static final int MIN_RESOLUTION_NOTE_LENGTH = 20;
     private static final ReopenPolicy REOPEN_POLICY = new ReopenPolicy();
+    public static final String AUTO_CLOSE_REASON =
+            "Closed automatically: no action within 7 days after resolution.";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -145,6 +147,16 @@ public class Ticket {
         }
         changeStatus(Status.ASSIGNED, userId, reason, clock.instant());
         this.reopenCount++;
+    }
+
+    /** T10, SR-26: the system closes a Resolved ticket when the reopen window (SR-10) is over. */
+    public boolean autoCloseIfDue(Clock clock) {
+        Instant now = clock.instant();
+        if (status != Status.RESOLVED || REOPEN_POLICY.isWithinReopenWindow(resolvedAt, now)) {
+            return false;
+        }
+        changeStatus(Status.CLOSED, null, AUTO_CLOSE_REASON, now);
+        return true;
     }
 
     private void requireStatus(Status expected, String message) {

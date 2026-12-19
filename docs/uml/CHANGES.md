@@ -53,3 +53,4 @@ The old version is in `docs/uml/v1.0/seq-reopen-ticket.puml`.
 | `DeadlineCalculator.resolutionDeadline` | «planned» removed; parameter named `createdAt` as in the code | implemented in HD-107 (#76); for SR-25 the reopening time is passed as the start |
 | TicketHistoryEntry note | reopen entry is implemented | HD-113 (R8) |
 | `seq-reopen-ticket.puml` | history entry on success is no longer "planned" | HD-113 (R8) |
+| `Ticket.autoCloseIfDue(clock): boolean` | added (T10 in the state diagram was already there) | HD-116 (SR-26) |
