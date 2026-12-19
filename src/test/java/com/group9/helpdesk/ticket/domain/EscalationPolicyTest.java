@@ -1,0 +1,29 @@
+package com.group9.helpdesk.ticket.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
+
+class EscalationPolicyTest {
+    private static final Instant CREATED_AT = Instant.parse("2026-12-09T10:00:00Z");
+
+    private EscalationPolicy policyAt(String now) {
+        Clock clock = Clock.fixed(Instant.parse(now), ZoneOffset.UTC);
+        return new EscalationPolicy(new DeadlineCalculator(clock));
+    }
+
+    @Test
+    void unansweredHighTicketIsEscalatedOneSecondAfterFirstResponseDeadline() {
+        // Given: a High ticket created at 10:00 (deadline 14:00), nobody assigned it
+        EscalationPolicy policy = policyAt("2026-12-09T14:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForFirstResponse(Priority.HIGH, Status.NEW, CREATED_AT, null);
+
+        // Then
+        assertThat(escalate).isTrue();
+    }
+}
