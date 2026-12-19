@@ -29,6 +29,6 @@ public class EscalationPolicy {
     }
 
     public boolean shouldEscalateForResolution(Priority priority, Status status, Instant createdAt) {
-        return false;
+        return calculator.isResolutionOverdue(priority, createdAt);
     }
 }
