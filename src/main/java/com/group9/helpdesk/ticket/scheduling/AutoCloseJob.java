@@ -6,8 +6,11 @@ import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 /** Closes resolved tickets whose reopen window is over (T10, SR-26). */
+@Component
 public class AutoCloseJob {
 
     private final TicketRepository repository;
@@ -18,7 +21,8 @@ public class AutoCloseJob {
         this.clock = clock;
     }
 
-    /** Returns how many tickets were closed. */
+    /** Every night at 02:00 UTC; returns how many tickets were closed. */
+    @Scheduled(cron = "${helpdesk.auto-close.cron:0 0 2 * * *}", zone = "UTC")
     public int closeDueTickets() {
         List<Ticket> closed = new ArrayList<>();
         for (Ticket ticket : repository.findByStatus(Status.RESOLVED)) {
