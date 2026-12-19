@@ -172,8 +172,17 @@ public class Ticket {
     /** CR-1, SR-21 – SR-24: records a missed deadline as an escalation entry in the history (D16). */
     public void checkEscalation(Clock clock) {
         EscalationPolicy policy = new EscalationPolicy(new DeadlineCalculator(clock));
-        if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
+        if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)
+                && history.stream().noneMatch(entry ->
+                        "escalation".equals(entry.fieldName())
+                                && "FIRST_RESPONSE".equals(entry.newValue()))) {
             record("escalation", null, "FIRST_RESPONSE", null, priority.name(), clock.instant());
+        }
+        if (policy.shouldEscalateForResolution(priority, status, createdAt)
+                && history.stream().noneMatch(entry ->
+                        "escalation".equals(entry.fieldName())
+                                && "RESOLUTION".equals(entry.newValue()))) {
+            record("escalation", null, "RESOLUTION", null, priority.name(), clock.instant());
         }
     }
 
