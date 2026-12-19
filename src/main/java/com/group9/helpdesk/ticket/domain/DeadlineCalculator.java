@@ -33,6 +33,10 @@ public class DeadlineCalculator {
     public Instant resolutionDeadline(Priority priority, Instant createdAt) {
         return createdAt.plus(resolutionTime(priority));
     }
+
+    public boolean isResolutionOverdue(Priority priority, Instant createdAt) {
+        return clock.instant().isAfter(resolutionDeadline(priority, createdAt));
+    }
     
     private Duration responseTime(Priority priority) {
         return switch (priority) {
