@@ -87,4 +87,102 @@ class EscalationPolicyTest {
         // Then
         assertThat(escalate).isFalse();
     }
+
+    @Test
+    void highTicketInProgressIsEscalatedOneSecondAfterResolutionDeadline() {
+        // Given: a High ticket created at 10:00 (resolution deadline 10:00 the next day), still In Progress
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.IN_PROGRESS, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isTrue();
+    }
+
+    @Test
+    void highTicketOnHoldIsNotEscalatedAfterResolutionDeadline() {
+        // Given: a High ticket created at 10:00, waiting for the requester when the resolution deadline passes
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.ON_HOLD, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
+
+    @Test
+    void mediumTicketInProgressIsNotEscalatedAfterResolutionDeadline() {
+        // Given: a Medium ticket created at 10:00 (resolution deadline 12 Dec 10:00), still In Progress
+        EscalationPolicy policy = policyAt("2026-12-12T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.MEDIUM, Status.IN_PROGRESS, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
+
+    @Test
+    void resolvedHighTicketIsNotEscalatedAfterResolutionDeadline() {
+        // Given: a High ticket created at 10:00 that was resolved before its resolution deadline (10:00 the next day)
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.RESOLVED, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
+
+    @Test
+    void highTicketIsNotEscalatedExactlyAtResolutionDeadline() {
+        // Given: exactly 10:00:00 the next day (E9)
+        EscalationPolicy policy = policyAt("2026-12-10T10:00:00Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.HIGH, Status.IN_PROGRESS, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
+
+    @Test
+    void criticalTicketIsEscalatedOneSecondAfterResolutionDeadline() {
+        // Given: a Critical ticket created at 10:00 (resolution deadline 18:00)
+        EscalationPolicy policy = policyAt("2026-12-09T18:00:01Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForResolution(Priority.CRITICAL, Status.IN_PROGRESS, CREATED_AT);
+
+        // Then
+        assertThat(escalate).isTrue();
+    }
+
+    @Test
+    void lateFirstResponseDoesNotRemoveTheFirstResponseEscalation() {
+        // Given: a High ticket assigned only at 14:30 (deadline 14:00), now 15:00 (SR-24)
+        EscalationPolicy policy = policyAt("2026-12-09T15:00:00Z");
+        Instant firstRespondedAt = Instant.parse("2026-12-09T14:30:00Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForFirstResponse(Priority.HIGH, Status.ASSIGNED, CREATED_AT, firstRespondedAt);
+
+        // Then
+        assertThat(escalate).isTrue();
+    }
+
+    @Test
+    void highTicketOnHoldIsNotEscalatedForALateFirstResponse() {
+        // Given: first response at 14:30 (deadline 14:00), the ticket is On Hold at 15:00 (SR-21, E8)
+        EscalationPolicy policy = policyAt("2026-12-09T15:00:00Z");
+        Instant firstRespondedAt = Instant.parse("2026-12-09T14:30:00Z");
+
+        // When
+        boolean escalate = policy.shouldEscalateForFirstResponse(Priority.HIGH, Status.ON_HOLD, CREATED_AT, firstRespondedAt);
+
+        // Then
+        assertThat(escalate).isFalse();
+    }
 }
