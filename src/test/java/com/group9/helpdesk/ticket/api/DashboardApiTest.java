@@ -9,6 +9,7 @@ import com.group9.helpdesk.config.SecurityConfig;
 import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.Dashboard;
 import com.group9.helpdesk.ticket.service.DashboardService;
 import com.group9.helpdesk.ticket.service.DashboardTicket;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -60,5 +62,35 @@ class DashboardApiTest {
         assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("technician", "test-technician")))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.open[0].id").isEqualTo(2);
+    }
+    @Test
+    void requesterGets403WithAProblemDetail() {
+        // Given: the service rejects a requester (AC3, D1)
+        given(dashboardService.forUser(1L, Role.REQUESTER))
+                .willThrow(new TransitionNotPermittedException("Only managers and technicians can access the dashboard"));
+
+        // When / Then
+        assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("requester", "test-requester")))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Only managers and technicians can access the dashboard");
+    }
+
+    @Test
+    void callWithoutLoginGets401() {
+        // When / Then: nobody is logged in (AC4)
+        assertThat(mvc.get().uri("/api/dashboard"))
+                .hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void resolutionDeadlineIsShownAsAnIsoTime() {
+        // Given: ticket 1 with the Medium resolution deadline (AC5)
+        given(dashboardService.forUser(3L, Role.MANAGER))
+                .willReturn(new Dashboard(List.of(PRINTER), List.of(), List.of()));
+
+        // When / Then
+        assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("manager", "test-manager")))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.open[0].resolutionDeadline").isEqualTo("2026-12-12T10:00:00Z");
     }
 }
