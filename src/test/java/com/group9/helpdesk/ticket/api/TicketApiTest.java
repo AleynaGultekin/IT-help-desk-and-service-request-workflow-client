@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
@@ -180,5 +181,21 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .bodyJson().extractingPath("$.detail").isEqualTo("Technician id is required.");
+    }
+
+    @Test
+    void outdatedVersionGives409WithProblemDetail() {
+        // Given: someone else changed ticket 1 after the manager loaded it (SR-20)
+        given(ticketService.assign(1L, 3L, 0L)).willThrow(new OptimisticLockingFailureException(
+                "Ticket 1 was changed by someone else; reload it and try again."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 3, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.CONFLICT)
+                .bodyJson().extractingPath("$.detail")
+                .isEqualTo("Ticket 1 was changed by someone else; reload it and try again.");
     }
 }
