@@ -3,6 +3,7 @@ package com.group9.helpdesk.ticket.service;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
+import java.time.Clock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TicketService {
 
     private final TicketRepository repository;
+    private final Clock clock;
 
-    public TicketService(TicketRepository repository) {
+    public TicketService(TicketRepository repository, Clock clock) {
         this.repository = repository;
+        this.clock = clock;
     }
 
     /** Stores a new ticket. A ticket without a known requester is rejected (fail closed, HD-101 risk). */
@@ -33,6 +36,8 @@ public class TicketService {
 
     /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
     public Ticket assign(Long id, Long technicianId, long version) {
-        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        ticket.assign(technicianId, clock);
+        return repository.saveAndFlush(ticket);
     }
 }
