@@ -1,5 +1,7 @@
 package com.group9.helpdesk.ticket.service;
 
+import com.group9.helpdesk.ticket.domain.DeadlineCalculator;
+import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
@@ -32,13 +34,15 @@ public class DashboardService {
                         || Objects.equals(ticket.getAssigneeId(), userId))
                 .toList();
 
+        DeadlineCalculator calculator = new DeadlineCalculator(clock);
+
         List<DashboardTicket> open = visible.stream()
                 .map(ticket -> new DashboardTicket(
                         ticket.getId(),
                         ticket.getTitle(),
                         ticket.getStatus(),
-                        ticket.getPriority(),
-                        null))
+                        ticket.getPriority() == null ? Priority.MEDIUM : ticket.getPriority(),
+                        ticket.resolutionDeadline(calculator)))
                 .toList();
 
         List<DashboardTicket> overdue = visible.stream()
@@ -47,8 +51,8 @@ public class DashboardService {
                         ticket.getId(),
                         ticket.getTitle(),
                         ticket.getStatus(),
-                        ticket.getPriority(),
-                        null))
+                        ticket.getPriority() == null ? Priority.MEDIUM : ticket.getPriority(),
+                        ticket.resolutionDeadline(calculator)))
                 .toList();
 
         List<DashboardTicket> escalated = visible.stream()
@@ -57,11 +61,10 @@ public class DashboardService {
                         ticket.getId(),
                         ticket.getTitle(),
                         ticket.getStatus(),
-                        ticket.getPriority(),
-                        null))
+                        ticket.getPriority() == null ? Priority.MEDIUM : ticket.getPriority(),
+                        ticket.resolutionDeadline(calculator)))
                 .toList();
 
         return new Dashboard(open, overdue, escalated);
-
     }
 }
