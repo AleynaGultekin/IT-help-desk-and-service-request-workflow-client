@@ -12,6 +12,7 @@ import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
 import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
 import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
+import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.TicketNotFoundException;
@@ -256,5 +257,34 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.FORBIDDEN);
         verify(ticketService, never()).resolve(anyLong(), anyLong(), any(), any(), anyLong());
+    }
+
+    @Test
+    void requesterReopensWithAReason() {
+        // Given: ticket 1 is resolved, version 3
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.reopen(1L, 1L, Role.REQUESTER, "The projector still does not turn on.", 3L))
+                .willReturn(ticket);
+
+        // When / Then: the requester reopens it; user id and role come from the login
+        assertThat(mvc.post().uri("/api/tickets/1/reopen").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reason": "The projector still does not turn on.", "version": 3}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void technicianCannotReopenAndTheServiceIsNotCalled() {
+        // When / Then: only the requester or a manager may reopen (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/reopen").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reason": "The projector still does not turn on.", "version": 3}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).reopen(anyLong(), anyLong(), any(), any(), anyLong());
     }
 }

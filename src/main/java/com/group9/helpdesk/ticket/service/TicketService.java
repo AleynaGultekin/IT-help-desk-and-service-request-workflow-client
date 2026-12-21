@@ -1,5 +1,6 @@
 package com.group9.helpdesk.ticket.service;
 
+import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
@@ -57,6 +58,11 @@ public class TicketService {
         requireVersion(ticket, version);
         ticket.resolve(technicianId, note, resolutionCategory, clock);
         return repository.saveAndFlush(ticket);
+    }
+
+    /** The requester or a manager reopens a resolved ticket; the domain checks owner and limit (HD-121). */
+    public Ticket reopen(Long id, Long userId, Role role, String reason, long version) {
+        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
