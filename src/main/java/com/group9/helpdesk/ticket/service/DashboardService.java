@@ -51,6 +51,17 @@ public class DashboardService {
                         null))
                 .toList();
 
-        return new Dashboard(open, overdue, List.of());
+        List<DashboardTicket> escalated = visible.stream()
+                .filter(Ticket::isEscalated)
+                .map(ticket -> new DashboardTicket(
+                        ticket.getId(),
+                        ticket.getTitle(),
+                        ticket.getStatus(),
+                        ticket.getPriority(),
+                        null))
+                .toList();
+
+        return new Dashboard(open, overdue, escalated);
+
     }
 }
