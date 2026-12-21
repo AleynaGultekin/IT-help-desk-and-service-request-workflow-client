@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
+import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
@@ -102,5 +103,21 @@ class TicketServiceTest {
         Ticket loaded = service.get(created.getId());
         assertThat(loaded.getAssigneeId()).isEqualTo(2L);
         assertThat(loaded.getVersion()).isEqualTo(1L);
+    }
+
+    @Test
+    void startIsStoredAndIncrementsTheVersion() {
+        // Given: a ticket assigned to technician 2 (now version 1)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+
+        // When: technician 2 starts work with the version they saw
+        service.start(created.getId(), 2L, 1L);
+
+        // Then: the ticket is in progress and the version moved on
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.IN_PROGRESS);
+        assertThat(loaded.getVersion()).isEqualTo(2L);
     }
 }
