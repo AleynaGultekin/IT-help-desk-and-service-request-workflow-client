@@ -1,6 +1,7 @@
 
 package com.group9.helpdesk.ticket.api;
 
+import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.TicketNotFoundException;
 import java.util.HashMap;
@@ -46,5 +47,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ProblemDetail> handleNotPermitted(TransitionNotPermittedException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
+    }
+
+    /** Transition not allowed from the current status → 409 (D1, HD-121). */
+    @ExceptionHandler(InvalidTicketStateException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidState(InvalidTicketStateException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 }
