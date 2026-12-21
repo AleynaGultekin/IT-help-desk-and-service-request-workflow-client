@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.context.TestPropertySource;
 
 /** TicketService against PostgreSQL in Testcontainers (HD-120). */
@@ -83,6 +84,21 @@ class TicketServiceTest {
         service.assign(created.getId(), 2L, 0L);
 
         // Then: the assignment is in the database and the version moved on
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getAssigneeId()).isEqualTo(2L);
+        assertThat(loaded.getVersion()).isEqualTo(1L);
+    }
+
+    @Test
+    void secondManagerWithOutdatedVersionIsRejectedAndNothingChanges() {
+        // Given: two managers loaded the ticket in version 0; the first assigns technician 2
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+
+        // When / Then: the second manager still sends version 0 (SR-20, scenario 3)
+        assertThatThrownBy(() -> service.assign(created.getId(), 3L, 0L))
+                .isInstanceOf(OptimisticLockingFailureException.class);
         Ticket loaded = service.get(created.getId());
         assertThat(loaded.getAssigneeId()).isEqualTo(2L);
         assertThat(loaded.getVersion()).isEqualTo(1L);
