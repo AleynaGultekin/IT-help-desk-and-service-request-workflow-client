@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
@@ -63,6 +64,25 @@ class DashboardServiceTest {
         assertThat(dashboard.open())
                 .extracting(DashboardTicket::id)
                 .containsExactly(2L);
+    }
+
+    @Test
+    void overdueListHoldsOnlyTicketsThatAreOverdueAtTheTimeOfTheRequest() {
+        // Given: ticket 1 High (response deadline 14:00), ticket 2 without priority = Medium (18:00), both unanswered (AC3, SR-11, SR-14)
+        Ticket high = ticket(1L, "Network down in lab C-101");
+        high.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CLOCK);
+        Ticket medium = ticket(2L, "Printer is offline");
+        when(repository.findAll()).thenReturn(List.of(high, medium));
+        Clock requestTime = Clock.fixed(Instant.parse("2026-12-09T14:00:01Z"), ZoneOffset.UTC);
+        DashboardService serviceAtRequestTime = new DashboardService(repository, requestTime);
+
+        // When: the manager opens the dashboard at the request time
+        Dashboard dashboard = serviceAtRequestTime.forUser(MANAGER_ID, Role.MANAGER);
+
+        // Then: only ticket 1 is overdue
+        assertThat(dashboard.overdue())
+                .extracting(DashboardTicket::id)
+                .containsExactly(1L);
     }
 
     private Ticket ticket(Long id, String title) {
