@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
+import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
@@ -103,6 +104,20 @@ class DashboardServiceTest {
         assertThat(dashboard.escalated())
                 .extracting(DashboardTicket::id)
                 .containsExactly(1L);
+    }
+
+    @Test
+    void eachDashboardTicketShowsItsFieldsWithMediumPriorityWhenNoneIsSet() {
+        // Given: ticket 1 New, created at 10:00 without a priority (AC5, SR-14, SR-15)
+        Ticket printer = ticket(1L, "Printer is offline");
+        when(repository.findAll()).thenReturn(List.of(printer));
+
+        // When: the manager opens the dashboard
+        Dashboard dashboard = service.forUser(MANAGER_ID, Role.MANAGER);
+
+        // Then: the item shows id, title, status, Medium priority and the Medium resolution deadline
+        assertThat(dashboard.open()).containsExactly(new DashboardTicket(
+                1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z")));
     }
 
     private Ticket ticket(Long id, String title) {
