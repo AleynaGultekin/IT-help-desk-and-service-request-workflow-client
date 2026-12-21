@@ -284,7 +284,7 @@ public class Ticket {
     }
 
     /** SR-14: a ticket without a priority is handled as Medium. */
-    private Priority effectivePriority() {
+    public Priority effectivePriority() {
         return priority == null ? Priority.MEDIUM : priority;
     }
 
