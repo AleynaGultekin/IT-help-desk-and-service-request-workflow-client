@@ -53,7 +53,10 @@ public class TicketService {
 
     /** The assigned technician resolves with a note and a category (HD-121). */
     public Ticket resolve(Long id, Long technicianId, String note, String resolutionCategory, long version) {
-        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.resolve(technicianId, note, resolutionCategory, clock);
+        return repository.saveAndFlush(ticket);
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
