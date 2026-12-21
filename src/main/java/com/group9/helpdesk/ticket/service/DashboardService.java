@@ -2,6 +2,7 @@ package com.group9.helpdesk.ticket.service;
 
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
+import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.util.List;
@@ -23,12 +24,15 @@ public class DashboardService {
     }
 
     public Dashboard forUser(Long userId, Role role) {
-        List<DashboardTicket> open = repository.findAll().stream()
+        List<Ticket> visible = repository.findAll().stream()
                 .filter(ticket -> ticket.getStatus() != Status.RESOLVED
                         && ticket.getStatus() != Status.CLOSED
                         && ticket.getStatus() != Status.CANCELLED)
                 .filter(ticket -> role != Role.TECHNICIAN
                         || Objects.equals(ticket.getAssigneeId(), userId))
+                .toList();
+
+        List<DashboardTicket> open = visible.stream()
                 .map(ticket -> new DashboardTicket(
                         ticket.getId(),
                         ticket.getTitle(),
@@ -37,6 +41,16 @@ public class DashboardService {
                         null))
                 .toList();
 
-        return new Dashboard(open, List.of(), List.of());
+        List<DashboardTicket> overdue = visible.stream()
+                .filter(ticket -> ticket.isOverdue(clock))
+                .map(ticket -> new DashboardTicket(
+                        ticket.getId(),
+                        ticket.getTitle(),
+                        ticket.getStatus(),
+                        ticket.getPriority(),
+                        null))
+                .toList();
+
+        return new Dashboard(open, overdue, List.of());
     }
 }
