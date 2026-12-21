@@ -173,4 +173,21 @@ class TicketServiceTest {
         assertThat(loaded.getPriority()).isEqualTo(Priority.HIGH);
         assertThat(loaded.getVersion()).isEqualTo(1L);
     }
+
+    @Test
+    void holdIsStoredAndIncrementsTheVersion() {
+        // Given: a ticket in progress with technician 2 (now version 2)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+        service.start(created.getId(), 2L, 1L);
+
+        // When: technician 2 puts it on hold
+        service.hold(created.getId(), 2L, "Waiting for a spare part.", 2L);
+
+        // Then: the ticket is on hold and the version moved on
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.ON_HOLD);
+        assertThat(loaded.getVersion()).isEqualTo(3L);
+    }
 }
