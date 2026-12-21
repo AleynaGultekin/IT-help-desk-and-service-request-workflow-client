@@ -25,6 +25,23 @@ class TicketEscalationTest {
         ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CREATED);
         return ticket;
     }
+    @Test
+    void reopenedHighTicketIsNotEscalatedBeforeItsNewResolutionDeadline() {
+        // Given: a High ticket (resolution 24 h) resolved in time, reopened after its original deadline
+        Ticket ticket = Ticket.create("Projector broken", "Projector in B-204 does not turn on",
+                "Hardware", "ayse@example.com", 1L, CREATED);
+        ticket.changePriority(Priority.HIGH, 3L, Role.MANAGER, CREATED);
+        ticket.assign(2L, CREATED);
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the projector lamp in B-204", "Hardware", at("2026-12-09T12:00:00Z"));
+        ticket.reopen(1L, Role.REQUESTER, "The projector is still dark", at("2026-12-11T10:00:00Z"));
+
+        // When: the check runs after the original deadline (10 Dec 10:00), before the new one (12 Dec 10:00)
+        ticket.checkEscalation(at("2026-12-11T11:00:00Z"));
+
+        // Then: the new deadline from the reopen applies (SR-25), so no escalation yet
+        assertThat(ticket.isEscalated()).isFalse();
+    }
 
     @Test
     void unansweredHighTicketIsEscalatedForTheFirstResponse() {
