@@ -187,7 +187,7 @@ public class Ticket {
         if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
             escalateOnce("FIRST_RESPONSE", clock.instant());
         }
-        if (policy.shouldEscalateForResolution(priority, status, createdAt)) {
+        if (policy.shouldEscalateForResolution(priority, status, resolutionStart())) {
             escalateOnce("RESOLUTION", clock.instant());
         }
     }
