@@ -1,6 +1,7 @@
 package com.group9.helpdesk.ticket.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -8,6 +9,7 @@ import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -118,6 +120,16 @@ class DashboardServiceTest {
         // Then: the item shows id, title, status, Medium priority and the Medium resolution deadline
         assertThat(dashboard.open()).containsExactly(new DashboardTicket(
                 1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z")));
+    }
+
+    @Test
+    void requesterCannotOpenTheDashboard() {
+        // Given: one open ticket (AC6, SR-12)
+        when(repository.findAll()).thenReturn(List.of(ticket(1L, "Printer is offline")));
+
+        // When / Then: a requester is rejected
+        assertThatThrownBy(() -> service.forUser(REQUESTER_ID, Role.REQUESTER))
+                .isInstanceOf(TransitionNotPermittedException.class);
     }
 
     private Ticket ticket(Long id, String title) {
