@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
 import com.group9.helpdesk.ticket.domain.Status;
+import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
@@ -156,5 +157,20 @@ class TicketServiceTest {
         Ticket loaded = service.get(created.getId());
         assertThat(loaded.getReopenCount()).isEqualTo(1);
         assertThat(loaded.getVersion()).isEqualTo(4L);
+    }
+
+    @Test
+    void priorityChangeIsStoredAndIncrementsTheVersion() {
+        // Given: a new ticket in version 0
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        // When: manager 3 sets HIGH
+        service.changePriority(created.getId(), Priority.HIGH, 3L, Role.MANAGER, 0L);
+
+        // Then: the priority is stored and the version moved on
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getPriority()).isEqualTo(Priority.HIGH);
+        assertThat(loaded.getVersion()).isEqualTo(1L);
     }
 }
