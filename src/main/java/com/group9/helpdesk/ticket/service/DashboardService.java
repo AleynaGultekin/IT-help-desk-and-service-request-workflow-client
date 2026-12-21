@@ -1,15 +1,16 @@
 package com.group9.helpdesk.ticket.service;
 
 import com.group9.helpdesk.ticket.domain.DeadlineCalculator;
-import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class DashboardService {
+
+    private static final Set<Status> OPEN_STATUSES =
+            EnumSet.of(Status.NEW, Status.ASSIGNED, Status.IN_PROGRESS, Status.ON_HOLD);
 
     private final TicketRepository repository;
     private final Clock clock;
@@ -32,9 +36,7 @@ public class DashboardService {
         }
 
         List<Ticket> visible = repository.findAll().stream()
-                .filter(ticket -> ticket.getStatus() != Status.RESOLVED
-                        && ticket.getStatus() != Status.CLOSED
-                        && ticket.getStatus() != Status.CANCELLED)
+                .filter(ticket -> OPEN_STATUSES.contains(ticket.getStatus()))
                 .filter(ticket -> role != Role.TECHNICIAN
                         || Objects.equals(ticket.getAssigneeId(), userId))
                 .toList();
@@ -42,34 +44,28 @@ public class DashboardService {
         DeadlineCalculator calculator = new DeadlineCalculator(clock);
 
         List<DashboardTicket> open = visible.stream()
-                .map(ticket -> new DashboardTicket(
-                        ticket.getId(),
-                        ticket.getTitle(),
-                        ticket.getStatus(),
-                        ticket.getPriority() == null ? Priority.MEDIUM : ticket.getPriority(),
-                        ticket.resolutionDeadline(calculator)))
+                .map(ticket -> toDashboardTicket(ticket, calculator))
                 .toList();
 
         List<DashboardTicket> overdue = visible.stream()
                 .filter(ticket -> ticket.isOverdue(clock))
-                .map(ticket -> new DashboardTicket(
-                        ticket.getId(),
-                        ticket.getTitle(),
-                        ticket.getStatus(),
-                        ticket.getPriority() == null ? Priority.MEDIUM : ticket.getPriority(),
-                        ticket.resolutionDeadline(calculator)))
+                .map(ticket -> toDashboardTicket(ticket, calculator))
                 .toList();
 
         List<DashboardTicket> escalated = visible.stream()
                 .filter(Ticket::isEscalated)
-                .map(ticket -> new DashboardTicket(
-                        ticket.getId(),
-                        ticket.getTitle(),
-                        ticket.getStatus(),
-                        ticket.getPriority() == null ? Priority.MEDIUM : ticket.getPriority(),
-                        ticket.resolutionDeadline(calculator)))
+                .map(ticket -> toDashboardTicket(ticket, calculator))
                 .toList();
 
         return new Dashboard(open, overdue, escalated);
+    }
+
+    private DashboardTicket toDashboardTicket(Ticket ticket, DeadlineCalculator calculator) {
+        return new DashboardTicket(
+                ticket.getId(),
+                ticket.getTitle(),
+                ticket.getStatus(),
+                ticket.effectivePriority(),
+                ticket.resolutionDeadline(calculator));
     }
 }
