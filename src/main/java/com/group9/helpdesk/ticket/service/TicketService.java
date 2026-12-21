@@ -71,7 +71,10 @@ public class TicketService {
 
     /** Only a manager sets the priority; the domain checks the role again (HD-121). */
     public Ticket changePriority(Long id, Priority priority, Long userId, Role role, long version) {
-        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.changePriority(priority, userId, role, clock);
+        return repository.saveAndFlush(ticket);
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
