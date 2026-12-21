@@ -1,6 +1,7 @@
 
 package com.group9.helpdesk.ticket.api;
 
+import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
 import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.TicketNotFoundException;
@@ -54,5 +55,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ProblemDetail> handleInvalidState(InvalidTicketStateException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    /** Input the domain rejects (e.g. short resolution note) → 400 (D1, HD-121). */
+    @ExceptionHandler(InvalidTicketInputException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidInput(InvalidTicketInputException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        return ResponseEntity.badRequest().body(problem);
     }
 }
