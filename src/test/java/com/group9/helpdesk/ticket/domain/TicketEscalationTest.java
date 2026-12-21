@@ -211,4 +211,23 @@ class TicketEscalationTest {
         // Then: the escalation ended with the first resolution (D17, A9)
         assertThat(ticket.isEscalated()).isFalse();
     }
+
+    @Test
+    void lateFirstResponseEscalationDoesNotComeBackAfterAReopen() {
+        // Given: High ticket, first response missed (14:00) and escalated, assigned late, resolved, reopened
+        Ticket ticket = Ticket.create("Projector broken", "Projector in B-204 does not turn on",
+                "Hardware", "ayse@example.com", 1L, at("2026-12-09T10:00:00Z"));
+        ticket.changePriority(Priority.HIGH, 3L, Role.MANAGER, at("2026-12-09T10:00:00Z"));
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+        ticket.assign(2L, at("2026-12-09T15:00:00Z"));
+        ticket.start(2L);
+        ticket.resolve(2L, "Replaced the projector lamp in B-204", "Hardware", at("2026-12-09T16:00:00Z"));
+        ticket.reopen(1L, Role.REQUESTER, "The projector is still dark", at("2026-12-10T09:00:00Z"));
+
+        // When: the check runs right after the reopen, long before the new resolution deadline
+        ticket.checkEscalation(at("2026-12-10T09:00:01Z"));
+
+        // Then: the old first-response escalation does not come back (A9)
+        assertThat(ticket.isEscalated()).isFalse();
+    }
 }
