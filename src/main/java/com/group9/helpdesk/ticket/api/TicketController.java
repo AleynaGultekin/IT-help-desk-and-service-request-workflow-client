@@ -50,6 +50,11 @@ public class TicketController {
         return TicketResponse.from(ticketService.get(id));
     }
 
+    @PostMapping("/{id}/assign")
+    public TicketResponse assign(@PathVariable Long id, @Valid @RequestBody AssignRequest request) {
+        return TicketResponse.from(ticketService.assign(id, request.technicianId(), request.version()));
+    }
+
     /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */
     private static Long requesterIdOf(Principal principal) {
         return principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
