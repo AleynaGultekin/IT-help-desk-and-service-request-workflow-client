@@ -48,4 +48,17 @@ class DashboardApiTest {
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.open[0].id").isEqualTo(1);
     }
+    @Test
+    void technicianGetsTheDashboardForHisOwnIdAndRole() {
+        // Given: the service has ticket 2 for technician 2 (AC2, SR-12)
+        DashboardTicket projector = new DashboardTicket(
+                2L, "Projector in B-204 is broken", Status.ASSIGNED, Priority.HIGH, Instant.parse("2026-12-10T10:00:00Z"));
+        given(dashboardService.forUser(2L, Role.TECHNICIAN))
+                .willReturn(new Dashboard(List.of(projector), List.of(), List.of()));
+
+        // When / Then: the technician calls the endpoint
+        assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("technician", "test-technician")))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.open[0].id").isEqualTo(2);
+    }
 }
