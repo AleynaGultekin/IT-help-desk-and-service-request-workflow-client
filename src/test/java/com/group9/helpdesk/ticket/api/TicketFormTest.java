@@ -31,4 +31,11 @@ class TicketFormTest {
                         "name=\"title\"", "name=\"description\"",
                         "name=\"category\"", "name=\"contactInfo\"");
     }
+
+    @Test
+    void formPageAndTicketApiRequireLogin() {
+        // Guard test: the page is not public, and the API stays protected
+        assertThat(mvc.get().uri("/")).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(mvc.get().uri("/api/tickets/1")).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
 }
