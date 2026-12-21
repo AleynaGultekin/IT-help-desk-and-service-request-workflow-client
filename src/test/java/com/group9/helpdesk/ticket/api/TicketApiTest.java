@@ -10,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
+import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
 import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
@@ -164,5 +165,20 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.CONFLICT)
                 .bodyJson().extractingPath("$.detail").isEqualTo("Ticket 1 is CLOSED and cannot be assigned.");
+    }
+
+    @Test
+    void invalidInputGives400WithProblemDetail() {
+        // Given: the domain rejects the input
+        given(ticketService.assign(1L, 2L, 0L))
+                .willThrow(new InvalidTicketInputException("Technician id is required."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Technician id is required.");
     }
 }
