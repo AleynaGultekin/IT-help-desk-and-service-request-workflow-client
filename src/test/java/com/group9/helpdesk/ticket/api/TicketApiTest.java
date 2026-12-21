@@ -316,4 +316,32 @@ class TicketApiTest {
                 .hasStatus(HttpStatus.FORBIDDEN);
         verify(ticketService, never()).changePriority(anyLong(), any(), anyLong(), any(), anyLong());
     }
+
+    @Test
+    void assignedTechnicianPutsTicketOnHold() {
+        // Given: ticket 1 is in progress with technician 2, version 2
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.hold(1L, 2L, "Waiting for a spare part.", 2L)).willReturn(ticket);
+
+        // When / Then: the technician puts it on hold
+        assertThat(mvc.post().uri("/api/tickets/1/hold").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reason": "Waiting for a spare part.", "version": 2}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void managerCannotPutTicketOnHoldAndTheServiceIsNotCalled() {
+        // When / Then: only a technician may put a ticket on hold (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/hold").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reason": "Waiting for a spare part.", "version": 2}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).hold(anyLong(), anyLong(), any(), anyLong());
+    }
 }

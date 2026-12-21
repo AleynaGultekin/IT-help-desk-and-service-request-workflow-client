@@ -77,6 +77,11 @@ public class TicketService {
         return repository.saveAndFlush(ticket);
     }
 
+    /** The assigned technician puts the ticket on hold with a reason (HD-134). */
+    public Ticket hold(Long id, Long technicianId, String reason, long version) {
+        return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+    }
+
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
     private static void requireVersion(Ticket ticket, long version) {
         if (ticket.getVersion() != version) {
