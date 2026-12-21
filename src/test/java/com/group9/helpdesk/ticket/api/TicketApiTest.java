@@ -3,10 +3,17 @@ package com.group9.helpdesk.ticket.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
+import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
+import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
+import com.group9.helpdesk.ticket.domain.Priority;
+import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.TicketNotFoundException;
@@ -17,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
@@ -111,5 +119,201 @@ class TicketApiTest {
                 .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .bodyJson().extractingPath("$.detail").isEqualTo("Only a known requester can create a ticket.");
+    }
+
+    @Test
+    void managerAssignsATechnician() {
+        // Given: ticket 1 exists in version 0
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+
+        // When / Then: the manager assigns technician 2
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void technicianCannotAssignAndTheServiceIsNotCalled() {
+        // Given: the service would assign if it were called
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+
+        // When / Then: a technician tries to assign (manager only, coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).assign(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void assignInWrongStateGives409WithProblemDetail() {
+        // Given: ticket 1 is closed, so the domain refuses the assignment
+        given(ticketService.assign(1L, 2L, 0L))
+                .willThrow(new InvalidTicketStateException("Ticket 1 is CLOSED and cannot be assigned."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.CONFLICT)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Ticket 1 is CLOSED and cannot be assigned.");
+    }
+
+    @Test
+    void invalidInputGives400WithProblemDetail() {
+        // Given: the domain rejects the input
+        given(ticketService.assign(1L, 2L, 0L))
+                .willThrow(new InvalidTicketInputException("Technician id is required."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Technician id is required.");
+    }
+
+    @Test
+    void outdatedVersionGives409WithProblemDetail() {
+        // Given: someone else changed ticket 1 after the manager loaded it (SR-20)
+        given(ticketService.assign(1L, 3L, 0L)).willThrow(new OptimisticLockingFailureException(
+                "Ticket 1 was changed by someone else; reload it and try again."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 3, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.CONFLICT)
+                .bodyJson().extractingPath("$.detail")
+                .isEqualTo("Ticket 1 was changed by someone else; reload it and try again.");
+    }
+
+    @Test
+    void assignedTechnicianStartsWork() {
+        // Given: ticket 1 is assigned to technician 2 (demo user id), version 1
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.start(1L, 2L, 1L)).willReturn(ticket);
+
+        // When / Then: the technician starts work
+        assertThat(mvc.post().uri("/api/tickets/1/start").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"version": 1}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void managerCannotStartWorkAndTheServiceIsNotCalled() {
+        // When / Then: only a technician may start work (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/start").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"version": 1}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).start(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void technicianResolvesWithNoteAndCategory() {
+        // Given: ticket 1 is in progress with technician 2, version 2
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.resolve(1L, 2L, "Replaced the lamp and tested it.", "Hardware", 2L))
+                .willReturn(ticket);
+
+        // When / Then: the technician resolves it
+        assertThat(mvc.post().uri("/api/tickets/1/resolve").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"note": "Replaced the lamp and tested it.", "resolutionCategory": "Hardware",
+                         "version": 2}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void requesterCannotResolveAndTheServiceIsNotCalled() {
+        // When / Then: only a technician may resolve (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/resolve").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"note": "Replaced the lamp and tested it.", "resolutionCategory": "Hardware",
+                         "version": 2}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).resolve(anyLong(), anyLong(), any(), any(), anyLong());
+    }
+
+    @Test
+    void requesterReopensWithAReason() {
+        // Given: ticket 1 is resolved, version 3
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.reopen(1L, 1L, Role.REQUESTER, "The projector still does not turn on.", 3L))
+                .willReturn(ticket);
+
+        // When / Then: the requester reopens it; user id and role come from the login
+        assertThat(mvc.post().uri("/api/tickets/1/reopen").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reason": "The projector still does not turn on.", "version": 3}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void technicianCannotReopenAndTheServiceIsNotCalled() {
+        // When / Then: only the requester or a manager may reopen (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/reopen").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"reason": "The projector still does not turn on.", "version": 3}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).reopen(anyLong(), anyLong(), any(), any(), anyLong());
+    }
+
+    @Test
+    void managerChangesThePriority() {
+        // Given: ticket 1 in version 0
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.changePriority(1L, Priority.HIGH, 3L, Role.MANAGER, 0L)).willReturn(ticket);
+
+        // When / Then: the manager sets HIGH; user id and role come from the login
+        assertThat(mvc.post().uri("/api/tickets/1/priority").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"priority": "HIGH", "version": 0}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void requesterCannotChangeThePriorityAndTheServiceIsNotCalled() {
+        // When / Then: only a manager may set the priority (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/priority").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"priority": "HIGH", "version": 0}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).changePriority(anyLong(), any(), anyLong(), any(), anyLong());
     }
 }

@@ -1,8 +1,12 @@
 package com.group9.helpdesk.ticket.service;
 
+import com.group9.helpdesk.ticket.domain.Priority;
+import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
+import java.time.Clock;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TicketService {
 
     private final TicketRepository repository;
+    private final Clock clock;
 
-    public TicketService(TicketRepository repository) {
+    public TicketService(TicketRepository repository, Clock clock) {
         this.repository = repository;
+        this.clock = clock;
     }
 
     /** Stores a new ticket. A ticket without a known requester is rejected (fail closed, HD-101 risk). */
@@ -29,5 +35,53 @@ public class TicketService {
     @Transactional(readOnly = true)
     public Ticket get(Long id) {
         return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+    }
+
+    /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
+    public Ticket assign(Long id, Long technicianId, long version) {
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.assign(technicianId, clock);
+        return repository.saveAndFlush(ticket);
+    }
+
+    /** The assigned technician starts work (HD-121). */
+    public Ticket start(Long id, Long technicianId, long version) {
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.start(technicianId);
+        return repository.saveAndFlush(ticket);
+    }
+
+    /** The assigned technician resolves with a note and a category (HD-121). */
+    public Ticket resolve(Long id, Long technicianId, String note, String resolutionCategory, long version) {
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.resolve(technicianId, note, resolutionCategory, clock);
+        return repository.saveAndFlush(ticket);
+    }
+
+    /** The requester or a manager reopens a resolved ticket; the domain checks owner and limit (HD-121). */
+    public Ticket reopen(Long id, Long userId, Role role, String reason, long version) {
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.reopen(userId, role, reason, clock);
+        return repository.saveAndFlush(ticket);
+    }
+
+    /** Only a manager sets the priority; the domain checks the role again (HD-121). */
+    public Ticket changePriority(Long id, Priority priority, Long userId, Role role, long version) {
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.changePriority(priority, userId, role, clock);
+        return repository.saveAndFlush(ticket);
+    }
+
+    /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
+    private static void requireVersion(Ticket ticket, long version) {
+        if (ticket.getVersion() != version) {
+            throw new OptimisticLockingFailureException("Ticket " + ticket.getId()
+                    + " was changed by someone else; reload it and try again.");
+        }
     }
 }
