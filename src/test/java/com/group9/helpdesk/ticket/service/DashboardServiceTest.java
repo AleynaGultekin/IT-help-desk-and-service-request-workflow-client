@@ -85,6 +85,26 @@ class DashboardServiceTest {
                 .containsExactly(1L);
     }
 
+    @Test
+    void escalatedListHoldsOnlyTheOpenTicketsThatAreEscalated() {
+        // Given: ticket 1 High and ticket 2 Medium, both unanswered; the escalation check runs 1 s after 14:00 (AC4, SR-21, SR-23)
+        Ticket high = ticket(1L, "Network down in lab C-101");
+        high.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CLOCK);
+        Ticket medium = ticket(2L, "Printer is offline");
+        Clock checkTime = Clock.fixed(Instant.parse("2026-12-09T14:00:01Z"), ZoneOffset.UTC);
+        high.checkEscalation(checkTime);
+        medium.checkEscalation(checkTime);
+        when(repository.findAll()).thenReturn(List.of(high, medium));
+
+        // When: the manager opens the dashboard
+        Dashboard dashboard = service.forUser(MANAGER_ID, Role.MANAGER);
+
+        // Then: only ticket 1 is in the escalated list
+        assertThat(dashboard.escalated())
+                .extracting(DashboardTicket::id)
+                .containsExactly(1L);
+    }
+
     private Ticket ticket(Long id, String title) {
         Ticket ticket = Ticket.create(title, "It does not work.", "Hardware", "ext. 2204", REQUESTER_ID, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", id);
