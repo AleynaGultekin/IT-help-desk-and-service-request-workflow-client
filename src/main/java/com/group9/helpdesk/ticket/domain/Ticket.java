@@ -193,9 +193,10 @@ public class Ticket {
 
     /** A8: at most one escalation entry per deadline type, also after a removal (D16). */
     private void escalateOnce(String deadlineType, Instant at) {
+        boolean renewedByReopen = "RESOLUTION".equals(deadlineType);
         for (int i = history.size() - 1; i >= 0; i--) {
             TicketHistoryEntry entry = history.get(i);
-            if (isReopen(entry)) {
+            if (renewedByReopen && isReopen(entry)) {
                 break;
             }
             if ("escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue())) {
