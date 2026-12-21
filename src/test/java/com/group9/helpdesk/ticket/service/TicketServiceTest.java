@@ -72,4 +72,19 @@ class TicketServiceTest {
                 .isInstanceOf(TransitionNotPermittedException.class);
         assertThat(repository.count()).isZero();
     }
+
+    @Test
+    void assignIsStoredAndIncrementsTheVersion() {
+        // Given: a stored ticket in version 0
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        // When: the manager assigns technician 2 with the version they saw
+        service.assign(created.getId(), 2L, 0L);
+
+        // Then: the assignment is in the database and the version moved on
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getAssigneeId()).isEqualTo(2L);
+        assertThat(loaded.getVersion()).isEqualTo(1L);
+    }
 }
