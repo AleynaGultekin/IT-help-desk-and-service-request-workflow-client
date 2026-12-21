@@ -5,6 +5,7 @@ import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.util.List;
@@ -26,6 +27,10 @@ public class DashboardService {
     }
 
     public Dashboard forUser(Long userId, Role role) {
+        if (role != Role.MANAGER && role != Role.TECHNICIAN) {
+            throw new TransitionNotPermittedException("Only managers and technicians can access the dashboard");
+        }
+
         List<Ticket> visible = repository.findAll().stream()
                 .filter(ticket -> ticket.getStatus() != Status.RESOLVED
                         && ticket.getStatus() != Status.CLOSED
