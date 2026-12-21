@@ -198,4 +198,32 @@ class TicketApiTest {
                 .bodyJson().extractingPath("$.detail")
                 .isEqualTo("Ticket 1 was changed by someone else; reload it and try again.");
     }
+
+    @Test
+    void assignedTechnicianStartsWork() {
+        // Given: ticket 1 is assigned to technician 2 (demo user id), version 1
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.start(1L, 2L, 1L)).willReturn(ticket);
+
+        // When / Then: the technician starts work
+        assertThat(mvc.post().uri("/api/tickets/1/start").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"version": 1}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void managerCannotStartWorkAndTheServiceIsNotCalled() {
+        // When / Then: only a technician may start work (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/start").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"version": 1}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).start(anyLong(), anyLong(), anyLong());
+    }
 }

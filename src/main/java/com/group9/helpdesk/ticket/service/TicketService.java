@@ -43,6 +43,11 @@ public class TicketService {
         return repository.saveAndFlush(ticket);
     }
 
+    /** The assigned technician starts work (HD-121). */
+    public Ticket start(Long id, Long technicianId, long version) {
+        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
+    }
+
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
     private static void requireVersion(Ticket ticket, long version) {
         if (ticket.getVersion() != version) {
