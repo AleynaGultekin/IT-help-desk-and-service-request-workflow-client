@@ -1,9 +1,11 @@
 package com.group9.helpdesk.ticket.api;
 
+import com.group9.helpdesk.config.DemoUsersConfig;
+import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.service.Dashboard;
 import com.group9.helpdesk.ticket.service.DashboardService;
-import java.util.List;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +23,16 @@ public class DashboardController {
 
     @GetMapping
     public Dashboard get(Authentication authentication) {
-        return new Dashboard(List.of(), List.of(), List.of());
+        Long userId = DemoUsersConfig.DEMO_USER_IDS.get(authentication.getName());
+        return dashboardService.forUser(userId, roleOf(authentication));
+    }
+
+    private static Role roleOf(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> Role.valueOf(authority.substring(5)))
+                .findFirst()
+                .orElse(null);
     }
 }
