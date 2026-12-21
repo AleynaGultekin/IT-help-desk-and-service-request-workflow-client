@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/dashboard")
 public class DashboardController {
 
+    private static final String ROLE_PREFIX = "ROLE_";
+
     private final DashboardService dashboardService;
 
     public DashboardController(DashboardService dashboardService) {
@@ -30,8 +32,8 @@ public class DashboardController {
     private static Role roleOf(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .filter(authority -> authority.startsWith("ROLE_"))
-                .map(authority -> Role.valueOf(authority.substring(5)))
+                .filter(authority -> authority.startsWith(ROLE_PREFIX))
+                .map(authority -> Role.valueOf(authority.substring(ROLE_PREFIX.length())))
                 .findFirst()
                 .orElse(null);
     }
