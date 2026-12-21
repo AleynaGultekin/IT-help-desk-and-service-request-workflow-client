@@ -57,7 +57,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | --- | --- | --- | --- | --- |
 | NFR-1 Dashboard p95 < 500 ms | C6 / HD-6, week 3 measurement (Esra) | Load test, 5,000 tickets, 20 concurrent requests | – | ⏳ |
 | NFR-2 403 for every unauthorised transition | HD-62 (table), parameterised test later | One test over every cell of the decision table | – | ⏳ |
-| NFR-3 Usability, 4 of 5 users in 2 min | Week 5 (Sinem) | Task card with students from another group | – | ⏳ |
+| NFR-3 Usability, 4 of 5 users in 2 min | Week 5 (Sinem) | Task card with students from another group | HD-129 (`TicketFormTest`, test page `/`) | 🟡 form ready; usability test on 25 Dec |
 | NFR-4 Health UP within 60 s | HD-12 (Compose), HD-68 (Dockerfile); measurement week 3 (Esra) | Clean machine, README steps | – | ⏳ |
 | NFR-5 Create ≤ 1 s (p95) | with the ticket creation API | Testcontainers integration test | – | ⏳ |
 | NFR-6 List ≤ 1 s (p95) | to open | Testcontainers integration test | – | ⏳ |
