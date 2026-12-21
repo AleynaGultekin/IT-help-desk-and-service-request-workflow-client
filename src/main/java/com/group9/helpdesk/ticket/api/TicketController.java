@@ -61,6 +61,13 @@ public class TicketController {
         return TicketResponse.from(ticketService.start(id, userIdOf(principal), request.version()));
     }
 
+    @PostMapping("/{id}/resolve")
+    public TicketResponse resolve(@PathVariable Long id, @Valid @RequestBody ResolveRequest request,
+                                  Principal principal) {
+        return TicketResponse.from(ticketService.resolve(id, userIdOf(principal),
+                request.note(), request.resolutionCategory(), request.version()));
+    }
+
     /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */
     private static Long userIdOf(Principal principal) {
         return principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
