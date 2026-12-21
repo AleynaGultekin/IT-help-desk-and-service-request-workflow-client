@@ -194,11 +194,18 @@ public class Ticket {
 
     /** A8: at most one escalation entry per deadline type, also after a removal (D16). */
     private void escalateOnce(String deadlineType, Instant at) {
-        boolean alreadyEscalated = history.stream().anyMatch(entry ->
-                "escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue()));
-        if (!alreadyEscalated) {
-            record("escalation", null, deadlineType, null, priority.name(), at);
+        for (int i = history.size() - 1; i >= 0; i--) {
+            TicketHistoryEntry entry = history.get(i);
+            if ("status".equals(entry.fieldName())
+                    && Status.RESOLVED.name().equals(entry.oldValue())
+                    && Status.ASSIGNED.name().equals(entry.newValue())) {
+                break;
+            }
+            if ("escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue())) {
+                return;
+            }
         }
+        record("escalation", null, deadlineType, null, priority.name(), at);
     }
 
     /** SR-24: the manager removes the escalation flag with a reason (D16). */
