@@ -87,7 +87,10 @@ public class TicketService {
 
     /** The assigned technician resumes work on a ticket on hold (HD-134). */
     public Ticket resume(Long id, Long technicianId, long version) {
-        return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.resume(technicianId, clock);
+        return repository.saveAndFlush(ticket);
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
