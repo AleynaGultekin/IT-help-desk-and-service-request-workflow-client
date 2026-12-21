@@ -10,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
+import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.service.TicketNotFoundException;
@@ -148,5 +149,20 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.FORBIDDEN);
         verify(ticketService, never()).assign(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void assignInWrongStateGives409WithProblemDetail() {
+        // Given: ticket 1 is closed, so the domain refuses the assignment
+        given(ticketService.assign(1L, 2L, 0L))
+                .willThrow(new InvalidTicketStateException("Ticket 1 is CLOSED and cannot be assigned."));
+
+        // When / Then
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.CONFLICT)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Ticket 1 is CLOSED and cannot be assigned.");
     }
 }
