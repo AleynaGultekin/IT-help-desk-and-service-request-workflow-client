@@ -226,4 +226,35 @@ class TicketApiTest {
                 .hasStatus(HttpStatus.FORBIDDEN);
         verify(ticketService, never()).start(anyLong(), anyLong(), anyLong());
     }
+
+    @Test
+    void technicianResolvesWithNoteAndCategory() {
+        // Given: ticket 1 is in progress with technician 2, version 2
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.resolve(1L, 2L, "Replaced the lamp and tested it.", "Hardware", 2L))
+                .willReturn(ticket);
+
+        // When / Then: the technician resolves it
+        assertThat(mvc.post().uri("/api/tickets/1/resolve").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"note": "Replaced the lamp and tested it.", "resolutionCategory": "Hardware",
+                         "version": 2}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void requesterCannotResolveAndTheServiceIsNotCalled() {
+        // When / Then: only a technician may resolve (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/resolve").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"note": "Replaced the lamp and tested it.", "resolutionCategory": "Hardware",
+                         "version": 2}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).resolve(anyLong(), anyLong(), any(), any(), anyLong());
+    }
 }
