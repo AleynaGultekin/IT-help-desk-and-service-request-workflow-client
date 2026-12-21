@@ -120,4 +120,22 @@ class TicketServiceTest {
         assertThat(loaded.getStatus()).isEqualTo(Status.IN_PROGRESS);
         assertThat(loaded.getVersion()).isEqualTo(2L);
     }
+
+    @Test
+    void resolveIsStoredWithTheNoteAndIncrementsTheVersion() {
+        // Given: a ticket in progress with technician 2 (now version 2)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+        service.start(created.getId(), 2L, 1L);
+
+        // When: technician 2 resolves it
+        service.resolve(created.getId(), 2L, "Replaced the lamp and tested it.", "Hardware", 2L);
+
+        // Then: the resolution is stored and the version moved on
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(loaded.getResolutionNote()).isEqualTo("Replaced the lamp and tested it.");
+        assertThat(loaded.getVersion()).isEqualTo(3L);
+    }
 }
