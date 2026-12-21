@@ -3,6 +3,9 @@ package com.group9.helpdesk.ticket.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 
 import com.group9.helpdesk.config.DemoUsersConfig;
@@ -128,5 +131,22 @@ class TicketApiTest {
                         """))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void technicianCannotAssignAndTheServiceIsNotCalled() {
+        // Given: the service would assign if it were called
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+
+        // When / Then: a technician tries to assign (manager only, coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).assign(anyLong(), anyLong(), anyLong());
     }
 }
