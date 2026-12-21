@@ -5,6 +5,7 @@ import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,8 @@ public class DashboardService {
                 .filter(ticket -> ticket.getStatus() != Status.RESOLVED
                         && ticket.getStatus() != Status.CLOSED
                         && ticket.getStatus() != Status.CANCELLED)
+                .filter(ticket -> role != Role.TECHNICIAN
+                        || Objects.equals(ticket.getAssigneeId(), userId))
                 .map(ticket -> new DashboardTicket(
                         ticket.getId(),
                         ticket.getTitle(),
