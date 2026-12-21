@@ -30,4 +30,9 @@ public class TicketService {
     public Ticket get(Long id) {
         return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
     }
+
+    /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
+    public Ticket assign(Long id, Long technicianId, long version) {
+        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
+    }
 }

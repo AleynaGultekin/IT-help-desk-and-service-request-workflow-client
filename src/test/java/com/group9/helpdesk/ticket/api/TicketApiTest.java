@@ -112,4 +112,21 @@ class TicketApiTest {
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .bodyJson().extractingPath("$.detail").isEqualTo("Only a known requester can create a ticket.");
     }
+
+    @Test
+    void managerAssignsATechnician() {
+        // Given: ticket 1 exists in version 0
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+
+        // When / Then: the manager assigns technician 2
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
 }
