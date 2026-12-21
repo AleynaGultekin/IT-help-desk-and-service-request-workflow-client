@@ -47,6 +47,24 @@ class DashboardServiceTest {
                 .containsExactly(1L, 2L);
     }
 
+    @Test
+    void technicianSeesOnlyTicketsAssignedToHim() {
+        // Given: ticket 2 assigned to technician 2, ticket 4 assigned to technician 7 (AC2, SR-12)
+        Ticket own = ticket(2L, "Projector in B-204 is broken");
+        own.assign(TECHNICIAN_ID, CLOCK);
+        Ticket other = ticket(4L, "Laptop does not start");
+        other.assign(7L, CLOCK);
+        when(repository.findAll()).thenReturn(List.of(own, other));
+
+        // When: technician 2 opens the dashboard
+        Dashboard dashboard = service.forUser(TECHNICIAN_ID, Role.TECHNICIAN);
+
+        // Then: he sees only ticket 2
+        assertThat(dashboard.open())
+                .extracting(DashboardTicket::id)
+                .containsExactly(2L);
+    }
+
     private Ticket ticket(Long id, String title) {
         Ticket ticket = Ticket.create(title, "It does not work.", "Hardware", "ext. 2204", REQUESTER_ID, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", id);
