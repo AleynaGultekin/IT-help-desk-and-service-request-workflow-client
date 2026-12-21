@@ -1,5 +1,6 @@
 package com.group9.helpdesk.ticket.service;
 
+import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
@@ -66,6 +67,11 @@ public class TicketService {
         requireVersion(ticket, version);
         ticket.reopen(userId, role, reason, clock);
         return repository.saveAndFlush(ticket);
+    }
+
+    /** Only a manager sets the priority; the domain checks the role again (HD-121). */
+    public Ticket changePriority(Long id, Priority priority, Long userId, Role role, long version) {
+        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */

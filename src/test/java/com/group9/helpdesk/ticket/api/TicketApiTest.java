@@ -12,6 +12,7 @@ import com.group9.helpdesk.config.DemoUsersConfig;
 import com.group9.helpdesk.config.SecurityConfig;
 import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
 import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
+import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
@@ -286,5 +287,33 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.FORBIDDEN);
         verify(ticketService, never()).reopen(anyLong(), anyLong(), any(), any(), anyLong());
+    }
+
+    @Test
+    void managerChangesThePriority() {
+        // Given: ticket 1 in version 0
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        given(ticketService.changePriority(1L, Priority.HIGH, 3L, Role.MANAGER, 0L)).willReturn(ticket);
+
+        // When / Then: the manager sets HIGH; user id and role come from the login
+        assertThat(mvc.post().uri("/api/tickets/1/priority").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"priority": "HIGH", "version": 0}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.id").isEqualTo(1);
+    }
+
+    @Test
+    void requesterCannotChangeThePriorityAndTheServiceIsNotCalled() {
+        // When / Then: only a manager may set the priority (coarse role check)
+        assertThat(mvc.post().uri("/api/tickets/1/priority").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"priority": "HIGH", "version": 0}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        verify(ticketService, never()).changePriority(anyLong(), any(), anyLong(), any(), anyLong());
     }
 }
