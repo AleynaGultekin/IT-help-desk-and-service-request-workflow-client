@@ -79,6 +79,13 @@ public class TicketController {
                 request.reason(), request.version()));
     }
 
+    @PostMapping("/{id}/priority")
+    public TicketResponse changePriority(@PathVariable Long id, @Valid @RequestBody PriorityRequest request,
+                                         Authentication authentication) {
+        return TicketResponse.from(ticketService.changePriority(id, request.priority(),
+                userIdOf(authentication), roleOf(authentication), request.version()));
+    }
+
     /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */
     private static Long userIdOf(Principal principal) {
         return principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
