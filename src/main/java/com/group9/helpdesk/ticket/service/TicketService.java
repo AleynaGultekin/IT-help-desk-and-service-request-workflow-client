@@ -4,6 +4,7 @@ import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,7 +38,16 @@ public class TicketService {
     /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
     public Ticket assign(Long id, Long technicianId, long version) {
         Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
         ticket.assign(technicianId, clock);
         return repository.saveAndFlush(ticket);
+    }
+
+    /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
+    private static void requireVersion(Ticket ticket, long version) {
+        if (ticket.getVersion() != version) {
+            throw new OptimisticLockingFailureException("Ticket " + ticket.getId()
+                    + " was changed by someone else; reload it and try again.");
+        }
     }
 }
