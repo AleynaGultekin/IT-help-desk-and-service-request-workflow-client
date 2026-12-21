@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-01 – 2026-12-07 | 21 | 0 (Jira: 49.97 min) | < 1 | 0 (end of day) | – | 1 |
 | 2 | 2026-12-08 – 2026-12-14 | 28 | < 1 (Jira: about 2–14 h) | < 1 | 1 (end of 11 Dec) | HD-72, < 1 day | 1 |
-| 3 | 2026-12-15 – 2026-12-21 | 44 | < 1 (Jira: ≈ 0.5–37 h per completion day) | ≈ 1.5 (highest daily average, ≈ 37 h) | 1 (end of 21 Dec) | HD-128 (Esra), the only open card at 20:10; Done the same evening | 1 |
+| 3 | 2026-12-15 – 2026-12-21 | 44 | mostly < 1 (Jira: ≈ 0.5–37 h per completion day, peak ≈ 37 h) | ≈ 1.5 (highest daily average, ≈ 37 h) | 1 (end of 21 Dec) | HD-128 (Esra), the only open card at 20:10; Done the same evening | 3 (see WIP violations) |
 | 4 | | | | | | | |
 | 5 | | | | | | | |
 | 6 | | | | | | | |
@@ -47,13 +47,15 @@
 |---|---|---|---|---|---|
 | 2026-12-03 | In Progress | 20 / 3 | HD-23 … HD-44 | Tooling error, not real work: the backlog CSV was imported twice and the duplicate set landed in In Progress. Duplicates were deleted the same day; HD-1 … HD-22 kept. | Next team meeting (Thu) |
 | 2026-12-09 | Review | 5 / 2 | HD-62, HD-63, HD-66, HD-68, HD-69 | HD-62 and HD-63 were already waiting for review in the evening while one reviewer (Sinem) was unavailable; HD-66 (~23:00), HD-68 (23:46) and HD-69 (~23:49) were moved in on top, as the Jira comments on these cards say. HD-69 was moved in before merging so its history shows Review. Back within the limit on 10 Dec (HD-63, HD-69 merged that night, HD-62 on 10 Dec). | Thursday 10 Dec (agenda: Review bottleneck) |
+| 2026-12-17 | Review (open PRs) | 3 / 2 | HD-95 (#58), HD-93 (#60), HD-98 (#62) | Three PRs were open at the same time from 16:05:55 to 16:07:19 (≈ 1.5 min), from `gh pr view <n> --json createdAt,mergedAt`; the Jira column can differ by a few minutes. Found by Sinem in the HD-133 review. | Team meeting 24 Dec |
+| 2026-12-17 | Review (open PRs) | 3 / 2 | HD-103 (#66), HD-104 (#67), HD-94 (#68) | Open at the same time from 16:43:51 to 16:49:39 (≈ 6 min), same source. | Team meeting 24 Dec |
 | 2026-12-17 | Review | 3 / 2 | HD-103, HD-106, HD-108 | At about 23:30 HD-106 (#72) was moved to Review while HD-103 (#66) and HD-108 (#73) were still waiting for review fixes; Esra wrote the reason on HD-106. Back within the limit after HD-103 was approved and merged (23:36). | Team meeting 17 Dec (docs/meetings/2026-12-17-team.md) |
 
 ## Bottlenecks and improvements
 
 | # | Observed problem (with metric) | Action | Started | Before | After | Kept? |
 |---|---|---|---|---|---|---|
-| I-1 | Review bottleneck: Review 5/2 on 9 Dec (WIP violation) | First 30 minutes of each working day for reviews; no card moves to Review while it is full (D8) | 2026-12-10 | Review 5/2 (9 Dec) | Review 0 at the end of 11 Dec. Week 3: over the limit once (Review 3/2, 17 Dec ≈ 23:30–23:36, see WIP violations); Review 0 at the end of 21 Dec | Yes – measure again in Week 4 |
+| I-1 | Review bottleneck: Review 5/2 on 9 Dec (WIP violation) | First 30 minutes of each working day for reviews; no card moves to Review while it is full (D8) | 2026-12-10 | Review 5/2 (9 Dec) | Review 0 at the end of 11 Dec. Week 3: over the limit three times on 17 Dec, each for minutes and never 5/2 again (3/2 at 16:05–16:07 and 16:43–16:49 counted from open PRs, 3/2 at ≈ 23:30–23:36 on the board); Review 0 at the end of 21 Dec. Gap: the rule was applied to moving cards, not to opening a PR | Yes, extended – proposal for 24 Dec: no PR is opened while Review is full |
 | I-2 | Merge titles without the real PR number: on 17 Dec 5 of 26 PR merges (#55 `#NN`, #60 no number, #61 says `#60`, #64 `#…`, #73 `#<no>`; two of them on the process owner's cards, HD-93 and HD-77) | D15: merge title `HD-<n>: Merge pull request #<PR> – <title>` with the real PR number | 2026-12-18 (meeting 17 Dec 23:53–00:02) | 21 / 26 correct (81 %, #51–#76) | 20 / 20 correct (100 %, #77–#97) | Yes |
 
 **I-2 check (21 Dec):** every PR from `gh pr list --state merged --search "merged:>=2026-12-17" --json number,mergeCommit` was compared with the subject of its merge commit (`git log -1 --format=%s <sha>`); a title counts as correct only if it contains `#` and its own PR number.
@@ -69,7 +71,7 @@
 | 3 (partial) | 17 by 17 Dec, 18:06 | HD-76, HD-77, HD-86, HD-87, HD-88, HD-89, HD-90, HD-91, HD-92, HD-93, HD-94, HD-95, HD-96, HD-97, HD-98, HD-99, HD-100 (JQL `project = HD AND status CHANGED TO Done DURING ("2026-12-15", "2026-12-17 18:06")`, checked in the issue search without board filters: 17/17; screenshot docs/evidence/2026-12-17-week3-done-jql.png). HD-104 was merged at 16:49 but its card was still in Review at 18:06, so it is not counted yet. Mostly small cards (CI, docs, traceability) next to 5 TDD cards |
 | 3 (final) | 44 | 15–21 Dec, JQL at 20:56 on 21 Dec; persistence, Ticket API, CR-1 escalation, auto-close, dashboard service next to small document cards |
 
-Average of the full weeks: **24.5 cards / week**. A card is not a fixed size: Week 1 was setup, Weeks 2–3 mix TDD cards (1–2 days) with small process cards (AI log, meeting note). Throughput is therefore used as a range.
+Average of the full weeks (Weeks 1–2, as of 17 Dec): **24.5 cards / week**. A card is not a fixed size: Week 1 was setup, Weeks 2–3 mix TDD cards (1–2 days) with small process cards (AI log, meeting note). Throughput is therefore used as a range.
 
 ### Why the backlog count is not enough
 
