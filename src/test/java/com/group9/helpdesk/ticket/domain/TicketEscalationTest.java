@@ -25,6 +25,7 @@ class TicketEscalationTest {
         ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CREATED);
         return ticket;
     }
+
     @Test
     void reopenedHighTicketIsNotEscalatedBeforeItsNewResolutionDeadline() {
         // Given: a High ticket (resolution 24 h) resolved in time, reopened after its original deadline
@@ -42,6 +43,7 @@ class TicketEscalationTest {
         // Then: the new deadline from the reopen applies (SR-25), so no escalation yet
         assertThat(ticket.isEscalated()).isFalse();
     }
+
     @Test
     void missedNewResolutionDeadlineAfterAReopenIsEscalatedAgain() {
         // Given: a High ticket escalated for its first resolution deadline, then resolved and reopened
