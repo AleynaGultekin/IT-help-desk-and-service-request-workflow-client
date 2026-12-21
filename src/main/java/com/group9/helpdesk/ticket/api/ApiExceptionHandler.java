@@ -8,6 +8,7 @@ import com.group9.helpdesk.ticket.service.TicketNotFoundException;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -62,5 +63,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ProblemDetail> handleInvalidInput(InvalidTicketInputException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         return ResponseEntity.badRequest().body(problem);
+    }
+
+    /** Outdated version: someone else changed the ticket first → 409 (SR-20, D1, HD-121). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ProblemDetail> handleOutdatedVersion(OptimisticLockingFailureException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 }
