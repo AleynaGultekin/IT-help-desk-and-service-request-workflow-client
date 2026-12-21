@@ -132,6 +132,16 @@ class DashboardServiceTest {
                 .isInstanceOf(TransitionNotPermittedException.class);
     }
 
+    @Test
+    void userWithoutARoleCannotOpenTheDashboard() {
+        // Given: one open ticket (allow list: only MANAGER and TECHNICIAN, fail closed)
+        when(repository.findAll()).thenReturn(List.of(ticket(1L, "Printer is offline")));
+
+        // When / Then: a missing role is rejected like an unknown one
+        assertThatThrownBy(() -> service.forUser(REQUESTER_ID, null))
+                .isInstanceOf(TransitionNotPermittedException.class);
+    }
+
     private Ticket ticket(Long id, String title) {
         Ticket ticket = Ticket.create(title, "It does not work.", "Hardware", "ext. 2204", REQUESTER_ID, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", id);
