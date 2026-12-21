@@ -62,7 +62,10 @@ public class TicketService {
 
     /** The requester or a manager reopens a resolved ticket; the domain checks owner and limit (HD-121). */
     public Ticket reopen(Long id, Long userId, Role role, String reason, long version) {
-        throw new UnsupportedOperationException("Not implemented yet (HD-121).");
+        Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        requireVersion(ticket, version);
+        ticket.reopen(userId, role, reason, clock);
+        return repository.saveAndFlush(ticket);
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
