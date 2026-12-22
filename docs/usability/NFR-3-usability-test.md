@@ -9,7 +9,7 @@
 | Item | Rule |
 |---|---|
 | Success | The page shows "Ticket #N created. Status: NEW." |
-| Time limit | ≤ 120 s, from "Start" (participant has read the card and opens the link) to the success message |
+| Time limit | ≤ 120 s. The stopwatch starts when the moderator opens the page (after the participant has read the card and said "Start"), so **the browser login dialog is included** in the time; it stops at the success message |
 | Without help | The moderator gives **no** hint about the page. If the participant asks and the moderator must help, the run counts as **failed** (assisted). Repeating the task card text is not help. |
 | NFR-3 met | **At least 4 of 5** runs are successful, within 120 s and without help |
 
@@ -39,6 +39,8 @@
 > - Give your e-mail address as contact (you may use **student@example.com**).
 >
 > You are done when the page tells you that your ticket was created.
+>
+> The time starts when the page opens and includes the login.
 > Please think aloud if you like. Say **"Start"** when you are ready.
 
 ## 5. Procedure (per participant, about 5 minutes)
