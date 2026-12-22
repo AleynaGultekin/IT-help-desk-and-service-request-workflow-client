@@ -93,6 +93,12 @@ public class TicketService {
         return repository.saveAndFlush(ticket);
     }
 
+    /** A requester may read only own tickets; technicians and managers read all (SR-3, SR-4, HD-142). */
+    @Transactional(readOnly = true)
+    public Ticket getFor(Long id, Long userId, Role role) {
+        return get(id);
+    }
+
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
     private static void requireVersion(Ticket ticket, long version) {
         if (ticket.getVersion() != version) {

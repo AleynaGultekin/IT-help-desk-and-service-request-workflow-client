@@ -224,4 +224,15 @@ class TicketServiceTest {
         assertThat(loaded.getStatus()).isEqualTo(Status.IN_PROGRESS);
         assertThat(loaded.getVersion()).isEqualTo(2L);
     }
+
+    @Test
+    void requesterCannotReadAnotherRequestersTicket() {
+        // Given: a ticket created by requester 5
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 5L, CLOCK));
+
+        // When / Then: requester 1 tries to read it (SR-4)
+        assertThatThrownBy(() -> service.getFor(created.getId(), 1L, Role.REQUESTER))
+                .isInstanceOf(TransitionNotPermittedException.class);
+    }
 }
