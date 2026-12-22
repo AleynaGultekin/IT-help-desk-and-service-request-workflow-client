@@ -63,4 +63,29 @@ class DashboardServiceQueryCountTest {
         // Then: the SQL statements do not grow with the number of tickets
         assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(2);
     }
+    @Test
+    void dashboardReadsOnlyOpenTicketsFromTheDatabase() {
+        // Given: 50 open (assigned) and 50 closed-out (resolved) tickets
+        List<Ticket> tickets = new ArrayList<>();
+        for (int i = 1; i <= 50; i++) {
+            Ticket open = Ticket.create("Open " + i, "It does not work.", "Hardware", "ext. 2204", 1L, CLOCK);
+            open.assign(2L, CLOCK);
+            tickets.add(open);
+            Ticket resolved = Ticket.create("Resolved " + i, "It does not work.", "Hardware", "ext. 2204", 1L, CLOCK);
+            resolved.assign(2L, CLOCK);
+            resolved.start(2L);
+            resolved.resolve(2L, "Replaced the part and tested it.", "Hardware", CLOCK);
+            tickets.add(resolved);
+        }
+        repository.saveAll(tickets);
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+
+        // When: the manager opens the dashboard
+        service.forUser(3L, Role.MANAGER);
+
+        // Then: only the open tickets were loaded from the database
+        assertThat(statistics.getEntityLoadCount()).isEqualTo(50L);
+    }
 }
