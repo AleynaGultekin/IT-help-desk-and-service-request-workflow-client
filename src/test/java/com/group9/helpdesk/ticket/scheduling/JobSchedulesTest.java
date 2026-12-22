@@ -21,7 +21,7 @@ import org.springframework.test.context.TestPropertySource;
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
-@TestPropertySource(properties = {
+@TestPropertySource(locations = "classpath:demo-users-test.properties", properties = {
         "helpdesk.auto-close.cron=0 0 2 * * *",
         "helpdesk.escalation.cron=0 */5 * * * *"
 })
