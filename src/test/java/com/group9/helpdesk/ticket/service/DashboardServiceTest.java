@@ -142,6 +142,16 @@ class DashboardServiceTest {
                 .isInstanceOf(TransitionNotPermittedException.class);
     }
 
+    @Test
+    void technicianWithoutAKnownIdIsRejectedInsteadOfSeeingUnassignedTickets() {
+        // Given: one unassigned ticket (assigneeId is null) – Aleyna's review of #101
+        when(repository.findAll()).thenReturn(List.of(ticket(1L, "Printer is offline")));
+
+        // When / Then: a technician whose id is unknown is rejected (fail closed, as in HD-101)
+        assertThatThrownBy(() -> service.forUser(null, Role.TECHNICIAN))
+                .isInstanceOf(TransitionNotPermittedException.class);
+    }
+
     private Ticket ticket(Long id, String title) {
         Ticket ticket = Ticket.create(title, "It does not work.", "Hardware", "ext. 2204", REQUESTER_ID, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", id);
