@@ -384,4 +384,15 @@ class TicketApiTest {
                 .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson().extractingPath("$.detail").isEqualTo("Your role may not perform this action.");
     }
+
+    @Test
+    void callWithoutLoginStillGets401WithTheBasicChallenge() {
+        // Guard: 401 is unchanged; the browser login of the NFR-3 form (HD-129) needs WWW-Authenticate
+        assertThat(mvc.post().uri("/api/tickets/1/assign")
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.UNAUTHORIZED)
+                .headers().containsHeader("WWW-Authenticate");
+    }
 }
