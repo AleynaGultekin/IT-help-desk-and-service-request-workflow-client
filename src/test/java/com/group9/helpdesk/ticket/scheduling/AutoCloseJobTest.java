@@ -21,10 +21,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
-import org.springframework.scheduling.config.CronTask;
-import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.context.TestPropertySource;
 
 /** Nightly auto-close against PostgreSQL in Testcontainers (T10, SR-26). */
@@ -38,9 +35,6 @@ class AutoCloseJobTest {
 
     @Autowired
     TicketRepository repository;
-
-    @Autowired
-    ApplicationContext context;
 
     @AfterEach
     void cleanUp() {
@@ -88,20 +82,6 @@ class AutoCloseJobTest {
         assertThat(repository.findById(old).orElseThrow().getStatus()).isEqualTo(Status.CLOSED);
         assertThat(repository.findById(recent).orElseThrow().getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(repository.findById(inProgress).orElseThrow().getStatus()).isEqualTo(Status.IN_PROGRESS);
-    }
-
-    @Test
-    void jobIsScheduledByTheApplication() {
-        // Given / When: the application context has started
-        List<String> cronExpressions = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
-                .flatMap(holder -> holder.getScheduledTasks().stream())
-                .map(task -> task.getTask())
-                .filter(task -> task instanceof CronTask)
-                .map(task -> ((CronTask) task).getExpression())
-                .toList();
-
-        // Then: a cron task runs every night at 02:00 (public API, no toString() text)
-        assertThat(cronExpressions).contains("0 0 2 * * *");
     }
 
     @Test

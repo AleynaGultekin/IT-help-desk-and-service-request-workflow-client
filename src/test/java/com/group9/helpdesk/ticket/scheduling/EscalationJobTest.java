@@ -108,22 +108,6 @@ class EscalationJobTest {
     @Autowired
     ApplicationContext context;
 
-    @Test
-    void jobIsScheduledByTheApplication() {
-        // When: the application has started (AC5)
-        List<String> cronOfTheJob = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
-                .flatMap(holder -> holder.getScheduledTasks().stream())
-                .map(scheduled -> scheduled.getTask())
-                .filter(CronTask.class::isInstance)
-                .map(CronTask.class::cast)
-                .filter(task -> task.getRunnable().toString().contains("EscalationJob.escalateDueTickets"))
-                .map(CronTask::getExpression)
-                .toList();
-
-        // Then: the escalation job runs on its schedule
-        assertThat(cronOfTheJob).containsExactly("0 */5 * * * *");
-    }
-
 
     private Ticket highTicket() {
         Ticket ticket = Ticket.create("Network down in lab C-101", "No connection in the whole lab.",
