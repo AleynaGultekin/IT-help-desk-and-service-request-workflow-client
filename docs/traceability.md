@@ -55,7 +55,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 | NFR | Jira card | Verification | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| NFR-1 Dashboard p95 < 500 ms | C6 / HD-6, week 3 measurement (Esra) | Load test, 5,000 tickets, 20 concurrent requests | – | ⏳ |
+| NFR-1 Dashboard p95 < 500 ms | HD-135 measurement 1 (Esra); fix in a follow-up card | ApacheBench, 400 requests, 20 concurrent, 5,000 seeded tickets (`scripts/nfr1-seed.sql`) | `docs/nfr/NFR-1.md`: p95 1,108 ms (manager), 839 ms (technician) – **not met**; causes measured: N+1 (5,001 SQL statements per request) and bcrypt on every request (≈ 320 ms) | 🟡 HD-138, median p95 of 3 runs: technician 479 ms (met), manager 535 ms (not met) – see docs/nfr/NFR-1.md |
 | NFR-2 403 for every unauthorised transition | HD-62 (table), parameterised test later | One test over every cell of the decision table | – | ⏳ |
 | NFR-3 Usability, 4 of 5 users in 2 min | Week 5 (Sinem) | Task card with students from another group | HD-129 (`TicketFormTest`, test page `/`) | 🟡 form ready; usability test on 25 Dec |
 | NFR-4 Health UP within 60 s | HD-12 (Compose), HD-68 (Dockerfile); measurement week 3 (Esra) | Clean machine, README steps | – | ⏳ |
@@ -69,7 +69,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 ## 4. Summary (22 Dec 2026)
 
 - System requirements: 12 ✅, 10 🟡, 4 ⏳ of 26 (22 Dec 2026: SR-8, SR-19, SR-20 HTTP tests added (HD-136, after HD-121 #98); SR-20 stays 🟡 until the response carries `version`; 21 Dec 2026: SR-12 and SR-23 🟡 with HD-128 – DashboardService, endpoint in the next card; SR-11 ✅ and SR-14 🟡 with HD-126, #95; SR-25 🟡 with HD-127, #93; 17 Dec 2026: SR-10 done in HD-89; SR-8 and SR-16 updated in HD-97; SR-21 – SR-25 added by CR-1; HD-105: SR-9 and SR-10 used by `Ticket.reopen`, SR-8 reopen 409. 19 Dec 2026: SR-20 🟡 with HD-111 (optimistic locking, #78); SR-13 ✅ with HD-113 (history, R8); SR-15 ✅ with HD-107 (resolution deadlines); SR-11 updated with HD-106; HD-116: SR-26 added (🟡), ✅ with the nightly job in HD-119 (#87, #90); SR-5 🟡 and SR-6 ✅ with HD-122 (#89); SR-21 and SR-24 🟡 with HD-112 (#80) and HD-115 (#83) – escalation decision in `EscalationPolicy`; SR-21, SR-22 and SR-24 ✅ with HD-124 (#92) – escalation entries, removal and end of the flag on `Ticket`).
-- Non-functional requirements: 2 ✅, 1 🟡, 7 ⏳ of 10 (19 Dec 2026: NFR-8 ✅ and NFR-7 🟡 after HD-93).
+- Non-functional requirements: 2 ✅, 1 🟡, 7 ⏳ of 10 (22 Dec 2026: NFR-1 measured with HD-135 – not met yet, see docs/nfr/NFR-1.md; 19 Dec 2026: NFR-8 ✅ and NFR-7 🟡 after HD-93).
 - Fault injection (HD-125, 19 Dec 2026, `docs/fault-injection.md`): F1 reopen limit (SR-9) caught by 2 tests, F2 7-day boundary (SR-10, SR-26) by 4 tests, F3 optimistic lock (SR-20) by 2 tests (database level only); all restored, suite green.
 - Cards still to open: SR-3, SR-4, cancel and force close (SR-17, SR-18), ticket list (NFR-6).
 

@@ -57,7 +57,7 @@ class TicketApiTest {
         Ticket ticket = Ticket.create("Projector in B-204 is broken",
                 "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", 1L);
-        given(ticketService.get(1L)).willReturn(ticket);
+        given(ticketService.getFor(1L, 1L, Role.REQUESTER)).willReturn(ticket);
 
         // When / Then: the requester reads it
         assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("requester", "test-requester")))
@@ -68,7 +68,7 @@ class TicketApiTest {
     @Test
     void unknownIdGives404WithProblemDetail() {
         // Given: no ticket 999
-        given(ticketService.get(999L)).willThrow(new TicketNotFoundException(999L));
+        given(ticketService.getFor(999L, 1L, Role.REQUESTER)).willThrow(new TicketNotFoundException(999L));
 
         // When / Then
         assertThat(mvc.get().uri("/api/tickets/999").with(httpBasic("requester", "test-requester")))
@@ -371,5 +371,40 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.FORBIDDEN);
         verify(ticketService, never()).resume(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void roleDenied403IsAProblemDetail() {
+        // When / Then: a technician calls a manager-only endpoint; the 403 is a ProblemDetail (D1)
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("technician", "test-technician"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().extractingPath("$.detail").isEqualTo("Your role may not perform this action.");
+    }
+
+    @Test
+    void callWithoutLoginStillGets401WithTheBasicChallenge() {
+        // Guard: 401 is unchanged; the browser login of the NFR-3 form (HD-129) needs WWW-Authenticate
+        assertThat(mvc.post().uri("/api/tickets/1/assign")
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatus(HttpStatus.UNAUTHORIZED)
+                .headers().containsHeader("WWW-Authenticate");
+    }
+
+    @Test
+    void requesterGets403ForAnotherRequestersTicket() {
+        // Given: ticket 1 belongs to another requester (SR-4)
+        given(ticketService.getFor(1L, 1L, Role.REQUESTER))
+                .willThrow(new TransitionNotPermittedException("A requester can only view own tickets."));
+
+        // When / Then: requester 1 reads it; user id and role come from the login
+        assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("requester", "test-requester")))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .bodyJson().extractingPath("$.detail").isEqualTo("A requester can only view own tickets.");
     }
 }
