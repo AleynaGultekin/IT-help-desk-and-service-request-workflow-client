@@ -98,6 +98,9 @@ public class TicketService {
     @Transactional(readOnly = true)
     public Ticket getFor(Long id, Long userId, Role role) {
         Ticket ticket = get(id);
+        if (role == null) {
+            throw new TransitionNotPermittedException("The login has no role.");
+        }
         if (role == Role.REQUESTER && !Objects.equals(ticket.getRequesterId(), userId)) {
             throw new TransitionNotPermittedException("A requester can only view own tickets.");
         }
