@@ -3,8 +3,10 @@ package com.group9.helpdesk.acceptance;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.group9.helpdesk.ticket.domain.Status;
+import com.group9.helpdesk.ticket.scheduling.AutoCloseJob;
 import com.group9.helpdesk.ticket.domain.Ticket;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -13,6 +15,9 @@ import org.springframework.http.ResponseEntity;
  * Ayse = requester (owner), Mert = technician 2, Deniz = manager.
  */
 class Scenario2AcceptanceTest extends AcceptanceTestBase {
+
+    @Autowired
+    AutoCloseJob autoCloseJob;
 
     @Test
     void thirdReopenIsRejectedAndTheTicketStaysResolved() {
@@ -42,9 +47,19 @@ class Scenario2AcceptanceTest extends AcceptanceTestBase {
         at("2026-12-06T09:00:00Z");
         ResponseEntity<String> third = reopen(REQUESTER, id, "Still dropping");
         assertThat(third.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        // the 409 comes from the limit (SR-9), not from the window (SR-10): the limit is checked first
+        assertThat((String) json(third, "$.detail")).contains("already been reopened");
         Ticket after = stored(id);
         assertThat(after.getStatus()).isEqualTo(Status.RESOLVED);
         assertThat(after.getReopenCount()).isEqualTo(2);
+
+        // Final state: still Resolved exactly 7 days after the last resolution, closed one second later (T10, SR-26)
+        at("2026-12-12T10:00:00Z");
+        autoCloseJob.closeDueTickets();
+        assertThat(stored(id).getStatus()).isEqualTo(Status.RESOLVED);
+        at("2026-12-12T10:00:01Z");
+        autoCloseJob.closeDueTickets();
+        assertThat(stored(id).getStatus()).isEqualTo(Status.CLOSED);
     }
 
     @Test
@@ -124,8 +139,9 @@ class Scenario2AcceptanceTest extends AcceptanceTestBase {
     }
 
     private ResponseEntity<String> reopen(String user, long id, String reason) {
+        String escaped = reason.replace("\\", "\\\\").replace("\"", "\\\"");
         return post(user, "/api/tickets/" + id + "/reopen",
-                "{\"reason\": \"" + reason + "\", \"version\": " + versionOf(id) + "}");
+                "{\"reason\": \"" + escaped + "\", \"version\": " + versionOf(id) + "}");
     }
 
     private Ticket stored(long id) {
