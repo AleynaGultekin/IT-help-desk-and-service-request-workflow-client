@@ -235,4 +235,22 @@ class TicketServiceTest {
         assertThatThrownBy(() -> service.getFor(created.getId(), 1L, Role.REQUESTER))
                 .isInstanceOf(TransitionNotPermittedException.class);
     }
+
+    @Test
+    void requesterReadsOwnTicket() {
+        // Guard: requester 1 reads the ticket created by requester 1 (SR-3)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        assertThat(service.getFor(created.getId(), 1L, Role.REQUESTER).getId()).isEqualTo(created.getId());
+    }
+
+    @Test
+    void managerReadsAnotherRequestersTicket() {
+        // Guard: technicians and managers keep reading all tickets
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 5L, CLOCK));
+
+        assertThat(service.getFor(created.getId(), 3L, Role.MANAGER).getId()).isEqualTo(created.getId());
+    }
 }
