@@ -395,4 +395,16 @@ class TicketApiTest {
                 .hasStatus(HttpStatus.UNAUTHORIZED)
                 .headers().containsHeader("WWW-Authenticate");
     }
+
+    @Test
+    void requesterGets403ForAnotherRequestersTicket() {
+        // Given: ticket 1 belongs to another requester (SR-4)
+        given(ticketService.getFor(1L, 1L, Role.REQUESTER))
+                .willThrow(new TransitionNotPermittedException("A requester can only view own tickets."));
+
+        // When / Then: requester 1 reads it; user id and role come from the login
+        assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("requester", "test-requester")))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .bodyJson().extractingPath("$.detail").isEqualTo("A requester can only view own tickets.");
+    }
 }
