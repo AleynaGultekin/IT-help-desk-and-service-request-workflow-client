@@ -27,6 +27,7 @@ class Nfr5CreatePerformanceTest extends AcceptanceTestBase {
             existing.add(Ticket.create("Existing ticket " + i, "Seed for NFR-5.", "Hardware", "ext. 2204", 1L, clock));
         }
         repository.saveAll(existing);
+        assertThat(repository.count()).isEqualTo(EXISTING_TICKETS);
 
         // When: the requester creates 100 tickets one after another over real HTTP
         List<Long> millis = new ArrayList<>();
@@ -38,6 +39,17 @@ class Nfr5CreatePerformanceTest extends AcceptanceTestBase {
             millis.add((System.nanoTime() - start) / 1_000_000);
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         }
+
+        // Context, not part of NFR-5: login only - 100 consecutive GET /actuator/info with the same demo user (bcrypt)
+        List<Long> loginMillis = new ArrayList<>();
+        for (int i = 1; i <= REQUESTS; i++) {
+            long start = System.nanoTime();
+            assertThat(get(REQUESTER, "/actuator/info").getStatusCode()).isEqualTo(HttpStatus.OK);
+            loginMillis.add((System.nanoTime() - start) / 1_000_000);
+        }
+        List<Long> loginSorted = loginMillis.stream().sorted().toList();
+        System.out.printf("NFR-5 context: login only (GET /actuator/info) median %d, p95 %d ms%n",
+                loginSorted.get(REQUESTS / 2), loginSorted.get(94));
 
         // Then: at least 95 of them within 1 s; the numbers are printed for docs/nfr/NFR-5.md
         List<Long> sorted = millis.stream().sorted().toList();
