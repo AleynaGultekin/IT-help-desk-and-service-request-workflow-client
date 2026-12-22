@@ -1,11 +1,12 @@
 package com.group9.helpdesk.config;
 
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import java.nio.charset.StandardCharsets;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -37,12 +38,12 @@ public class SecurityConfig {
             // Stateless REST API with HTTP Basic: no session cookie, so CSRF protection is not needed for /api/**
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
-                .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, denied) -> {
-                    response.setStatus(HttpStatus.FORBIDDEN.value());
-                    response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-                    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-                    response.getWriter().write(ROLE_DENIED_PROBLEM);
-                }));
+            .exceptionHandling(ex -> ex.accessDeniedHandler((request, response, denied) -> {
+                response.setStatus(HttpStatus.FORBIDDEN.value());
+                response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+                response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                response.getWriter().write(ROLE_DENIED_PROBLEM);
+            }));
         return http.build();
     }
 }
