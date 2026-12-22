@@ -239,7 +239,7 @@ Each system requirement refines one user requirement. Times always come from the
 | NFR-7 | Security | The system shall store all user passwords using the BCrypt password-hashing algorithm and shall never store passwords in plain text. |
 | NFR-8 | Security | The system shall return HTTP 401 Unauthorized when a request is made to a protected endpoint without valid authentication credentials. |
 | NFR-9 | Testability | The system shall use an injectable `Clock` for all time-dependent business rules, allowing tests to provide a fixed clock and verify time-dependent behavior deterministically. |
-| NFR-10 | Maintainability | Every change shall maintain at least 80% test coverage for domain business logic, measured by JaCoCo during the CI pipeline. Configured in CI with JaCoCo (HD-96): the build fails below 80 % line coverage in the core packages. |
+| NFR-10 | Maintainability | Every change shall maintain at least 80% test coverage for domain business logic, measured by JaCoCo during the CI pipeline. Configured in CI with JaCoCo (HD-96): the build fails below 80 % line coverage in the core packages `ticket.domain` and `ticket.service`. |
 
 ## 7. Feasibility
 
