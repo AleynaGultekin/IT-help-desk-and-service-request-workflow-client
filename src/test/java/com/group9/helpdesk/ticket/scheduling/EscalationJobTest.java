@@ -109,6 +109,21 @@ class EscalationJobTest {
     ApplicationContext context;
 
 
+    @Test
+    void noJobIsScheduledWhileTheTestsRun() {
+        // Given / When: an ordinary test context has started (review #117)
+        List<String> scheduledCrons = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
+                .flatMap(holder -> holder.getScheduledTasks().stream())
+                .map(scheduled -> scheduled.getTask())
+                .filter(CronTask.class::isInstance)
+                .map(CronTask.class::cast)
+                .map(CronTask::getExpression)
+                .toList();
+
+        // Then: the real scheduler must not change test tickets on the real clock
+        assertThat(scheduledCrons).isEmpty();
+    }
+
     private Ticket highTicket() {
         Ticket ticket = Ticket.create("Network down in lab C-101", "No connection in the whole lab.",
                 "Network", "ext. 2204", 1L, CREATED);
