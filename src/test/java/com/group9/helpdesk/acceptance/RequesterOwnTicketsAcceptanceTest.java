@@ -26,7 +26,8 @@ class RequesterOwnTicketsAcceptanceTest extends AcceptanceTestBase {
         assertThat(other.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat((String) json(other, "$.detail")).isEqualTo("A requester can only view own tickets.");
 
-        // And: technicians and managers still read every ticket
+        // And: technicians and managers still read every ticket by id - intended (reply on #109, SR-4 / SR-12),
+        // to be confirmed on 24 Dec; if the team decides otherwise, the technician2 assertion changes
         assertThat(get(TECHNICIAN2, "/api/tickets/" + id).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(get(MANAGER, "/api/tickets/" + id).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
