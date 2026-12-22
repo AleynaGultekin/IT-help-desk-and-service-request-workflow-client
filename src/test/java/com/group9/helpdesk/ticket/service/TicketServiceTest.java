@@ -224,4 +224,44 @@ class TicketServiceTest {
         assertThat(loaded.getStatus()).isEqualTo(Status.IN_PROGRESS);
         assertThat(loaded.getVersion()).isEqualTo(2L);
     }
+
+    @Test
+    void requesterCannotReadAnotherRequestersTicket() {
+        // Given: a ticket created by requester 5
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 5L, CLOCK));
+
+        // When / Then: requester 1 tries to read it (SR-4)
+        assertThatThrownBy(() -> service.getFor(created.getId(), 1L, Role.REQUESTER))
+                .isInstanceOf(TransitionNotPermittedException.class);
+    }
+
+    @Test
+    void requesterReadsOwnTicket() {
+        // Guard: requester 1 reads the ticket created by requester 1 (SR-3)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        assertThat(service.getFor(created.getId(), 1L, Role.REQUESTER).getId()).isEqualTo(created.getId());
+    }
+
+    @Test
+    void managerReadsAnotherRequestersTicket() {
+        // Guard: technicians and managers keep reading all tickets
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 5L, CLOCK));
+
+        assertThat(service.getFor(created.getId(), 3L, Role.MANAGER).getId()).isEqualTo(created.getId());
+    }
+
+    @Test
+    void userWithoutARoleCannotReadATicket() {
+        // Given: a ticket created by requester 1
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        // When / Then: a login without a role is rejected (fail closed)
+        assertThatThrownBy(() -> service.getFor(created.getId(), 1L, null))
+                .isInstanceOf(TransitionNotPermittedException.class);
+    }
 }

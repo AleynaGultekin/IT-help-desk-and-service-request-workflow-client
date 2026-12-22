@@ -57,7 +57,7 @@ class TicketApiTest {
         Ticket ticket = Ticket.create("Projector in B-204 is broken",
                 "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", 1L);
-        given(ticketService.get(1L)).willReturn(ticket);
+        given(ticketService.getFor(1L, 1L, Role.REQUESTER)).willReturn(ticket);
 
         // When / Then: the requester reads it
         assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("requester", "test-requester")))
@@ -68,7 +68,7 @@ class TicketApiTest {
     @Test
     void unknownIdGives404WithProblemDetail() {
         // Given: no ticket 999
-        given(ticketService.get(999L)).willThrow(new TicketNotFoundException(999L));
+        given(ticketService.getFor(999L, 1L, Role.REQUESTER)).willThrow(new TicketNotFoundException(999L));
 
         // When / Then
         assertThat(mvc.get().uri("/api/tickets/999").with(httpBasic("requester", "test-requester")))
@@ -394,5 +394,17 @@ class TicketApiTest {
                         """))
                 .hasStatus(HttpStatus.UNAUTHORIZED)
                 .headers().containsHeader("WWW-Authenticate");
+    }
+
+    @Test
+    void requesterGets403ForAnotherRequestersTicket() {
+        // Given: ticket 1 belongs to another requester (SR-4)
+        given(ticketService.getFor(1L, 1L, Role.REQUESTER))
+                .willThrow(new TransitionNotPermittedException("A requester can only view own tickets."));
+
+        // When / Then: requester 1 reads it; user id and role come from the login
+        assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("requester", "test-requester")))
+                .hasStatus(HttpStatus.FORBIDDEN)
+                .bodyJson().extractingPath("$.detail").isEqualTo("A requester can only view own tickets.");
     }
 }

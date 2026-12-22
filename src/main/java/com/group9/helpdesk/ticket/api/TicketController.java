@@ -50,8 +50,8 @@ public class TicketController {
     }
 
     @GetMapping("/{id}")
-    public TicketResponse get(@PathVariable Long id) {
-        return TicketResponse.from(ticketService.get(id));
+    public TicketResponse get(@PathVariable Long id, Authentication authentication) {
+        return TicketResponse.from(ticketService.getFor(id, userIdOf(authentication), roleOf(authentication)));
     }
 
     @PostMapping("/{id}/assign")
