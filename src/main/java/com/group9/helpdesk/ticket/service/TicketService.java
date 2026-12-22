@@ -6,6 +6,7 @@ import com.group9.helpdesk.ticket.domain.Ticket;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
+import java.util.Objects;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,7 +97,11 @@ public class TicketService {
     /** A requester may read only own tickets; technicians and managers read all (SR-3, SR-4, HD-142). */
     @Transactional(readOnly = true)
     public Ticket getFor(Long id, Long userId, Role role) {
-        return get(id);
+        Ticket ticket = get(id);
+        if (role == Role.REQUESTER && !Objects.equals(ticket.getRequesterId(), userId)) {
+            throw new TransitionNotPermittedException("A requester can only view own tickets.");
+        }
+        return ticket;
     }
 
     /** SR-20: the client must send the version it last saw; an outdated one changes nothing. */
