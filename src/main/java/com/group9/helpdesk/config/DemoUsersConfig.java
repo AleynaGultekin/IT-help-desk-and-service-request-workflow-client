@@ -17,16 +17,17 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 @Configuration
 public class DemoUsersConfig {
 
-    /** Ids of the demo users until users are stored in the database (HD-101); technician2 is optional (HD-145). */
+    /** Ids of the demo users until users are stored in the database (HD-101); technician2 and requester2 are optional (HD-145). */
     public static final Map<String, Long> DEMO_USER_IDS =
-            Map.of("requester", 1L, "technician", 2L, "manager", 3L, "technician2", 4L);
+            Map.of("requester", 1L, "technician", 2L, "manager", 3L, "technician2", 4L, "requester2", 5L);
 
     @Bean
     UserDetailsService demoUsers(
             @Value("${helpdesk.demo-users.requester-password}") String requesterPassword,
             @Value("${helpdesk.demo-users.technician-password}") String technicianPassword,
             @Value("${helpdesk.demo-users.manager-password}") String managerPassword,
-            @Value("${helpdesk.demo-users.technician2-password:}") String technician2Password) {
+            @Value("${helpdesk.demo-users.technician2-password:}") String technician2Password,
+            @Value("${helpdesk.demo-users.requester2-password:}") String requester2Password) {
         PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
         List<UserDetails> users = new ArrayList<>(List.of(
                 User.withUsername("requester").password(encoder.encode(requesterPassword))
@@ -35,10 +36,16 @@ public class DemoUsersConfig {
                         .roles("TECHNICIAN").build(),
                 User.withUsername("manager").password(encoder.encode(managerPassword))
                         .roles("MANAGER").build()));
-        if (!technician2Password.isBlank()) {
-            users.add(User.withUsername("technician2").password(encoder.encode(technician2Password))
-                    .roles("TECHNICIAN").build());
-        }
+        addIfSet(users, encoder, "technician2", technician2Password, "TECHNICIAN");
+        addIfSet(users, encoder, "requester2", requester2Password, "REQUESTER");
         return new InMemoryUserDetailsManager(users);
+    }
+
+    /** Optional users for HTTP tests (HD-145): created only if their password is set. */
+    private static void addIfSet(List<UserDetails> users, PasswordEncoder encoder,
+                                 String name, String password, String role) {
+        if (password != null && !password.isBlank()) {
+            users.add(User.withUsername(name).password(encoder.encode(password)).roles(role).build());
+        }
     }
 }
