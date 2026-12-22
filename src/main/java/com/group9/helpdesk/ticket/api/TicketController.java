@@ -86,6 +86,18 @@ public class TicketController {
                 userIdOf(authentication), roleOf(authentication), request.version()));
     }
 
+    @PostMapping("/{id}/hold")
+    public TicketResponse hold(@PathVariable Long id, @Valid @RequestBody HoldRequest request,
+                               Principal principal) {
+        return TicketResponse.from(ticketService.hold(id, userIdOf(principal), request.reason(), request.version()));
+    }
+
+    @PostMapping("/{id}/resume")
+    public TicketResponse resume(@PathVariable Long id, @Valid @RequestBody ResumeRequest request,
+                                 Principal principal) {
+        return TicketResponse.from(ticketService.resume(id, userIdOf(principal), request.version()));
+    }
+
     /** Id of the logged-in demo user; null if the user is not in the demo table (HD-101). */
     private static Long userIdOf(Principal principal) {
         return principal == null ? null : DemoUsersConfig.DEMO_USER_IDS.get(principal.getName());
