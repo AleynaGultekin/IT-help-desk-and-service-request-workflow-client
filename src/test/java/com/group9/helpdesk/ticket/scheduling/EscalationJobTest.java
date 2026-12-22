@@ -10,11 +10,15 @@ import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.config.CronTask;
+import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.context.TestPropertySource;
 
 /** Escalation job against PostgreSQL in Testcontainers (SR-21, CR-1). */
@@ -98,6 +102,26 @@ class EscalationJobTest {
         assertThat(secondRun).isEqualTo(0);
         assertThat(repository.findById(id).orElseThrow().getHistory().stream()
                 .filter(entry -> "escalation".equals(entry.fieldName())).count()).isEqualTo(1L);
+    }
+
+
+    @Autowired
+    ApplicationContext context;
+
+    @Test
+    void jobIsScheduledByTheApplication() {
+        // When: the application has started (AC5)
+        List<String> cronOfTheJob = context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
+                .flatMap(holder -> holder.getScheduledTasks().stream())
+                .map(scheduled -> scheduled.getTask())
+                .filter(CronTask.class::isInstance)
+                .map(CronTask.class::cast)
+                .filter(task -> task.getRunnable().toString().contains("EscalationJob.escalateDueTickets"))
+                .map(CronTask::getExpression)
+                .toList();
+
+        // Then: the escalation job runs on its schedule
+        assertThat(cronOfTheJob).containsExactly("0 */5 * * * *");
     }
 
 
