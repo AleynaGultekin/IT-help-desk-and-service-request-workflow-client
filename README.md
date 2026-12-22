@@ -116,4 +116,4 @@ The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) a
 | Design | [`uml/`](docs/uml/) – use cases, domain classes, ticket states, sequence diagrams (PlantUML) |
 | Testing and quality | [`tdd/`](docs/tdd/) (one record per TDD card), [`coverage.md`](docs/coverage.md) (JaCoCo rule), [`defect-log.md`](docs/defect-log.md) |
 | Process | [`working-agreement.md`](docs/working-agreement.md), [`kanban-policies.md`](docs/kanban-policies.md), [`flow-metrics.md`](docs/flow-metrics.md), [`evidence/`](docs/evidence/) (board and chart screenshots), [`meetings/`](docs/meetings/), [`pairing-log.md`](docs/pairing-log.md), [`risks.md`](docs/risks.md), [`ai-usage.md`](docs/ai-usage.md) |
-| Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1) |
+| Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1), [`deploy.md`](docs/deploy.md) – run a released image from GHCR, rollback |

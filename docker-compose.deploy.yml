@@ -1,0 +1,11 @@
+# HD-143: run the image that CI pushed to GHCR (HD-117) instead of building locally.
+# Use together with docker-compose.yml – db, environment, ports and volume come from there:
+#   APP_VERSION=v0.2 docker compose -f docker-compose.yml -f docker-compose.deploy.yml pull app
+#   APP_VERSION=v0.2 docker compose -f docker-compose.yml -f docker-compose.deploy.yml up -d
+# APP_VERSION is a release tag (v0.2) or a short commit SHA of main. Details: docs/deploy.md
+services:
+  app:
+    build: !reset null
+    image: ghcr.io/aleynagultekin/helpdesk:${APP_VERSION:?Set APP_VERSION, e.g. v0.2 or a short commit SHA}
+    # CI builds linux/amd64 only; Docker Desktop on Apple Silicon runs it with emulation.
+    platform: linux/amd64
