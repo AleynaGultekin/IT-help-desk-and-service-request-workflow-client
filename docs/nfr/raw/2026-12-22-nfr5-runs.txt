@@ -1,0 +1,15 @@
+NFR-5: 100 of 100 within 1000 ms; min 54, median 56, p95 59, max 222 ms; first request 222 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.56 s -- in com.group9.helpdesk.acceptance.Nfr5CreatePerformanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+---
+NFR-5: 100 of 100 within 1000 ms; min 54, median 56, p95 59, max 212 ms; first request 212 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.95 s -- in com.group9.helpdesk.acceptance.Nfr5CreatePerformanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+---
+NFR-5: 100 of 100 within 1000 ms; min 54, median 56, p95 59, max 208 ms; first request 208 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.89 s -- in com.group9.helpdesk.acceptance.Nfr5CreatePerformanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+---
