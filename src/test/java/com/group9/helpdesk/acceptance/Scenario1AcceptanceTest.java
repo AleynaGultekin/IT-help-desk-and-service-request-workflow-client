@@ -65,4 +65,49 @@ class Scenario1AcceptanceTest extends AcceptanceTestBase {
         autoCloseJob.closeDueTickets();
         assertThat((String) json(get(REQUESTER, "/api/tickets/" + id), "$.status")).isEqualTo("CLOSED");
     }
+
+    @Test
+    void anotherTechnicianCannotResolveAndTheTicketStaysInProgress() {
+        // Given: Ayse's ticket, assigned to Mert (technician 2) and in progress
+        long id = ticketInProgressWithTechnician2();
+
+        // When: another technician (technician2) tries to resolve it (SR-19, "what can go wrong")
+        at("2026-12-15T09:00:00Z");
+        ResponseEntity<String> response = post(TECHNICIAN2, "/api/tickets/" + id + "/resolve", """
+                {"note": "Replaced the lamp; tested with a laptop", "resolutionCategory": "Hardware", "version": %d}
+                """.formatted(versionOf(id)));
+
+        // Then: 403 and the ticket is still in progress
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat((String) json(get(REQUESTER, "/api/tickets/" + id), "$.status")).isEqualTo("IN_PROGRESS");
+    }
+
+    @Test
+    void noteOfTwelveCharactersIsRejectedAndTheTicketStaysInProgress() {
+        // Given: Ayse's ticket, assigned to Mert (technician 2) and in progress
+        long id = ticketInProgressWithTechnician2();
+
+        // When: Mert resolves with a 12-character note (SR-16, "what can go wrong")
+        at("2026-12-15T09:00:00Z");
+        ResponseEntity<String> response = post(TECHNICIAN, "/api/tickets/" + id + "/resolve", """
+                {"note": "Lamp changed", "resolutionCategory": "Hardware", "version": %d}
+                """.formatted(versionOf(id)));
+
+        // Then: 400 and the ticket is still in progress
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat((String) json(get(REQUESTER, "/api/tickets/" + id), "$.status")).isEqualTo("IN_PROGRESS");
+    }
+
+    private long ticketInProgressWithTechnician2() {
+        at("2026-12-14T10:00:00Z");
+        long id = ((Number) json(post(REQUESTER, "/api/tickets", """
+                {"title": "Projector in B-204 does not turn on", "description": "It does not turn on.",
+                 "category": "Hardware", "contactInfo": "ext. 2204"}
+                """), "$.id")).longValue();
+        at("2026-12-14T11:00:00Z");
+        post(MANAGER, "/api/tickets/" + id + "/assign", "{\"technicianId\": 2, \"version\": " + versionOf(id) + "}");
+        at("2026-12-14T11:30:00Z");
+        post(TECHNICIAN, "/api/tickets/" + id + "/start", "{\"version\": " + versionOf(id) + "}");
+        return id;
+    }
 }
