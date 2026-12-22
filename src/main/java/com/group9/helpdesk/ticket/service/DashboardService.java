@@ -34,6 +34,9 @@ public class DashboardService {
         if (role != Role.MANAGER && role != Role.TECHNICIAN) {
             throw new TransitionNotPermittedException("Only managers and technicians can access the dashboard");
         }
+        if (userId == null) {
+            throw new TransitionNotPermittedException("User ID is required to access the dashboard");
+        }
 
         List<Ticket> visible = repository.findAll().stream()
                 .filter(ticket -> OPEN_STATUSES.contains(ticket.getStatus()))
