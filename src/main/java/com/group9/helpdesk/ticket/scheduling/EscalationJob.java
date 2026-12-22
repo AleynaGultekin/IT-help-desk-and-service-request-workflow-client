@@ -6,6 +6,7 @@ import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.util.Set;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /** Checks open tickets regularly and stores new escalations (SR-21, CR-1). */
@@ -21,6 +22,7 @@ public class EscalationJob {
     }
 
     /** Returns how many tickets got a new escalation. */
+    @Scheduled(cron = "${helpdesk.escalation.cron:0 */5 * * * *}")
     public int escalateDueTickets() {
         int escalated = 0;
         for (Ticket ticket : repository.findByStatusIn(Set.of(
