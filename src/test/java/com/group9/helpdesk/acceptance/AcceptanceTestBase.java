@@ -24,6 +24,8 @@ abstract class AcceptanceTestBase {
     protected static final String REQUESTER = "requester";
     protected static final String TECHNICIAN = "technician";
     protected static final String MANAGER = "manager";
+    protected static final String TECHNICIAN2 = "technician2";
+    protected static final String REQUESTER2 = "requester2";
 
     @Value("${local.server.port}")
     int port;
