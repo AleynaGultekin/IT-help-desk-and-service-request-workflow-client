@@ -1,55 +1,67 @@
 @startuml seq-resolve-ticket
-title Help Desk - Sequence: Technician resolves ticket (T7; SR-8, SR-16, SR-19) - design
+title Help Desk - Sequence: Technician resolves ticket (T7; SR-8, SR-16, SR-19, SR-20) - v1.1 after HD-121
 
 actor "Technician" as U
+participant "SecurityConfig" as SC
 participant "TicketController\nPOST /api/tickets/{id}/resolve" as C
 participant "TicketService" as S
 database "TicketRepository" as R
 participant "Ticket" as T
 participant "Clock" as K
 
-U -> C : POST /api/tickets/{id}/resolve\n{resolutionNote, resolutionCategory}
-C -> S : resolve(id, note, category, user)
-S -> R : findById(id)
+U -> SC : POST /api/tickets/{id}/resolve\n{resolutionNote, resolutionCategory, version} (HTTP Basic)
 
-alt ticket does not exist
-  R --> S : empty
-  S --> U : 404 Not Found
-else ticket found
-  R --> S : ticket
-  S -> K : instant()
-  K --> S : now
+alt role is not TECHNICIAN (coarse check, HD-121)
+  SC --> U : 403 Forbidden (ProblemDetail, HD-137; service is not called)
+else role allowed
+  SC -> C : request
+  C -> S : resolve(id, technicianId, note, category, version)\n(user id from the login)
+  S -> R : findById(id)
 
-  alt user is not the assigned technician (SR-8, SR-19)
-    S -> T : resolve(technicianId, note, category)
-    T --> S : TransitionNotPermittedException (HD-64)
-    S --> U : 403 Forbidden, status unchanged
-  else status is not IN_PROGRESS (SR-8)
-    S -> T : resolve(technicianId, note, category)
-    T --> S : InvalidTicketStateException (HD-76)
-    S --> U : 409 Conflict, status unchanged
-  else note shorter than 20 characters after strip(), or category null / blank (SR-16)
-    S -> T : resolve(technicianId, note, category)
-    T --> S : InvalidTicketInputException (HD-75, HD-76)
-    S --> U : 400 Bad Request, status unchanged
-  else all checks pass
-    S -> T : resolve(technicianId, note, category)
-    note right of T
-      status = RESOLVED
-      resolvedAt = now (HD-77, planned)
-      history entry: user, now
-    end note
-    S -> R : save(ticket)
-    S --> U : 200 OK {status: RESOLVED, resolvedAt}
+  alt ticket does not exist
+    R --> S : empty
+    S --> U : 404 Not Found (ProblemDetail)
+  else ticket found
+    R --> S : ticket
+
+    alt version in the request != ticket version (SR-20, requireVersion)
+      S --> U : 409 Conflict (outdated version), nothing changes
+    else version matches
+      S -> T : resolve(technicianId, note, category, clock)
+      T -> K : instant()
+      K --> T : now
+
+      alt user is not the assigned technician (SR-8, SR-19)
+        T --> S : TransitionNotPermittedException (HD-64)
+        S --> U : 403 Forbidden (ProblemDetail), status unchanged
+      else status is not IN_PROGRESS (SR-8)
+        T --> S : InvalidTicketStateException (HD-76)
+        S --> U : 409 Conflict, status unchanged
+      else note shorter than 20 characters after strip(), or category null / blank (SR-16)
+        T --> S : InvalidTicketInputException (HD-75, HD-76)
+        S --> U : 400 Bad Request, status unchanged
+      else all checks pass
+        note right of T
+          status = RESOLVED, note stored stripped (HD-94)
+          resolvedAt = now (HD-77)
+          history entry: user, now (HD-102)
+        end note
+        T --> S : ok
+        S -> R : saveAndFlush(ticket)
+        S --> U : 200 OK {ticket}
+      end
+    end
   end
 end
 
 note over C, T
-  Check order follows docs/specifications.md, section 1 (403 → 409 → 400).
-  Implemented in Ticket.resolve: assignee rule (HD-64), 20-character note
-  (HD-75), status check 409, stripped note and category check (HD-76).
-  Planned: TicketService, repository, HTTP mapping of the exceptions
-  to 403 / 409 / 400 as ProblemDetail (D1, later card); resolvedAt (HD-77).
+  v1.1 (22 Dec 2026, after HD-121): endpoint, service and ProblemDetail
+  mapping (D1) are implemented. Order: role (SecurityConfig, 403) -> 404 ->
+  version (409, SR-20) -> domain 403 -> 409 -> 400 (specifications.md, section 1).
+  Changed from the design version: SecurityConfig and version check added;
+  resolvedAt and the HTTP mapping are no longer planned.
+  Since HD-137 (#105) the 403 from SecurityConfig is a ProblemDetail too
+  (two kinds of 403 were found in Esra's reviews of #98 and #101).
 end note
 
 @enduml

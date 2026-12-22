@@ -56,3 +56,5 @@ The old version is in `docs/uml/v1.0/seq-reopen-ticket.puml`.
 | `Ticket.autoCloseIfDue(clock): boolean` | added (T10 in the state diagram was already there) | HD-116 (SR-26) |
 | `AutoCloseJob` (new) | nightly job that calls `Ticket.autoCloseIfDue` for Resolved tickets | HD-119 (SR-26) |
 | `Ticket.hold(...)`, `Ticket.resume(...)` | added (T5, T6 were already in the state diagram) | HD-123 (SR-19) |
+| `seq-reopen-ticket.puml` v1.2 | SecurityConfig role check (403, service not called) and version check (409, SR-20) before the domain; new resolution deadline (R7) no longer "planned"; 403 from SecurityConfig shown as ProblemDetail; note on the check order | HD-121 (#98), HD-127 (SR-25), HD-137 (#105); HD-136 |
+| `seq-resolve-ticket.puml` v1.1 | SecurityConfig role check and version check (409, SR-20) added; `resolvedAt` and the ProblemDetail mapping no longer "planned"; 403 from SecurityConfig shown as ProblemDetail | HD-121 (#98), HD-77, HD-137 (#105); HD-136 |
