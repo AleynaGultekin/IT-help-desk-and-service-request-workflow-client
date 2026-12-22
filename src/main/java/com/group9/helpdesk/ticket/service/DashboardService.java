@@ -38,7 +38,7 @@ public class DashboardService {
             throw new TransitionNotPermittedException("User ID is required to access the dashboard");
         }
 
-        List<Ticket> visible = repository.findAll().stream()
+        List<Ticket> visible = repository.findByStatusIn(OPEN_STATUSES).stream()
                 .filter(ticket -> OPEN_STATUSES.contains(ticket.getStatus()))
                 .filter(ticket -> role != Role.TECHNICIAN
                         || Objects.equals(ticket.getAssigneeId(), userId))

@@ -2,6 +2,7 @@ package com.group9.helpdesk.ticket.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -40,7 +41,7 @@ class DashboardServiceTest {
         resolved.assign(TECHNICIAN_ID, CLOCK);
         resolved.start(TECHNICIAN_ID);
         resolved.resolve(TECHNICIAN_ID, "Replaced the mouse with a new one", "Hardware", CLOCK);
-        when(repository.findAll()).thenReturn(List.of(newTicket, assigned, resolved));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(newTicket, assigned, resolved));
 
         // When: the manager opens the dashboard
         Dashboard dashboard = service.forUser(MANAGER_ID, Role.MANAGER);
@@ -58,7 +59,7 @@ class DashboardServiceTest {
         own.assign(TECHNICIAN_ID, CLOCK);
         Ticket other = ticket(4L, "Laptop does not start");
         other.assign(7L, CLOCK);
-        when(repository.findAll()).thenReturn(List.of(own, other));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(own, other));
 
         // When: technician 2 opens the dashboard
         Dashboard dashboard = service.forUser(TECHNICIAN_ID, Role.TECHNICIAN);
@@ -75,7 +76,7 @@ class DashboardServiceTest {
         Ticket high = ticket(1L, "Network down in lab C-101");
         high.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CLOCK);
         Ticket medium = ticket(2L, "Printer is offline");
-        when(repository.findAll()).thenReturn(List.of(high, medium));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(high, medium));
         Clock requestTime = Clock.fixed(Instant.parse("2026-12-09T14:00:01Z"), ZoneOffset.UTC);
         DashboardService serviceAtRequestTime = new DashboardService(repository, requestTime);
 
@@ -97,7 +98,7 @@ class DashboardServiceTest {
         Clock checkTime = Clock.fixed(Instant.parse("2026-12-09T14:00:01Z"), ZoneOffset.UTC);
         high.checkEscalation(checkTime);
         medium.checkEscalation(checkTime);
-        when(repository.findAll()).thenReturn(List.of(high, medium));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(high, medium));
 
         // When: the manager opens the dashboard
         Dashboard dashboard = service.forUser(MANAGER_ID, Role.MANAGER);
@@ -112,7 +113,7 @@ class DashboardServiceTest {
     void eachDashboardTicketShowsItsFieldsWithMediumPriorityWhenNoneIsSet() {
         // Given: ticket 1 New, created at 10:00 without a priority (AC5, SR-14, SR-15)
         Ticket printer = ticket(1L, "Printer is offline");
-        when(repository.findAll()).thenReturn(List.of(printer));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(printer));
 
         // When: the manager opens the dashboard
         Dashboard dashboard = service.forUser(MANAGER_ID, Role.MANAGER);
@@ -125,7 +126,7 @@ class DashboardServiceTest {
     @Test
     void requesterCannotOpenTheDashboard() {
         // Given: one open ticket (AC6, SR-12)
-        when(repository.findAll()).thenReturn(List.of(ticket(1L, "Printer is offline")));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(ticket(1L, "Printer is offline")));
 
         // When / Then: a requester is rejected
         assertThatThrownBy(() -> service.forUser(REQUESTER_ID, Role.REQUESTER))
@@ -135,7 +136,7 @@ class DashboardServiceTest {
     @Test
     void userWithoutARoleCannotOpenTheDashboard() {
         // Given: one open ticket (allow list: only MANAGER and TECHNICIAN, fail closed)
-        when(repository.findAll()).thenReturn(List.of(ticket(1L, "Printer is offline")));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(ticket(1L, "Printer is offline")));
 
         // When / Then: a missing role is rejected like an unknown one
         assertThatThrownBy(() -> service.forUser(REQUESTER_ID, null))
@@ -145,7 +146,7 @@ class DashboardServiceTest {
     @Test
     void technicianWithoutAKnownIdIsRejectedInsteadOfSeeingUnassignedTickets() {
         // Given: one unassigned ticket (assigneeId is null) – Aleyna's review of #101
-        when(repository.findAll()).thenReturn(List.of(ticket(1L, "Printer is offline")));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(ticket(1L, "Printer is offline")));
 
         // When / Then: a technician whose id is unknown is rejected (fail closed, as in HD-101)
         assertThatThrownBy(() -> service.forUser(null, Role.TECHNICIAN))
