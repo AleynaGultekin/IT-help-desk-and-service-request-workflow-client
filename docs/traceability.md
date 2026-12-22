@@ -55,7 +55,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 
 | NFR | Jira card | Verification | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| NFR-1 Dashboard p95 < 500 ms | HD-135 measurement 1 (Esra); fix in a follow-up card | ApacheBench, 400 requests, 20 concurrent, 5,000 seeded tickets (`scripts/nfr1-seed.sql`) | `docs/nfr/NFR-1.md`: p95 1,108 ms (manager), 839 ms (technician) – **not met**; causes measured: N+1 (5,001 SQL statements per request) and bcrypt on every request (≈ 320 ms) | ⏳ measured 22 Dec, not met |
+| NFR-1 Dashboard p95 < 500 ms | HD-135 measurement 1 (Esra); fix in a follow-up card | ApacheBench, 400 requests, 20 concurrent, 5,000 seeded tickets (`scripts/nfr1-seed.sql`) | `docs/nfr/NFR-1.md`: p95 1,108 ms (manager), 839 ms (technician) – **not met**; causes measured: N+1 (5,001 SQL statements per request) and bcrypt on every request (≈ 320 ms) | 🟡 HD-138: technician 474 ms (met), manager 681 ms (not met) – see docs/nfr/NFR-1.md |
 | NFR-2 403 for every unauthorised transition | HD-62 (table), parameterised test later | One test over every cell of the decision table | – | ⏳ |
 | NFR-3 Usability, 4 of 5 users in 2 min | Week 5 (Sinem) | Task card with students from another group | HD-129 (`TicketFormTest`, test page `/`) | 🟡 form ready; usability test on 25 Dec |
 | NFR-4 Health UP within 60 s | HD-12 (Compose), HD-68 (Dockerfile); measurement week 3 (Esra) | Clean machine, README steps | – | ⏳ |
