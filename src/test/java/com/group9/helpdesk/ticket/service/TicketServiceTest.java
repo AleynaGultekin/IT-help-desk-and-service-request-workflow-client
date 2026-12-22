@@ -253,4 +253,15 @@ class TicketServiceTest {
 
         assertThat(service.getFor(created.getId(), 3L, Role.MANAGER).getId()).isEqualTo(created.getId());
     }
+
+    @Test
+    void userWithoutARoleCannotReadATicket() {
+        // Given: a ticket created by requester 1
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        // When / Then: a login without a role is rejected (fail closed)
+        assertThatThrownBy(() -> service.getFor(created.getId(), 1L, null))
+                .isInstanceOf(TransitionNotPermittedException.class);
+    }
 }
