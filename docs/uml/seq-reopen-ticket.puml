@@ -13,7 +13,7 @@ participant "Clock" as K
 U -> SC : POST /api/tickets/{id}/reopen {reason, version}\n(HTTP Basic)
 
 alt role is neither REQUESTER nor MANAGER (coarse check, HD-121)
-  SC --> U : 403 Forbidden (service is not called)
+  SC --> U : 403 Forbidden (ProblemDetail, HD-137; service is not called)
 else role allowed
 SC -> C : request
 C -> S : reopen(id, userId, role, reason, version)\n(user id and role from the login)

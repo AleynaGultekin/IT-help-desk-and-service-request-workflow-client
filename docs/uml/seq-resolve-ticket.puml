@@ -12,7 +12,7 @@ participant "Clock" as K
 U -> SC : POST /api/tickets/{id}/resolve\n{resolutionNote, resolutionCategory, version} (HTTP Basic)
 
 alt role is not TECHNICIAN (coarse check, HD-121)
-  SC --> U : 403 Forbidden (service is not called)
+  SC --> U : 403 Forbidden (ProblemDetail, HD-137; service is not called)
 else role allowed
   SC -> C : request
   C -> S : resolve(id, technicianId, note, category, version)\n(user id from the login)
@@ -60,8 +60,8 @@ note over C, T
   version (409, SR-20) -> domain 403 -> 409 -> 400 (specifications.md, section 1).
   Changed from the design version: SecurityConfig and version check added;
   resolvedAt and the HTTP mapping are no longer planned.
-  Known: the 403 from SecurityConfig has Spring Security's empty body,
-  the domain's 403 is a ProblemDetail (Esra's review of #98).
+  Since HD-137 (#105) the 403 from SecurityConfig is a ProblemDetail too
+  (two kinds of 403 were found in Esra's reviews of #98 and #101).
 end note
 
 @enduml
