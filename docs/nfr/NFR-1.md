@@ -23,7 +23,7 @@ NEW 1,500 · ASSIGNED 1,000 · IN_PROGRESS 500 · ON_HOLD 500 · RESOLVED 1,000 
 | **Manager**, 20 concurrent | 400 | 721 ms | **1,108 ms** | 1,578 ms | 1,697 ms | 25.3 |
 | **Technician 2**, 20 concurrent | 400 | 633 ms | **839 ms** | 920 ms | 987 ms | 30.4 |
 
-No errors and no non-2xx answers. ab reports 112 "failed" requests for the technician, all of type `Length`: the answer size changed during the run because tickets became overdue while the clock moved on – not an error.
+No errors and no non-2xx answers. The ab runs started after the 10 warm-up requests; all 400 ab requests are counted, none is excluded. ab reports 112 "failed" requests for the technician, all of type `Length`: the answer size changed during the run because tickets became overdue while the clock moved on – not an error.
 
 ## Why it is slow (measured)
 
