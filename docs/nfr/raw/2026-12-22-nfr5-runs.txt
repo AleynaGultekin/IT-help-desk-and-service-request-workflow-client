@@ -1,0 +1,18 @@
+=== run 1
+NFR-5 context: login only (GET /actuator/info) median 53, p95 53 ms
+NFR-5: 100 of 100 within 1000 ms; min 54, median 56, p95 59, max 220 ms; first request 220 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.79 s -- in com.group9.helpdesk.acceptance.Nfr5CreatePerformanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+=== run 2
+NFR-5 context: login only (GET /actuator/info) median 53, p95 54 ms
+NFR-5: 100 of 100 within 1000 ms; min 54, median 56, p95 58, max 207 ms; first request 207 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.40 s -- in com.group9.helpdesk.acceptance.Nfr5CreatePerformanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+=== run 3
+NFR-5 context: login only (GET /actuator/info) median 53, p95 56 ms
+NFR-5: 100 of 100 within 1000 ms; min 54, median 56, p95 58, max 211 ms; first request 211 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.38 s -- in com.group9.helpdesk.acceptance.Nfr5CreatePerformanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
