@@ -18,7 +18,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -187,18 +186,24 @@ public class Ticket {
         if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
             escalateOnce("FIRST_RESPONSE", clock.instant());
         }
-        if (policy.shouldEscalateForResolution(priority, status, createdAt)) {
+        if (policy.shouldEscalateForResolution(priority, status, resolutionStart())) {
             escalateOnce("RESOLUTION", clock.instant());
         }
     }
 
     /** A8: at most one escalation entry per deadline type, also after a removal (D16). */
     private void escalateOnce(String deadlineType, Instant at) {
-        boolean alreadyEscalated = history.stream().anyMatch(entry ->
-                "escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue()));
-        if (!alreadyEscalated) {
-            record("escalation", null, deadlineType, null, priority.name(), at);
+        boolean renewedByReopen = "RESOLUTION".equals(deadlineType);
+        for (int i = history.size() - 1; i >= 0; i--) {
+            TicketHistoryEntry entry = history.get(i);
+            if (renewedByReopen && isReopen(entry)) {
+                break;
+            }
+            if ("escalation".equals(entry.fieldName()) && deadlineType.equals(entry.newValue())) {
+                return;
+            }
         }
+        record("escalation", null, deadlineType, null, priority.name(), at);
     }
 
     /** SR-24: the manager removes the escalation flag with a reason (D16). */
@@ -223,9 +228,7 @@ public class Ticket {
     private Set<String> activeEscalations() {
         Set<String> active = new HashSet<>();
         for (TicketHistoryEntry entry : history) {
-            if ("status".equals(entry.fieldName())
-                    && "RESOLVED".equals(entry.oldValue())
-                    && "ASSIGNED".equals(entry.newValue())) {
+            if (isReopen(entry)) {
                 active.clear();
                 continue;
             }
@@ -274,9 +277,7 @@ public class Ticket {
     private Instant resolutionStart() {
         for (int i = history.size() - 1; i >= 0; i--) {
             TicketHistoryEntry entry = history.get(i);
-            if ("status".equals(entry.fieldName())
-                    && Status.RESOLVED.name().equals(entry.oldValue())
-                    && Status.ASSIGNED.name().equals(entry.newValue())) {
+            if (isReopen(entry)) {
                 return entry.changedAt();
             }
         }
@@ -286,6 +287,13 @@ public class Ticket {
     /** SR-14: a ticket without a priority is handled as Medium. */
     public Priority effectivePriority() {
         return priority == null ? Priority.MEDIUM : priority;
+    }
+
+    /** SR-25: a status change from Resolved back to Assigned is a reopen. */
+    private static boolean isReopen(TicketHistoryEntry entry) {
+        return "status".equals(entry.fieldName())
+                && Status.RESOLVED.name().equals(entry.oldValue())
+                && Status.ASSIGNED.name().equals(entry.newValue());
     }
 
     /** SR-19: only the technician assigned to the ticket. */
