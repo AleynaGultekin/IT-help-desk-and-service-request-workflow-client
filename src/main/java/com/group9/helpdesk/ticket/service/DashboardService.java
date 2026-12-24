@@ -4,12 +4,14 @@ import com.group9.helpdesk.ticket.domain.DeadlineCalculator;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Ticket;
+import com.group9.helpdesk.ticket.domain.TicketHistoryEntry;
 import com.group9.helpdesk.ticket.domain.TransitionNotPermittedException;
 import com.group9.helpdesk.ticket.persistence.TicketRepository;
 import java.time.Clock;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,11 +66,15 @@ public class DashboardService {
     }
 
     private DashboardTicket toDashboardTicket(Ticket ticket, DeadlineCalculator calculator) {
+        Optional<TicketHistoryEntry> escalation =
+                ticket.isEscalated() ? ticket.latestEscalation() : Optional.empty();
         return new DashboardTicket(
                 ticket.getId(),
                 ticket.getTitle(),
                 ticket.getStatus(),
                 ticket.effectivePriority(),
-                ticket.resolutionDeadline(calculator));
+                ticket.resolutionDeadline(calculator),
+                escalation.map(TicketHistoryEntry::newValue).orElse(null),
+                escalation.map(TicketHistoryEntry::changedAt).orElse(null));
     }
 }
