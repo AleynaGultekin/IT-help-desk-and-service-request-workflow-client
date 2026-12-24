@@ -407,4 +407,19 @@ class TicketApiTest {
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .bodyJson().extractingPath("$.detail").isEqualTo("A requester can only view own tickets.");
     }
+
+    @Test
+    void answerCarriesTheTicketVersion() {
+        // Given: ticket 1 is stored in version 1 (AC1, SR-20)
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        ReflectionTestUtils.setField(ticket, "version", 1L);
+        given(ticketService.getFor(1L, 3L, Role.MANAGER)).willReturn(ticket);
+
+        // When / Then: the manager reads it and gets the version to send next
+        assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("manager", "test-manager")))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.version").isEqualTo(1);
+    }
 }
