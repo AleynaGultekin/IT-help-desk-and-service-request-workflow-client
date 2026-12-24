@@ -96,6 +96,7 @@ public class Ticket {
     }
 
     public void start(Long technicianId) {
+        requireAssignee(technicianId, "Only the assigned technician can start this ticket.");
         requireStatus(Status.ASSIGNED, "Ticket must be assigned before starting");
         this.status = Status.IN_PROGRESS;
     }
