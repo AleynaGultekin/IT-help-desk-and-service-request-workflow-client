@@ -277,7 +277,20 @@ public class Ticket {
 
     /** CR-2: time On Hold since the deadline start, from the status history (no extra fields). */
     private java.time.Duration timeOnHold(Instant now) {
-        return java.time.Duration.ZERO;
+        java.time.Duration total = java.time.Duration.ZERO;
+        Instant heldAt = null;
+        for (TicketHistoryEntry entry : history) {
+            if (!"status".equals(entry.fieldName())) {
+                continue;
+            }
+            if (Status.ON_HOLD.name().equals(entry.newValue())) {
+                heldAt = entry.changedAt();
+            } else if (heldAt != null && Status.ON_HOLD.name().equals(entry.oldValue())) {
+                total = total.plus(java.time.Duration.between(heldAt, entry.changedAt()));
+                heldAt = null;
+            }
+        }
+        return total;
     }
 
     /** SR-25: the resolution deadline starts at the latest reopen (from the history), otherwise at creation. */
