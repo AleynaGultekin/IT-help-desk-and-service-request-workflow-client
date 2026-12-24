@@ -97,11 +97,11 @@ The transition decision table (role × current status × target status) is kept 
 #### Acceptance criteria (Given – When – Then)
 
 - **AC3.1** Given a High ticket created at 09:00 and not assigned, when the clock is exactly 13:00:00, then the ticket is neither overdue nor escalated.
-- **AC3.2** Given the same ticket, when the clock is 13:00:01, then the ticket is overdue and escalated, its status is still New, and one escalation entry with reason, deadline type "first response" and priority High is in the history.
+- **AC3.2** Given the same ticket, when the clock is 13:00:01, then the ticket is overdue and escalated, its status is still New, and one escalation entry is in the history with the deadline type "first response" as the new value and the priority High as the reason (D16). In the running application the escalation is recorded by the scheduled `EscalationJob`, which runs every 5 minutes (HD-149), so the entry appears at most 5 minutes after the deadline; the acceptance test calls the job directly.
 - **AC3.3** Given an escalated ticket, when the IT Unit Manager opens the dashboard, then the ticket is listed with ticket ID, priority, escalation reason and escalation time.
 - **AC3.4** Given two managers who both read version 1 of the ticket, when both assign it at the same time, then exactly one assignment is saved and the other request gets 409 and changes nothing.
 - **AC3.5** Given an escalated ticket, when it is assigned after the deadline, then it stays escalated until it is resolved or the manager removes the flag.
 - **AC3.6** Given a High ticket that is On Hold, when the clock is 09:00:01 the next day (after its resolution deadline), then it is not escalated. Since CR-2 (HD-157, 24 Dec 2026) the resolution deadline itself also pauses while On Hold, so after the resume only the remaining time counts and the ticket is escalated only after the adjusted deadline (`TicketOnHoldPauseTest.highTicketPastTheOriginalButNotTheAdjustedDeadlineIsNotEscalated`); E8 still skips On Hold tickets.
 
-These criteria are automated at API level in week 4 (acceptance scenario 3, team task). Dependencies (all done by 24 Dec 2026): AC3.2 – ticket history (HD-102); AC3.3 – dashboard (SR-12, HD-132); AC3.6 – resolution deadlines (SR-15) and the On Hold pause (CR-2, HD-157).
+These criteria are automated at API level in `Scenario3AcceptanceTest` (HD-161, 24 Dec 2026), except AC3.3, which follows with HD-152 (D30). Dependencies (all done by 24 Dec 2026): AC3.2 – ticket history (HD-102); AC3.3 – dashboard (SR-12, HD-132); AC3.6 – resolution deadlines (SR-15) and the On Hold pause (CR-2, HD-157).
 
