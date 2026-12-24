@@ -46,6 +46,23 @@ class TicketOnHoldPauseTest {
                 .isEqualTo(withoutHold.plus(Duration.ofHours(4)));
     }
 
+    @Test
+    void aHoldBeforeAReopenDoesNotMoveTheNewDeadline() {
+        // Given: On Hold from 10:00 to 12:00, resolved at 13:00, then reopened by the requester (F-d)
+        Ticket ticket = inProgressTicket();
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(1));
+        ticket.resume(ASSIGNEE, at(3));
+        ticket.resolve(ASSIGNEE, "Replaced the lamp; tested with a laptop", "Hardware", at(4));
+        Clock reopenedAt = at(5);
+        ticket.reopen(1L, Role.REQUESTER, "The projector is still dark", reopenedAt);
+
+        // When / Then: the new deadline starts at the reopen and the old hold does not count
+        Instant fromReopen = new DeadlineCalculator(CLOCK)
+                .resolutionDeadline(ticket.effectivePriority(), reopenedAt.instant());
+        assertThat(ticket.resolutionDeadline(new DeadlineCalculator(at(6))))
+                .isEqualTo(fromReopen.plus(Duration.ofHours(0)));
+    }
+
     private static Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Projector in B-204 is broken", "It does not turn on.", "Hardware",
                 "ext. 2204", 1L, CLOCK);
