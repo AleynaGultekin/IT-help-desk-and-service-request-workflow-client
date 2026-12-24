@@ -96,7 +96,7 @@ public class Ticket {
             throw new InvalidTicketInputException("Technician ID cannot be null");
         }
         if (this.status == Status.ON_HOLD) {
-            changeStatus(Status.ASSIGNED, null, "Reassigned while On Hold", clock.instant());
+            changeStatus(Status.ASSIGNED, managerId, "Reassigned while On Hold", clock.instant());
         }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
