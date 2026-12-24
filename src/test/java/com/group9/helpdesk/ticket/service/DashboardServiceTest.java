@@ -166,8 +166,8 @@ class DashboardServiceTest {
 
         // Then: its escalated item names the missed deadline and the time of the escalation
         assertThat(dashboard.escalated()).singleElement().satisfies(item -> {
-            assertThat(item.escalationReason()).isEqualTo("____");
-            assertThat(item.escalatedAt()).isEqualTo(Instant.parse("____"));
+            assertThat(item.escalationReason()).isEqualTo("FIRST_RESPONSE");
+            assertThat(item.escalatedAt()).isEqualTo(Instant.parse("2026-12-09T14:00:01Z"));
         });
     }
 
