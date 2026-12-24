@@ -52,14 +52,13 @@ class Ticket {
     - firstRespondedAt: Instant
     - resolvedAt: Instant
     - reopenCount: int
-    - onHoldSince: Instant <<planned>>
-    - totalOnHold: Duration <<planned>>
     - version: long
     + assign(technicianId: Long, clock: Clock)
     + start(technicianId: Long)
     + resolve(technicianId: Long, note: String, category: String, clock: Clock)
     + hold(technicianId: Long, reason: String, clock: Clock)
     + resume(technicianId: Long, clock: Clock)
+    - timeOnHold(now: Instant): Duration
     + reopen(userId: Long, role: Role, reason: String, clock: Clock)
     + autoCloseIfDue(clock: Clock): boolean
     + getHistory(): List<TicketHistoryEntry>
@@ -95,6 +94,7 @@ class DeadlineCalculator {
     + isResponseOverdue(priority: Priority, createdAt: Instant): boolean
     + isResponseOverdue(priority: Priority, createdAt: Instant, firstRespondedAt: Instant): boolean
     + resolutionDeadline(priority: Priority, createdAt: Instant): Instant
+    + now(): Instant
 }
 
 class ReopenPolicy {
@@ -126,8 +126,9 @@ note right of Ticket
   from the latest resolvedAt (409) – HD-105.
   After a reopen the resolution deadline starts
   at the reopening time (SR-25, A10).
-  onHoldSince / totalOnHold: planned for CR-2
-  (deadlines pause while On Hold).
+  CR-2 (HD-157): the resolution deadline pauses
+  while On Hold; the time On Hold is derived from
+  the status history (timeOnHold), no extra fields.
   version: optimistic locking (SR-20).
 end note
 

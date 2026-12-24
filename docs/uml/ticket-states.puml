@@ -32,8 +32,10 @@ note right of New
 end note
 
 note right of OnHold
-  CR-2 (approved, not implemented):
-  both deadlines pause while On Hold
+  CR-2 (implemented, HD-157):
+  the resolution deadline pauses while On Hold
+  (CR-2, HD-157); the first-response deadline
+  cannot pause in practice (F-a)
   and continue with the remaining time
   after T6 (F1).
   CR-1: no escalation while On Hold (E8).
