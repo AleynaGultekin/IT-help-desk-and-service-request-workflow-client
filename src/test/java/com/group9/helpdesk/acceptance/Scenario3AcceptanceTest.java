@@ -71,9 +71,9 @@ class Scenario3AcceptanceTest extends AcceptanceTestBase {
         // A High ticket created at 09:00, assigned at 09:30 (first response in time), started at 10:00, On Hold at 11:00
         long id = highTicketCreatedAt9();
         at("2026-12-14T09:30:00Z");
-        post(MANAGER, "/api/tickets/" + id + "/assign", "{\"technicianId\": 2, \"version\": " + versionOf(id) + "}");
+        assertThat(post(MANAGER, "/api/tickets/" + id + "/assign", "{\"technicianId\": 2, \"version\": " + versionOf(id) + "}").getStatusCode()).isEqualTo(HttpStatus.OK);
         at("2026-12-14T10:00:00Z");
-        post(TECHNICIAN, "/api/tickets/" + id + "/start", "{\"version\": " + versionOf(id) + "}");
+        assertThat(post(TECHNICIAN, "/api/tickets/" + id + "/start", "{\"version\": " + versionOf(id) + "}").getStatusCode()).isEqualTo(HttpStatus.OK);
         at("2026-12-14T11:00:00Z");
         ResponseEntity<String> held = post(TECHNICIAN, "/api/tickets/" + id + "/hold",
                 "{\"reason\": \"Waiting for a spare part\", \"version\": " + versionOf(id) + "}");
@@ -86,7 +86,7 @@ class Scenario3AcceptanceTest extends AcceptanceTestBase {
 
         // CR-2 – resumed Tue 10:00 after 23 h On Hold, so the resolution deadline moves to Wed 08:00
         at("2026-12-15T10:00:00Z");
-        post(TECHNICIAN, "/api/tickets/" + id + "/resume", "{\"version\": " + versionOf(id) + "}");
+        assertThat(post(TECHNICIAN, "/api/tickets/" + id + "/resume", "{\"version\": " + versionOf(id) + "}").getStatusCode()).isEqualTo(HttpStatus.OK);
         at("2026-12-16T08:00:00Z");
         assertThat(escalationJob.escalateDueTickets()).isZero();
         at("2026-12-16T08:00:01Z");
