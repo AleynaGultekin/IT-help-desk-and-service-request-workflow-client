@@ -31,6 +31,8 @@ cp .env.example .env
 
 The application does **not** start without the three `DEMO_*` passwords (they have no defaults). The `change-me` values from `.env.example` are fine for a first try.
 
+> **Login fails with the password from `.env`, or a port setting is ignored?** For Docker Compose, variables already exported in your shell take priority over `.env` (e.g. after `set -a; source .env` for path 2b and a later change of `.env`). Open a new terminal (or `unset` the variables) and run `docker compose up -d --force-recreate`.
+
 > **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. `DB_URL` picks up the port automatically.
 >
 > **Port 8080 already in use?** Set `APP_PORT=8081` in your `.env` and use that port in the commands below.
