@@ -74,7 +74,7 @@ abstract class AcceptanceTestBase {
         return JsonPath.read(response.getBody(), path);
     }
 
-    /** Version the client has to send (read from the database until HD-139 puts it into the response). */
+    /** Version the client has to send (read from the database; since HD-139 the answers carry it too). */
     protected long versionOf(long ticketId) {
         return repository.findById(ticketId).orElseThrow().getVersion();
     }

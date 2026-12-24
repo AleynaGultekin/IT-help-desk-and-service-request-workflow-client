@@ -110,4 +110,36 @@ class Scenario1AcceptanceTest extends AcceptanceTestBase {
         post(TECHNICIAN, "/api/tickets/" + id + "/start", "{\"version\": " + versionOf(id) + "}");
         return id;
     }
+
+    @Test
+    void clientUsesOnlyTheVersionsFromTheAnswers() {
+        // AC4 (HD-139, SR-20): no versionOf() - every request sends the version from the previous answer
+        at("2026-12-14T10:00:00Z");
+        ResponseEntity<String> created = post(REQUESTER, "/api/tickets", """
+                {"title": "Projector in B-204 does not turn on", "description": "It does not turn on.",
+                 "category": "Hardware", "contactInfo": "ext. 2204"}
+                """);
+        long id = ((Number) json(created, "$.id")).longValue();
+
+        at("2026-12-14T11:00:00Z");
+        ResponseEntity<String> assigned = post(MANAGER, "/api/tickets/" + id + "/assign",
+                "{\"technicianId\": 2, \"version\": " + versionIn(created) + "}");
+        assertThat(assigned.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        at("2026-12-14T11:30:00Z");
+        ResponseEntity<String> started = post(TECHNICIAN, "/api/tickets/" + id + "/start",
+                "{\"version\": " + versionIn(assigned) + "}");
+        assertThat(started.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        at("2026-12-15T09:00:00Z");
+        ResponseEntity<String> resolved = post(TECHNICIAN, "/api/tickets/" + id + "/resolve", """
+                {"note": "Replaced the lamp; tested with a laptop", "resolutionCategory": "Hardware", "version": %d}
+                """.formatted(versionIn(started)));
+        assertThat(resolved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((String) json(resolved, "$.status")).isEqualTo("RESOLVED");
+    }
+
+    private static long versionIn(ResponseEntity<String> answer) {
+        return ((Number) json(answer, "$.version")).longValue();
+    }
 }
