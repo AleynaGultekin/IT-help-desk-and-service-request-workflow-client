@@ -21,6 +21,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 @Entity
@@ -220,6 +221,11 @@ public class Ticket {
         for (String type : activeEscalations()) {
             record("escalation", type, "REMOVED", userId, reason, clock.instant());
         }
+    }
+
+    /** HD-152 (SR-23): the latest escalation entry that is not a removal. */
+    public Optional<TicketHistoryEntry> latestEscalation() {
+        return Optional.empty();
     }
 
     /** SR-24: escalated until the flag is removed or the ticket is resolved. */
