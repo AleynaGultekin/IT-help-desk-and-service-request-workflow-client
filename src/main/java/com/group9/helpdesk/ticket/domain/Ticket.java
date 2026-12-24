@@ -290,6 +290,9 @@ public class Ticket {
                 heldAt = null;
             }
         }
+        if (heldAt != null) {
+            total = total.plus(java.time.Duration.between(heldAt, now));
+        }
         return total;
     }
 
