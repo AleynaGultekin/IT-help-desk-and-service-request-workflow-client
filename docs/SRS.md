@@ -66,7 +66,7 @@ Students and staff of a university ask the IT unit for help by e-mail, phone or 
 | --- | --- | --- | --- | --- |
 | Requester (student / staff) | Get the problem solved quickly and follow its status | Wants every request treated as urgent; wants to reopen without limits | Suggests urgency; reopens own ticket (confirming is cut for v1.0, D29) | Through the system |
 | IT Technician | Clear assignments and enough information to work | Does not want to be overloaded; wants to pause the clock while waiting | Updates status of assigned tickets | Through the system |
-| IT Unit Manager (client) | Control workload, meet deadlines, see delays | Requester urgency vs team capacity | Sets priority, assigns, force-closes; final say on rules | Weekly client meeting (role-player) |
+| IT Unit Manager (client) | Control workload, meet deadlines, see delays | Requester urgency vs team capacity | Sets priority, assigns; force close deferred after v1.0 (CR-6); final say on rules | Weekly client meeting (role-player) |
 | Department secretaries, lecturers, university administration (affected, not users) | IT problems in their units fixed without delay; administration interested in reports | Not represented in the system | None in the system | Through the IT Unit Manager |
 | Development team (Group 9) | Deliver a tested MVP in six weeks | Scope growth vs time | Proposes rules and assumptions | Team meeting, Jira, pull requests |
 | Instructor | Approves scope and feasibility | – | Approves scope | Checkpoints, e-mail |
