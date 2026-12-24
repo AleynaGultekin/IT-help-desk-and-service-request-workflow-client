@@ -50,7 +50,7 @@ public class TicketService {
     public Ticket assign(Long id, Long technicianId, Long managerId, long version) {
         Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
         requireVersion(ticket, version);
-        ticket.assign(technicianId, clock);
+        ticket.assign(technicianId, managerId, clock);
         if (technicianId != null && !technicians.isTechnician(technicianId)) {
             throw new InvalidTicketInputException("Only a user with the Technician role can be assigned (SR-7).");
         }

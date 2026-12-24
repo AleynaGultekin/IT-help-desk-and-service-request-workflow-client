@@ -127,7 +127,7 @@ class TicketApiTest {
         Ticket ticket = Ticket.create("Projector in B-204 is broken",
                 "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", 1L);
-        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+        given(ticketService.assign(1L, 2L, 3L, 0L)).willReturn(ticket);
 
         // When / Then: the manager assigns technician 2
         assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
@@ -144,7 +144,7 @@ class TicketApiTest {
         Ticket ticket = Ticket.create("Projector in B-204 is broken",
                 "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", 1L);
-        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+        given(ticketService.assign(1L, 2L, 3L, 0L)).willReturn(ticket);
 
         // When / Then: a technician tries to assign (manager only, coarse role check)
         assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("technician", "test-technician"))
@@ -152,13 +152,13 @@ class TicketApiTest {
                         {"technicianId": 2, "version": 0}
                         """))
                 .hasStatus(HttpStatus.FORBIDDEN);
-        verify(ticketService, never()).assign(anyLong(), anyLong(), anyLong());
+        verify(ticketService, never()).assign(anyLong(), anyLong(), anyLong(), anyLong());
     }
 
     @Test
     void assignInWrongStateGives409WithProblemDetail() {
         // Given: ticket 1 is closed, so the domain refuses the assignment
-        given(ticketService.assign(1L, 2L, 0L))
+        given(ticketService.assign(1L, 2L, 3L, 0L))
                 .willThrow(new InvalidTicketStateException("Ticket 1 is CLOSED and cannot be assigned."));
 
         // When / Then
@@ -173,7 +173,7 @@ class TicketApiTest {
     @Test
     void invalidInputGives400WithProblemDetail() {
         // Given: the domain rejects the input
-        given(ticketService.assign(1L, 2L, 0L))
+        given(ticketService.assign(1L, 2L, 3L, 0L))
                 .willThrow(new InvalidTicketInputException("Technician id is required."));
 
         // When / Then
@@ -188,7 +188,7 @@ class TicketApiTest {
     @Test
     void outdatedVersionGives409WithProblemDetail() {
         // Given: someone else changed ticket 1 after the manager loaded it (SR-20)
-        given(ticketService.assign(1L, 3L, 0L)).willThrow(new OptimisticLockingFailureException(
+        given(ticketService.assign(1L, 3L, 3L, 0L)).willThrow(new OptimisticLockingFailureException(
                 "Ticket 1 was changed by someone else; reload it and try again."));
 
         // When / Then
@@ -430,7 +430,7 @@ class TicketApiTest {
                 "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
         ReflectionTestUtils.setField(ticket, "id", 1L);
         ReflectionTestUtils.setField(ticket, "version", 1L);
-        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+        given(ticketService.assign(1L, 2L, 3L, 0L)).willReturn(ticket);
 
         assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
                 .contentType(MediaType.APPLICATION_JSON).content("""
