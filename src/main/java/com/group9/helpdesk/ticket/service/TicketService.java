@@ -41,11 +41,16 @@ public class TicketService {
         return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
     }
 
-    /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
+    /** Assigns a technician without the manager id (changedBy = null for a reassignment from On Hold). Not for HTTP requests – the controller uses the overload with the manager id (HD-167). Version: SR-20, HD-121. */
     public Ticket assign(Long id, Long technicianId, long version) {
+        return assign(id, technicianId, null, version);
+    }
+
+    /** DEF-9 (HD-167): managerId is the logged-in manager; it becomes changedBy of the On Hold reassignment entry. */
+    public Ticket assign(Long id, Long technicianId, Long managerId, long version) {
         Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
         requireVersion(ticket, version);
-        ticket.assign(technicianId, clock);
+        ticket.assign(technicianId, managerId, clock);
         if (technicianId != null && !technicians.isTechnician(technicianId)) {
             throw new InvalidTicketInputException("Only a user with the Technician role can be assigned (SR-7).");
         }

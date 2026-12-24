@@ -84,14 +84,20 @@ public class Ticket {
         return ticket;
     }
 
+    /** Without a user: records changedBy = null for a reassignment from On Hold. Not for HTTP requests – TicketService uses the overload with the manager id (HD-167). */
     public void assign(Long technicianId, Clock clock) {
+        assign(technicianId, null, clock);
+    }
+
+    /** DEF-9 (HD-167): the manager who assigns becomes changedBy of the On Hold reassignment entry. */
+    public void assign(Long technicianId, Long managerId, Clock clock) {
         requireStatusIn(EnumSet.of(Status.NEW, Status.ASSIGNED, Status.IN_PROGRESS, Status.ON_HOLD),
                 "A ticket can only be assigned while New, Assigned, In Progress or On Hold.");
         if (technicianId == null) {
             throw new InvalidTicketInputException("Technician ID cannot be null");
         }
         if (this.status == Status.ON_HOLD) {
-            changeStatus(Status.ASSIGNED, null, "Reassigned while On Hold", clock.instant());
+            changeStatus(Status.ASSIGNED, managerId, "Reassigned while On Hold", clock.instant());
         }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;

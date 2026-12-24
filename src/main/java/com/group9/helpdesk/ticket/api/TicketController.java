@@ -55,8 +55,10 @@ public class TicketController {
     }
 
     @PostMapping("/{id}/assign")
-    public TicketResponse assign(@PathVariable Long id, @Valid @RequestBody AssignRequest request) {
-        return TicketResponse.from(ticketService.assign(id, request.technicianId(), request.version()));
+    public TicketResponse assign(@PathVariable Long id, @Valid @RequestBody AssignRequest request,
+                                 Principal principal) {
+        return TicketResponse.from(ticketService.assign(id, request.technicianId(), userIdOf(principal),
+                request.version()));
     }
 
     @PostMapping("/{id}/start")
