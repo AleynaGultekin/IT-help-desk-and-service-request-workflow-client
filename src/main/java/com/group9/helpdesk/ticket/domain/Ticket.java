@@ -279,8 +279,9 @@ public class Ticket {
     private java.time.Duration timeOnHold(Instant now) {
         java.time.Duration total = java.time.Duration.ZERO;
         Instant heldAt = null;
+        Instant start = resolutionStart();
         for (TicketHistoryEntry entry : history) {
-            if (!"status".equals(entry.fieldName())) {
+            if (!"status".equals(entry.fieldName()) || entry.changedAt().isBefore(start)) {
                 continue;
             }
             if (Status.ON_HOLD.name().equals(entry.newValue())) {
