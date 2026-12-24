@@ -62,11 +62,11 @@ The log should end with `Started HelpdeskApplication`. Stop it with `Ctrl+C`.
 ### 3. Try the API with the demo users
 The API uses HTTP Basic. The passwords are the ones in your `.env`.
 
-| User | Role | `POST /api/tickets` |
-|---|---|---|
-| `requester` | REQUESTER | 201 Created |
-| `technician` | TECHNICIAN | 403 Forbidden |
-| `manager` | MANAGER | 403 Forbidden |
+| User | Id | Role | `POST /api/tickets` |
+|---|---|---|---|
+| `requester` | 1 | REQUESTER | 201 Created |
+| `technician` | 2 | TECHNICIAN | 403 Forbidden |
+| `manager` | 3 | MANAGER | 403 Forbidden |
 
 ```bash
 set -a; source .env; set +a
@@ -75,6 +75,8 @@ curl -i -u requester:"$DEMO_REQUESTER_PASSWORD" -X POST localhost:8080/api/ticke
   -d '{"title":"Projector broken","description":"Projector in B-204 does not turn on","category":"Hardware","contactInfo":"ayse@example.com"}'
 ```
 Expected: `HTTP/1.1 201`. A wrong password gives `401`. `/actuator/health` needs no login.
+
+The ids are used in the API: the manager assigns a ticket with `"technicianId": 2`, and tickets created by `requester` have `"requesterId": 1`. The running app has only these three users; `technician2` (id 4) and `requester2` (id 5) are created only when their password property is set, which only the tests do.
 
 ### 4. Stop
 ```bash
@@ -90,7 +92,13 @@ docker compose down -v     # also deletes the data volume
 ```
 Docker must be running: integration tests start their own PostgreSQL container with Testcontainers (they do not use the compose database). CI runs the same command on every push and pull request.
 
-`verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` (later also `ticket.service`) must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
+The tests need **no** `DEMO_*` variables: they read test passwords from `src/test/resources/demo-users-test.properties`, and the scheduled jobs (auto-close, escalation) are switched off in `src/test/resources/config/application.properties`. If you exported the `DEMO_*` variables in your shell (e.g. for path 2b), check once without them before opening a pull request, so a test does not pass only on your machine (DEF-6):
+
+```bash
+env -u DEMO_REQUESTER_PASSWORD -u DEMO_TECHNICIAN_PASSWORD -u DEMO_MANAGER_PASSWORD ./mvnw -B clean verify
+```
+
+`verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` and `ticket.service` must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
 
 ## Contributing
 
