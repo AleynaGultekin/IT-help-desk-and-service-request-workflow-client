@@ -14,6 +14,7 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -87,6 +88,9 @@ public class Ticket {
                 "A ticket can only be assigned while New, Assigned, In Progress or On Hold.");
         if (technicianId == null) {
             throw new InvalidTicketInputException("Technician ID cannot be null");
+        }
+        if (this.status == Status.ON_HOLD) {
+            changeStatus(Status.ASSIGNED, null, "Reassigned while On Hold", clock.instant());
         }
         this.assigneeId = technicianId;
         this.status = Status.ASSIGNED;
@@ -187,7 +191,8 @@ public class Ticket {
         if (policy.shouldEscalateForFirstResponse(priority, status, createdAt, firstRespondedAt)) {
             escalateOnce("FIRST_RESPONSE", clock.instant());
         }
-        if (policy.shouldEscalateForResolution(priority, status, resolutionStart())) {
+        if (policy.shouldEscalateForResolution(priority, status,
+                resolutionStart().plus(timeOnHold(clock.instant())))) {
             escalateOnce("RESOLUTION", clock.instant());
         }
     }
@@ -271,7 +276,30 @@ public class Ticket {
 
     /** SR-15, SR-25: the resolution deadline of this ticket; SR-14: Medium while no priority is set. */
     public Instant resolutionDeadline(DeadlineCalculator calculator) {
-        return calculator.resolutionDeadline(effectivePriority(), resolutionStart());
+        return calculator.resolutionDeadline(effectivePriority(), resolutionStart())
+                .plus(timeOnHold(calculator.now()));
+    }
+
+    /** CR-2: time On Hold since the deadline start, from the status history (no extra fields). */
+    private Duration timeOnHold(Instant now) {
+        Duration total = Duration.ZERO;
+        Instant heldAt = null;
+        Instant start = resolutionStart();
+        for (TicketHistoryEntry entry : history) {
+            if (!"status".equals(entry.fieldName()) || entry.changedAt().isBefore(start)) {
+                continue;
+            }
+            if (Status.ON_HOLD.name().equals(entry.newValue())) {
+                heldAt = entry.changedAt();
+            } else if (heldAt != null && Status.ON_HOLD.name().equals(entry.oldValue())) {
+                total = total.plus(Duration.between(heldAt, entry.changedAt()));
+                heldAt = null;
+            }
+        }
+        if (heldAt != null) {
+            total = total.plus(Duration.between(heldAt, now));
+        }
+        return total;
     }
 
     /** SR-25: the resolution deadline starts at the latest reopen (from the history), otherwise at creation. */
