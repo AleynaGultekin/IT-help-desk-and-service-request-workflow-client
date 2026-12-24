@@ -82,7 +82,7 @@ A release (v0.1, v0.2, v1.0) is ready when all its cards are Done, CI is green o
 - Commit messages start with the card key: `HD-12: Reject third reopen attempt`
 - A new Flyway migration number is written on the card before coding, so two branches never use the same number. (D23)
 - Merge commit titles are the PR title followed by the PR number, e.g. `HD-12: Reject third reopen attempt (#40)`, so the PR title starts with the card key. (D4, changed by D22 on 24 Dec 2026)
-    - How: the repo default merge message is "Pull request title"; merge with "Create a merge commit" and do not edit the message. Until 23 Dec 2026 the title was written by hand as `HD-12: Merge pull request #40 – <title>`.
+    - How: the repo default merge message is "Pull request title"; merge with "Create a merge commit" and do not edit the message. Before this change (merged on 24 Dec 2026) the title was written by hand as `HD-12: Merge pull request #40 – <title>`.
 - Changes go into main only through a pull request. main is protected: CI must pass and 1 approval is required.
 - Every PR is reviewed by another member. If two of us paired on it, the third member reviews.
 - Only merge commits: squash and rebase merging are turned off in the repo settings, so TDD (Red/Green/Refactor) commits and their hashes stay in the history (checked 24 Dec 2026, `docs/evidence/2026-12-24-merge-settings.png`).
