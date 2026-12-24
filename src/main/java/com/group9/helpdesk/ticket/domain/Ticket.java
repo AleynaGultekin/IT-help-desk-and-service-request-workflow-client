@@ -84,6 +84,7 @@ public class Ticket {
         return ticket;
     }
 
+    /** Without a user: records changedBy = null for a reassignment from On Hold. Not for HTTP requests – TicketService uses the overload with the manager id (HD-167). */
     public void assign(Long technicianId, Clock clock) {
         assign(technicianId, null, clock);
     }

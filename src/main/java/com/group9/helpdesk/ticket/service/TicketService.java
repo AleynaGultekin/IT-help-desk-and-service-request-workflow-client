@@ -41,7 +41,7 @@ public class TicketService {
         return repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
     }
 
-    /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
+    /** Assigns a technician without the manager id (changedBy = null for a reassignment from On Hold). Not for HTTP requests – the controller uses the overload with the manager id (HD-167). Version: SR-20, HD-121. */
     public Ticket assign(Long id, Long technicianId, long version) {
         return assign(id, technicianId, null, version);
     }
