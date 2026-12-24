@@ -18,10 +18,12 @@ public class TicketService {
 
     private final TicketRepository repository;
     private final Clock clock;
+    private final TechnicianDirectory technicians;
 
-    public TicketService(TicketRepository repository, Clock clock) {
+    public TicketService(TicketRepository repository, Clock clock, TechnicianDirectory technicians) {
         this.repository = repository;
         this.clock = clock;
+        this.technicians = technicians;
     }
 
     /** Stores a new ticket. A ticket without a known requester is rejected (fail closed, HD-101 risk). */
