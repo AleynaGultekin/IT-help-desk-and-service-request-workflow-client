@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
+import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
@@ -278,5 +279,20 @@ class TicketServiceTest {
         // When / Then: a login without a role is rejected (fail closed)
         assertThatThrownBy(() -> service.getFor(created.getId(), 1L, null))
                 .isInstanceOf(TransitionNotPermittedException.class);
+    }
+
+    @Test
+    void assigningToARequesterIsRejectedAndNothingChanges() {
+        // Given: a stored New ticket in version 0
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        // When / Then: the manager assigns it to the requester (id 1), who is not a technician (SR-7, SR-8)
+        assertThatThrownBy(() -> service.assign(created.getId(), 1L, 0L))
+                .isInstanceOf(InvalidTicketInputException.class);
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.NEW);
+        assertThat(loaded.getAssigneeId()).isNull();
+        assertThat(loaded.getVersion()).isZero();
     }
 }
