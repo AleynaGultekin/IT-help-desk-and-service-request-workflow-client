@@ -75,7 +75,7 @@ Same as `docs/working-agreement.md`. A card is Done only when **all** apply:
 4. GitHub Actions CI is green.
 5. Affected documentation is updated.
 6. No open critical bug blocks use of the feature.
-7. `./mvnw -B verify` passed locally without the `DEMO_*` variables before the PR was opened (D34, DEF-6 – since 24 Dec 2026).
+7. For PRs that change code, tests or the build: `./mvnw -B verify` passed locally without the `DEMO_*` variables before the PR was opened (D34, DEF-6 – since 24 Dec 2026; documentation-only PRs rely on CI).
 
 Unfinished cards are not moved to Done because a deadline has passed.
 If the DoD changes, `docs/working-agreement.md` is updated first and this file follows in the same PR.
@@ -87,9 +87,9 @@ If the DoD changes, `docs/working-agreement.md` is updated first and this file f
 - `main` is protected: PR required, CI green required, at least 1 approval.
 - Review comments must address behaviour, tests or requirements – "LGTM" alone is not a review.
 - TDD commits carry a phase marker: `HD-12: RED – …`, `HD-12: GREEN – …`, `HD-12: REFACTOR – …`. The RED failure must be an assertion failure; its output and commit hashes go to `docs/tdd/HD-<id>.md`.
-- Merge commit title = PR title + PR number, set by the repo default "Pull request title" (D4, changed by D22 on 24 Dec 2026), e.g. `HD-12: add reopen limit check (#40)`.
+- Merge commit title = PR title + PR number, set by the repo default "Pull request title" (D4, changed by D22 on 24 Dec 2026), e.g. `HD-12: Reject third reopen attempt (#40)`.
 - Merge strategy: merge commit only – squash and rebase merging are turned off in the repo settings (24 Dec 2026). If a squash is ever needed, tag `tdd/HD-<id>` first.
-- No new PR while Review is full (D21); a new migration number is written on the card before coding (D23).
+- No new PR while Review is full (D21); a new migration number is written on the card before coding (D23); only Sinem edits the traceability summary line (D24).
 
 Full details: `docs/working-agreement.md`.
 
@@ -106,4 +106,4 @@ Notes go to `docs/meetings/YYYY-MM-DD-<type>.md` using `docs/meetings/TEMPLATE.m
 | Version | Date | Change | Reason | Decided by |
 |---|---|---|---|---|
 | 1.0 | 2026-12-03 | Initial version, aligned with docs/working-agreement.md (DoD, card size, meetings) | Review feedback on PR (HD-14) | Aleyna, reviewed by Sinem |
-| 1.1 | 2026-12-24 | DoD item 7 (`verify` without `DEMO_*`, D34); merge title from the PR title (D22, new D4); merge commits only; no PR while Review is full (D21); migration number on the card (D23) | Team meeting 24 Dec 2026 (`docs/meetings/2026-12-24-team.md`), working agreement v1.2 | Team; written by Aleyna |
+| 1.1 | 2026-12-24 | DoD item 7 (`verify` without `DEMO_*`, D34); merge title from the PR title (D22, new D4); merge commits only; no PR while Review is full (D21); migration number on the card (D23) ; D24; DoD item 7 scoped to code / test / build PRs (review by Sinem) | Team meeting 24 Dec 2026 (`docs/meetings/2026-12-24-team.md`), working agreement v1.2 | Team; written by Aleyna |
