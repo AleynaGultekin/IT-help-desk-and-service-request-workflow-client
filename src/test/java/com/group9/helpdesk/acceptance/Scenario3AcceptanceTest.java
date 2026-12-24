@@ -12,8 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /**
- * Acceptance scenario 3 – deadline missed, escalation, concurrent assignment (docs/specifications.md, AC3.1 – AC3.6
- * except AC3.3, which needs HD-152). Real HTTP, times in UTC, Mon 14 Dec 2026. Instead of waiting for the 5-minute
+ * Acceptance scenario 3 – deadline missed, escalation, concurrent assignment (docs/specifications.md, AC3.1 – AC3.6;
+ * AC3.3 since HD-152). Real HTTP, times in UTC, Mon 14 Dec 2026. Instead of waiting for the 5-minute
  * schedule, the test calls EscalationJob directly (HD-149), like Scenario 1 calls AutoCloseJob.
  */
 class Scenario3AcceptanceTest extends AcceptanceTestBase {
@@ -43,6 +43,13 @@ class Scenario3AcceptanceTest extends AcceptanceTestBase {
             assertThat(entry.reason()).isEqualTo("HIGH");
             assertThat(entry.changedAt()).isEqualTo(Instant.parse("2026-12-14T13:00:01Z"));
         });
+
+
+        // AC3.3 – the manager's dashboard shows the reason and the time of the escalation (SR-23, HD-152)
+        ResponseEntity<String> dashboard = get(MANAGER, "/api/dashboard");
+        assertThat(((Number) json(dashboard, "$.escalated[0].id")).longValue()).isEqualTo(id);
+        assertThat((String) json(dashboard, "$.escalated[0].escalationReason")).isEqualTo("FIRST_RESPONSE");
+        assertThat((String) json(dashboard, "$.escalated[0].escalatedAt")).isEqualTo("2026-12-14T13:00:01Z");
 
         // AC3.4 – 13:30: Deniz and Ece read the same version; Deniz assigns Mert (2) first, Ece's Selin (4) gets 409
         at("2026-12-14T13:30:00Z");
