@@ -295,4 +295,20 @@ class TicketServiceTest {
         assertThat(loaded.getAssigneeId()).isNull();
         assertThat(loaded.getVersion()).isZero();
     }
+
+    @Test
+    void reassigningToANonTechnicianIsRejectedAndTheOldAssigneeStays() {
+        // Given: a ticket assigned to technician 2 (version 1)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+
+        // When / Then: the manager reassigns it to himself (id 3), who is not a technician (SR-7)
+        assertThatThrownBy(() -> service.assign(created.getId(), 3L, 1L))
+                .isInstanceOf(InvalidTicketInputException.class);
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(loaded.getAssigneeId()).isEqualTo(2L);
+        assertThat(loaded.getVersion()).isEqualTo(1L);
+    }
 }
