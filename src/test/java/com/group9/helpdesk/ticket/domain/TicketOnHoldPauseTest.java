@@ -134,4 +134,20 @@ class TicketOnHoldPauseTest {
     private static Clock at(int hoursAfterStart) {
         return Clock.offset(CLOCK, Duration.ofHours(hoursAfterStart));
     }
+
+    @Test
+    void reassignmentFromOnHoldRecordsTheManagerAsChangedBy() {
+        // Given: a ticket On Hold since 10:00
+        Ticket ticket = inProgressTicket();
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(1));
+
+        // When: manager 3 reassigns it to technician 4 at 12:00 (DEF-9, HD-167)
+        ticket.assign(4L, 3L, at(3));
+
+        // Then: the ON_HOLD -> ASSIGNED entry names the manager
+        assertThat(ticket.getHistory()).last().satisfies(entry -> {
+            assertThat(entry.newValue()).isEqualTo("ASSIGNED");
+            assertThat(entry.changedBy()).isEqualTo(3L);
+        });
+    }
 }
