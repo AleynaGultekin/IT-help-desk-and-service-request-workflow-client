@@ -20,6 +20,36 @@ class TicketEscalationTest {
         return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
     }
 
+    @Test
+    void latestEscalationNamesTheMissedDeadlineAndItsTime() {
+        // Given: a High ticket nobody assigned, checked one second after its first-response deadline (HD-152, AC1)
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+
+        // When / Then: the latest escalation names the missed deadline and the time it was recorded
+        assertThat(ticket.latestEscalation()).hasValueSatisfying(entry -> {
+            assertThat(entry.newValue()).isEqualTo("FIRST_RESPONSE");
+            assertThat(entry.changedAt()).isEqualTo(Instant.parse("2026-12-09T14:00:01Z"));
+        });
+    }
+
+    @Test
+    void latestEscalationIsTheMostRecentOneAfterTwoEscalations() {
+        // Given: escalated for the first response at 14:00:01, assigned late, then the resolution deadline
+        // (next day 10:00) is missed too (HD-152, AC4)
+        Ticket ticket = highTicket();
+        ticket.checkEscalation(at("2026-12-09T14:00:01Z"));
+        ticket.assign(2L, at("2026-12-09T15:00:00Z"));
+        ticket.start(2L);
+        ticket.checkEscalation(at("2026-12-10T10:00:01Z"));
+
+        // When / Then: the latest escalation is the resolution one, with its own time
+        assertThat(ticket.latestEscalation()).hasValueSatisfying(entry -> {
+            assertThat(entry.newValue()).isEqualTo("RESOLUTION");
+            assertThat(entry.changedAt()).isEqualTo(Instant.parse("2026-12-10T10:00:01Z"));
+        });
+    }
+
     private Ticket highTicket() {
         Ticket ticket = Ticket.create("Printer broken", "Printer does not work", "Hardware", "test@example.com", 1L, CREATED);
         ticket.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CREATED);

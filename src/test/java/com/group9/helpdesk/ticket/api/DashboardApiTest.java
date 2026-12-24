@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class DashboardApiTest {
 
     private static final DashboardTicket PRINTER = new DashboardTicket(
-            1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z"));
+            1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z"), null, null);
 
     @Autowired
     MockMvcTester mvc;
@@ -54,7 +54,7 @@ class DashboardApiTest {
     void technicianGetsTheDashboardForHisOwnIdAndRole() {
         // Given: the service has ticket 2 for technician 2 (AC2, SR-12)
         DashboardTicket projector = new DashboardTicket(
-                2L, "Projector in B-204 is broken", Status.ASSIGNED, Priority.HIGH, Instant.parse("2026-12-10T10:00:00Z"));
+                2L, "Projector in B-204 is broken", Status.ASSIGNED, Priority.HIGH, Instant.parse("2026-12-10T10:00:00Z"), null, null);
         given(dashboardService.forUser(2L, Role.TECHNICIAN))
                 .willReturn(new Dashboard(List.of(projector), List.of(), List.of()));
 
@@ -92,5 +92,21 @@ class DashboardApiTest {
         assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("manager", "test-manager")))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.open[0].resolutionDeadline").isEqualTo("2026-12-12T10:00:00Z");
+    }
+    @Test
+    void escalatedItemShowsTheEscalationReasonAndTimeInTheJson() {
+        // Guard (HD-152, AC5): the record's new fields reach the JSON of GET /api/dashboard
+        DashboardTicket escalated = new DashboardTicket(
+                5L, "Server room is too hot", Status.NEW, Priority.HIGH, Instant.parse("2026-12-10T10:00:00Z"),
+                "FIRST_RESPONSE", Instant.parse("2026-12-09T14:00:01Z"));
+        given(dashboardService.forUser(3L, Role.MANAGER))
+                .willReturn(new Dashboard(List.of(escalated), List.of(escalated), List.of(escalated)));
+
+        assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("manager", "test-manager")))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.escalated[0].escalationReason").isEqualTo("FIRST_RESPONSE");
+        assertThat(mvc.get().uri("/api/dashboard").with(httpBasic("manager", "test-manager")))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.escalated[0].escalatedAt").isEqualTo("2026-12-09T14:00:01Z");
     }
 }
