@@ -10,9 +10,9 @@
 
 | Item | Value |
 |---|---|
-| Tester (name or code) | |
+| Tester code (e.g. T1) | |
 | Background | (e.g. student of another department, uses a computer daily, no Java project experience) |
-| Agreed to the name / code in the repo | yes / no |
+| Real name in the repo | only with the tester's explicit agreement – default is the code (working agreement: no real personal data) |
 
 The tester is not a member of Group 9 and has not seen the repository before.
 
@@ -26,7 +26,7 @@ The tester is not a member of Group 9 and has not seen the repository before.
 | Git installed? Version | |
 | Other PostgreSQL running on port 5432? | yes / no (checked after the test, not before – it is one of the traps) |
 | Network | |
-| Repository commit / tag used | |
+| Repository commit used (`git rev-parse --short HEAD` on `main` – v1.0 is tagged only on 28 Dec) | |
 
 Docker Desktop and Git may be installed before the test. Their installation time is **not** part of the measurement.
 
@@ -48,11 +48,12 @@ Docker Desktop and Git may be installed before the test. Their installation time
 
 | # | Measurement | Start | End |
 |---|---|---|---|
-| M1 | **Startup time (NFR-4)** | Enter on `docker compose up` (or the README's start command) | first `{"status":"UP"}` from `/actuator/health` |
+| M1a | Cold start (information) | Enter on the first `docker compose up` (images are downloaded or built) | first `{"status":"UP"}` from `/actuator/health` |
+| M1b | **Warm start (NFR-4)** | Enter on `docker compose up` after `docker compose down` (images already there) | first `{"status":"UP"}` from `/actuator/health` |
 | M2 | Total setup time | the tester opens the README | first successful ticket creation (HTTP 201) |
 | M3 | Hints needed | – | count |
 
-For M1 the observer runs a stopwatch, or asks the tester to run the README's health check repeatedly until it answers UP.
+For M1a and M1b the observer runs a stopwatch, or asks the tester to run the README's health check repeatedly until it answers UP. NFR-4 is judged on M1b, the same way as Esra's NFR-4 measurement (`docs/deploy.md`); M1a is kept as information because the first start includes the image download. If NFR-4 is not met on the first warm run, that first result is recorded as it is and any re-runs are listed separately.
 
 ## 6. Known traps to watch (do not mention them beforehand)
 
@@ -65,8 +66,9 @@ For M1 the observer runs a stopwatch, or asks the tester to run the README's hea
 
 | Item | Result |
 |---|---|
-| M1 startup time | s |
-| NFR-4 (≤ 60 s) | met / not met |
+| M1a cold start (information) | s |
+| M1b warm start | s (first run; re-runs: …) |
+| NFR-4 (M1b ≤ 60 s) | met / not met |
 | M2 total setup time | min |
 | M3 hints | |
 | Completed | without help / with help / not completed |
@@ -83,6 +85,9 @@ For M1 the observer runs a stopwatch, or asks the tester to run the README's hea
 Every blocking finding becomes a defect in `docs/defect-log.md` and a README fix card.
 
 ## 9. Evidence
+
+Replace `2x` with the real date of the test day.
+
 
 - Terminal output of the health check that answered UP (screenshot): `docs/evidence/2026-12-2x-install-test-health.png`
 - Terminal output of the ticket creation (screenshot): `docs/evidence/2026-12-2x-install-test-ticket.png`
