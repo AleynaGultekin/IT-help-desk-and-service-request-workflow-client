@@ -69,6 +69,8 @@ public class DashboardService {
                 ticket.getTitle(),
                 ticket.getStatus(),
                 ticket.effectivePriority(),
-                ticket.resolutionDeadline(calculator));
+                ticket.resolutionDeadline(calculator),
+                null,
+                null);
     }
 }

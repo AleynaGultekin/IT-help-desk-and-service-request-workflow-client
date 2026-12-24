@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class DashboardApiTest {
 
     private static final DashboardTicket PRINTER = new DashboardTicket(
-            1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z"));
+            1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z"), null, null);
 
     @Autowired
     MockMvcTester mvc;
@@ -54,7 +54,7 @@ class DashboardApiTest {
     void technicianGetsTheDashboardForHisOwnIdAndRole() {
         // Given: the service has ticket 2 for technician 2 (AC2, SR-12)
         DashboardTicket projector = new DashboardTicket(
-                2L, "Projector in B-204 is broken", Status.ASSIGNED, Priority.HIGH, Instant.parse("2026-12-10T10:00:00Z"));
+                2L, "Projector in B-204 is broken", Status.ASSIGNED, Priority.HIGH, Instant.parse("2026-12-10T10:00:00Z"), null, null);
         given(dashboardService.forUser(2L, Role.TECHNICIAN))
                 .willReturn(new Dashboard(List.of(projector), List.of(), List.of()));
 
