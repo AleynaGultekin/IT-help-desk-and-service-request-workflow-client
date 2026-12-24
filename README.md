@@ -33,7 +33,7 @@ The application does **not** start without the three `DEMO_*` passwords (they ha
 
 > **Login fails with the password from `.env`, or a port setting is ignored?** For Docker Compose, variables already exported in your shell take priority over `.env` (e.g. after `set -a; source .env` for path 2b and a later change of `.env`). Open a new terminal (or `unset` the variables) and run `docker compose up -d --force-recreate`.
 
-> **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. `DB_URL` picks up the port automatically.
+> **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. With path 2a the app talks to the database inside Docker (`db:5432`), so `DB_PORT` only changes the port on your machine. With path 2b the app runs on your machine and uses `DB_URL`, which takes the new port from `.env` (after `set -a; source .env`; on Windows set `DB_URL` as shown in 2b).
 >
 > **Port 8080 already in use?** Set `APP_PORT=8081` in your `.env` and use that port in the commands below.
 
