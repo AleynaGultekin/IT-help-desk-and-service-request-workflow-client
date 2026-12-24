@@ -12,6 +12,11 @@ public class DeadlineCalculator {
         this.clock = clock;
     }
 
+    /** The current time of this calculator's clock (CR-2: time On Hold up to now). */
+    public Instant now() {
+        return clock.instant();
+    }
+
     public boolean isResponseOverdue(Priority priority, Instant createdAt) {
         return clock.instant().isAfter(responseDeadline(priority, createdAt));
     }
