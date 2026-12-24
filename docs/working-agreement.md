@@ -4,7 +4,7 @@ Group 9 - IT Help Desk (Topic 4), Kanban
 
 Members: Aleyna Gültekin, Esra Sepik, Sinem Tanrıver
 
-Agreed on: 3 Dec 2026 · Updated: 10 Dec 2026 (team meeting, decisions D1, D2, D4, D5, D6, D8, D9, D11)
+Agreed on: 3 Dec 2026 · Updated: 24 Dec 2026 (team meeting, decisions D21, D22, D23, D34); 10 Dec 2026 (team meeting, decisions D1, D2, D4, D5, D6, D8, D9, D11)
 
 ## Workflow
 
@@ -28,6 +28,7 @@ Board: Backlog -> Ready -> In Progress -> Review -> Done
 
 - The first 30 minutes of each working day are for reviews. (D8)
 - A card is not moved to Review while the Review column is full – first review someone else's PR. (D8, improvement action I-1)
+- No new PR while Review is full (2/2): review an open PR first. (D21, 24 Dec 2026)
 
 ## Pairing
 
@@ -69,6 +70,7 @@ A card can go to Done only if:
 - CI is green
 - the related docs are updated
 - there is no open critical bug that blocks its use
+- for PRs that change code, tests or the build: `./mvnw -B verify` passed locally without the `DEMO_*` variables before the PR was opened (D34, DEF-6 – since 24 Dec 2026; documentation-only PRs rely on CI)
 
 Unfinished cards are not moved to Done because a deadline has arrived.
 
@@ -78,11 +80,14 @@ A release (v0.1, v0.2, v1.0) is ready when all its cards are Done, CI is green o
 
 - One short-lived branch per card: `HD-<number>-<short-name>`, e.g. `HD-12-reopen-limit`
 - Commit messages start with the card key: `HD-12: Reject third reopen attempt`
-- Merge commit titles start with the card key and contain the PR number: `HD-12: Merge pull request #40 – <title>`. (D4)
-    - How: edit the title in GitHub before pressing "Confirm merge", or use `gh pr merge <PR number> --merge --subject "HD-<number>: Merge pull request #<PR number> – <title>"`.
+- A new Flyway migration number is written on the card before coding, so two branches never use the same number. (D23)
+- Only Sinem edits the summary line of `docs/traceability.md`; everyone else updates only the rows of their own SRs. (D24)
+- "Automatically delete head branches" is on: after a merge the PR branch is deleted on GitHub. Pull (or check the PR) before pushing to a branch whose PR may already be merged – a late push recreates the branch (happened with HD-157 after #124).
+- Merge commit titles are the PR title followed by the PR number, e.g. `HD-12: Reject third reopen attempt (#40)`, so the PR title starts with the card key. (D4, changed by D22 on 24 Dec 2026)
+    - How: the repo default merge message is "Pull request title"; merge with "Create a merge commit" and do not edit the message. Before this change (merged on 24 Dec 2026) the title was written by hand as `HD-12: Merge pull request #40 – <title>`.
 - Changes go into main only through a pull request. main is protected: CI must pass and 1 approval is required.
 - Every PR is reviewed by another member. If two of us paired on it, the third member reviews.
-- We merge without squashing so TDD (Red/Green/Refactor) commits stay in the history.
+- Only merge commits: squash and rebase merging are turned off in the repo settings, so TDD (Red/Green/Refactor) commits and their hashes stay in the history (checked 24 Dec 2026, `docs/evidence/2026-12-24-merge-settings.png`).
 - Emergency merge without review: the reason is written in the PR and it is reviewed afterwards.
 - Releases are tagged (v0.1, v0.2, v1.0) on a green commit of main.
 - No passwords or real personal data are committed; we use .env.example and synthetic data.
@@ -100,3 +105,4 @@ Between meetings we keep our Jira cards up to date and talk in our team chat.
 | --- | --- | --- |
 | 1.0 | 3 Dec 2026 | First version |
 | 1.1 | 10 Dec 2026 | Team meeting decisions: review slot and full-Review rule (D8), weekly pairing and shared pairing log (D5, D9), test style (D2), AI use section (D6), merge titles and how to set them (D4), error format under API conventions (D1), meeting notes and rotating note taker (D11) – see `docs/meetings/2026-12-10-team.md` |
+| 1.2 | 24 Dec 2026 | Team meeting decisions: no new PR while Review is full (D21), merge commit title from the PR title via the repo setting (D22, new D4), migration number reserved on the card (D23), `verify` without `DEMO_*` before a PR added to the DoD (D34); only merge commits allowed (squash and rebase were found enabled and turned off) – see `docs/meetings/2026-12-24-team.md`; after the review by Sinem: D24 (traceability summary line), DoD item scoped to code / test / build PRs, note on auto-deleted PR branches |
