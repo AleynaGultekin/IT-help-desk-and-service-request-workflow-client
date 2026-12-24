@@ -1,5 +1,6 @@
 package com.group9.helpdesk.ticket.service;
 
+import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
 import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
 import com.group9.helpdesk.ticket.domain.Ticket;
@@ -18,10 +19,12 @@ public class TicketService {
 
     private final TicketRepository repository;
     private final Clock clock;
+    private final TechnicianDirectory technicians;
 
-    public TicketService(TicketRepository repository, Clock clock) {
+    public TicketService(TicketRepository repository, Clock clock, TechnicianDirectory technicians) {
         this.repository = repository;
         this.clock = clock;
+        this.technicians = technicians;
     }
 
     /** Stores a new ticket. A ticket without a known requester is rejected (fail closed, HD-101 risk). */
@@ -43,6 +46,9 @@ public class TicketService {
         Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
         requireVersion(ticket, version);
         ticket.assign(technicianId, clock);
+        if (technicianId != null && !technicians.isTechnician(technicianId)) {
+            throw new InvalidTicketInputException("Only a user with the Technician role can be assigned (SR-7).");
+        }
         return repository.saveAndFlush(ticket);
     }
 

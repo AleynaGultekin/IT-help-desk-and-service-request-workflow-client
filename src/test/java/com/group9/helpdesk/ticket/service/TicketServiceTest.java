@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.group9.helpdesk.TestcontainersConfiguration;
+import com.group9.helpdesk.ticket.domain.InvalidTicketInputException;
+import com.group9.helpdesk.ticket.domain.InvalidTicketStateException;
 import com.group9.helpdesk.ticket.domain.Status;
 import com.group9.helpdesk.ticket.domain.Priority;
 import com.group9.helpdesk.ticket.domain.Role;
@@ -278,5 +280,54 @@ class TicketServiceTest {
         // When / Then: a login without a role is rejected (fail closed)
         assertThatThrownBy(() -> service.getFor(created.getId(), 1L, null))
                 .isInstanceOf(TransitionNotPermittedException.class);
+    }
+
+    @Test
+    void assigningToARequesterIsRejectedAndNothingChanges() {
+        // Given: a stored New ticket in version 0
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+
+        // When / Then: the manager assigns it to the requester (id 1), who is not a technician (SR-7, SR-8)
+        assertThatThrownBy(() -> service.assign(created.getId(), 1L, 0L))
+                .isInstanceOf(InvalidTicketInputException.class);
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.NEW);
+        assertThat(loaded.getAssigneeId()).isNull();
+        assertThat(loaded.getVersion()).isZero();
+    }
+
+    @Test
+    void reassigningToANonTechnicianIsRejectedAndTheOldAssigneeStays() {
+        // Given: a ticket assigned to technician 2 (version 1)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+
+        // When / Then: the manager reassigns it to himself (id 3), who is not a technician (SR-7)
+        assertThatThrownBy(() -> service.assign(created.getId(), 3L, 1L))
+                .isInstanceOf(InvalidTicketInputException.class);
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(loaded.getAssigneeId()).isEqualTo(2L);
+        assertThat(loaded.getVersion()).isEqualTo(1L);
+    }
+
+    @Test
+    void assigningAResolvedTicketToARequesterGivesTheStateErrorFirst() {
+        // Given: a ticket resolved by technician 2 (version 3)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+        service.start(created.getId(), 2L, 1L);
+        service.resolve(created.getId(), 2L, "Replaced the lamp and tested it.", "Hardware", 2L);
+
+        // When / Then: assigning it to the requester is invalid for the status first (SR-8: 409 before 400)
+        assertThatThrownBy(() -> service.assign(created.getId(), 1L, 3L))
+                .isInstanceOf(InvalidTicketStateException.class);
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(loaded.getAssigneeId()).isEqualTo(2L);
+        assertThat(loaded.getVersion()).isEqualTo(3L);
     }
 }
