@@ -225,7 +225,8 @@ public class Ticket {
 
     /** HD-152 (SR-23): the latest escalation entry that is not a removal. */
     public Optional<TicketHistoryEntry> latestEscalation() {
-        for (TicketHistoryEntry entry : history) {
+        for (int i = history.size() - 1; i >= 0; i--) {
+            TicketHistoryEntry entry = history.get(i);
             if ("escalation".equals(entry.fieldName()) && !"REMOVED".equals(entry.newValue())) {
                 return Optional.of(entry);
             }
