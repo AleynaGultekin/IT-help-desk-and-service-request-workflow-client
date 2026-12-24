@@ -14,6 +14,7 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -277,8 +278,8 @@ public class Ticket {
     }
 
     /** CR-2: time On Hold since the deadline start, from the status history (no extra fields). */
-    private java.time.Duration timeOnHold(Instant now) {
-        java.time.Duration total = java.time.Duration.ZERO;
+    private Duration timeOnHold(Instant now) {
+        Duration total = Duration.ZERO;
         Instant heldAt = null;
         Instant start = resolutionStart();
         for (TicketHistoryEntry entry : history) {
@@ -288,12 +289,12 @@ public class Ticket {
             if (Status.ON_HOLD.name().equals(entry.newValue())) {
                 heldAt = entry.changedAt();
             } else if (heldAt != null && Status.ON_HOLD.name().equals(entry.oldValue())) {
-                total = total.plus(java.time.Duration.between(heldAt, entry.changedAt()));
+                total = total.plus(Duration.between(heldAt, entry.changedAt()));
                 heldAt = null;
             }
         }
         if (heldAt != null) {
-            total = total.plus(java.time.Duration.between(heldAt, now));
+            total = total.plus(Duration.between(heldAt, now));
         }
         return total;
     }
