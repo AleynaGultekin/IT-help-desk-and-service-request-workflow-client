@@ -1,6 +1,6 @@
 # Independent install test – protocol
 
-- **Card:** HD-164 (Sinem) · **Decisions:** D36 action items of the 24 Dec meeting (`docs/meetings/2026-12-24-team.md`)
+- **Card:** HD-164 (Sinem) · **Source:** action items of the 24 Dec meeting (`docs/meetings/2026-12-24-team.md`)
 - **Requirement:** NFR-4 – after `docker compose up`, the application reports `/actuator/health` UP within 60 s.
 - **Why an outside tester:** every team member already has the project running. A person who has never seen the repository
   shows whether the README alone is enough (Aleyna's suggestion on #123: independent NFR-4 evidence).
