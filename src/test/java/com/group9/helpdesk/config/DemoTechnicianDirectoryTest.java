@@ -20,4 +20,26 @@ class DemoTechnicianDirectoryTest {
         // When / Then
         assertThat(directory.isTechnician(1L)).isFalse();
     }
+
+    @Test
+    void theTechnicianIsATechnician() {
+        assertThat(directory.isTechnician(2L)).isTrue();
+    }
+
+    @Test
+    void theManagerIsNotATechnician() {
+        assertThat(directory.isTechnician(3L)).isFalse();
+    }
+
+    @Test
+    void anUnknownIdIsNotATechnician() {
+        assertThat(directory.isTechnician(99L)).isFalse();
+    }
+
+    @Test
+    void technician2IsNotATechnicianWhenTheUserIsNotConfigured() {
+        // Given: id 4 is in DEMO_USER_IDS, but technician2 has no password, so the user does not exist (HD-145)
+        // When / Then
+        assertThat(directory.isTechnician(4L)).isFalse();
+    }
 }
