@@ -78,6 +78,36 @@ class TicketOnHoldPauseTest {
         assertThat(ticket.isEscalated()).isEqualTo(false);
     }
 
+    @Test
+    void twoHoldsAreAddedUp() {
+        // Given: a ticket in progress and its deadline without any hold
+        Ticket ticket = inProgressTicket();
+        Instant withoutHold = ticket.resolutionDeadline(new DeadlineCalculator(CLOCK));
+
+        // When: On Hold 10:00 – 11:00 and again 13:00 – 15:00
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(1));
+        ticket.resume(ASSIGNEE, at(2));
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(4));
+        ticket.resume(ASSIGNEE, at(6));
+
+        // Then: both holds count
+        assertThat(ticket.resolutionDeadline(new DeadlineCalculator(at(7))))
+                .isEqualTo(withoutHold.plus(Duration.ofHours(3)));
+    }
+
+    @Test
+    void ticketIsNotOverdueAtTheExactAdjustedDeadline() {
+        // Given: On Hold 10:00 – 12:00, so the deadline moved by two hours (E9)
+        Ticket ticket = inProgressTicket();
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(1));
+        ticket.resume(ASSIGNEE, at(3));
+        Instant adjusted = ticket.resolutionDeadline(new DeadlineCalculator(at(4)));
+
+        // When / Then: exactly at the adjusted deadline, and one second later
+        assertThat(ticket.isOverdue(Clock.fixed(adjusted, ZoneOffset.UTC))).isEqualTo(false);
+        assertThat(ticket.isOverdue(Clock.fixed(adjusted.plusSeconds(1), ZoneOffset.UTC))).isEqualTo(true);
+    }
+
     private static Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Projector in B-204 is broken", "It does not turn on.", "Hardware",
                 "ext. 2204", 1L, CLOCK);
