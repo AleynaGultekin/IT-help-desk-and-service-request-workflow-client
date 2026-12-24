@@ -120,7 +120,7 @@ class DashboardServiceTest {
 
         // Then: the item shows id, title, status, Medium priority and the Medium resolution deadline
         assertThat(dashboard.open()).containsExactly(new DashboardTicket(
-                1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z")));
+                1L, "Printer is offline", Status.NEW, Priority.MEDIUM, Instant.parse("2026-12-12T10:00:00Z"), null, null));
     }
 
     @Test
@@ -151,6 +151,24 @@ class DashboardServiceTest {
         // When / Then: a technician whose id is unknown is rejected (fail closed, as in HD-101)
         assertThatThrownBy(() -> service.forUser(null, Role.TECHNICIAN))
                 .isInstanceOf(TransitionNotPermittedException.class);
+    }
+
+    @Test
+    void escalatedTicketShowsTheMissedDeadlineAndTheEscalationTime() {
+        // Given: a High ticket escalated for its first response at 14:00:01 (HD-152, AC1, SR-23)
+        Ticket escalated = ticket(5L, "Server room is too hot");
+        escalated.changePriority(Priority.HIGH, MANAGER_ID, Role.MANAGER, CLOCK);
+        escalated.checkEscalation(Clock.fixed(Instant.parse("2026-12-09T14:00:01Z"), ZoneOffset.UTC));
+        when(repository.findByStatusIn(any())).thenReturn(List.of(escalated));
+
+        // When: the manager opens the dashboard
+        Dashboard dashboard = service.forUser(MANAGER_ID, Role.MANAGER);
+
+        // Then: its escalated item names the missed deadline and the time of the escalation
+        assertThat(dashboard.escalated()).singleElement().satisfies(item -> {
+            assertThat(item.escalationReason()).isEqualTo("FIRST_RESPONSE");
+            assertThat(item.escalatedAt()).isEqualTo(Instant.parse("2026-12-09T14:00:01Z"));
+        });
     }
 
     private Ticket ticket(Long id, String title) {
