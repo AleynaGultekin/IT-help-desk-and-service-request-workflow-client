@@ -226,6 +226,21 @@ class TicketServiceTest {
     }
 
     @Test
+    void anotherTechnicianCannotStartTheTicketAndNothingChanges() {
+        // Given: a ticket assigned to technician 2 (now version 1)
+        Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK));
+        service.assign(created.getId(), 2L, 0L);
+
+        // When / Then: technician 7 tries to start work (SR-19)
+        assertThatThrownBy(() -> service.start(created.getId(), 7L, 1L))
+                .isInstanceOf(TransitionNotPermittedException.class);
+        Ticket loaded = service.get(created.getId());
+        assertThat(loaded.getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(loaded.getVersion()).isEqualTo(1L);
+    }
+
+    @Test
     void requesterCannotReadAnotherRequestersTicket() {
         // Given: a ticket created by requester 5
         Ticket created = service.create(Ticket.create("Projector in B-204 is broken",
