@@ -108,6 +108,21 @@ class TicketOnHoldPauseTest {
         assertThat(ticket.isOverdue(Clock.fixed(adjusted.plusSeconds(1), ZoneOffset.UTC))).isEqualTo(true);
     }
 
+    @Test
+    void reassigningAnOnHoldTicketEndsThePause() {
+        // Given: a ticket in progress and its deadline without any hold
+        Ticket ticket = inProgressTicket();
+        Instant withoutHold = ticket.resolutionDeadline(new DeadlineCalculator(CLOCK));
+
+        // When: On Hold from 10:00, and the manager reassigns it to technician 4 at 12:00 (HD-94 allow list)
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(1));
+        ticket.assign(4L, at(3));
+
+        // Then: the pause ends at the reassignment; at 14:00 only the two hours On Hold count
+        assertThat(ticket.resolutionDeadline(new DeadlineCalculator(at(5))))
+                .isEqualTo(withoutHold.plus(Duration.ofHours(2)));
+    }
+
     private static Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Projector in B-204 is broken", "It does not turn on.", "Hardware",
                 "ext. 2204", 1L, CLOCK);
