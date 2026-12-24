@@ -43,6 +43,11 @@ public class TicketService {
 
     /** Assigns a technician; version is the one the client last saw (SR-20, HD-121). */
     public Ticket assign(Long id, Long technicianId, long version) {
+        return assign(id, technicianId, null, version);
+    }
+
+    /** DEF-9 (HD-167): managerId is the logged-in manager; it becomes changedBy of the On Hold reassignment entry. */
+    public Ticket assign(Long id, Long technicianId, Long managerId, long version) {
         Ticket ticket = repository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
         requireVersion(ticket, version);
         ticket.assign(technicianId, clock);

@@ -85,6 +85,11 @@ public class Ticket {
     }
 
     public void assign(Long technicianId, Clock clock) {
+        assign(technicianId, null, clock);
+    }
+
+    /** DEF-9 (HD-167): the manager who assigns becomes changedBy of the On Hold reassignment entry. */
+    public void assign(Long technicianId, Long managerId, Clock clock) {
         requireStatusIn(EnumSet.of(Status.NEW, Status.ASSIGNED, Status.IN_PROGRESS, Status.ON_HOLD),
                 "A ticket can only be assigned while New, Assigned, In Progress or On Hold.");
         if (technicianId == null) {
