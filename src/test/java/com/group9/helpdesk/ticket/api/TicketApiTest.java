@@ -407,4 +407,51 @@ class TicketApiTest {
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .bodyJson().extractingPath("$.detail").isEqualTo("A requester can only view own tickets.");
     }
+
+    @Test
+    void answerCarriesTheTicketVersion() {
+        // Given: ticket 1 is stored in version 1 (AC1, SR-20)
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        ReflectionTestUtils.setField(ticket, "version", 1L);
+        given(ticketService.getFor(1L, 3L, Role.MANAGER)).willReturn(ticket);
+
+        // When / Then: the manager reads it and gets the version to send next
+        assertThat(mvc.get().uri("/api/tickets/1").with(httpBasic("manager", "test-manager")))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.version").isEqualTo(1);
+    }
+
+    @Test
+    void assignAnswerCarriesTheNewVersion() {
+        // Guard (AC2): after the assignment the service returns ticket 1 in version 1
+        Ticket ticket = Ticket.create("Projector in B-204 is broken",
+                "It does not turn on.", "Hardware", "ext. 2204", 1L, CLOCK);
+        ReflectionTestUtils.setField(ticket, "id", 1L);
+        ReflectionTestUtils.setField(ticket, "version", 1L);
+        given(ticketService.assign(1L, 2L, 0L)).willReturn(ticket);
+
+        assertThat(mvc.post().uri("/api/tickets/1/assign").with(httpBasic("manager", "test-manager"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"technicianId": 2, "version": 0}
+                        """))
+                .hasStatusOk()
+                .bodyJson().extractingPath("$.version").isEqualTo(1);
+    }
+
+    @Test
+    void newTicketAnswerCarriesVersion0() {
+        // Guard (AC3): a new ticket starts in version 0
+        given(ticketService.create(any(Ticket.class))).willAnswer(call -> {
+            Ticket stored = call.getArgument(0);
+            ReflectionTestUtils.setField(stored, "id", 42L);
+            return stored;
+        });
+
+        assertThat(mvc.post().uri("/api/tickets").with(httpBasic("requester", "test-requester"))
+                .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .hasStatus(HttpStatus.CREATED)
+                .bodyJson().extractingPath("$.version").isEqualTo(0);
+    }
 }
