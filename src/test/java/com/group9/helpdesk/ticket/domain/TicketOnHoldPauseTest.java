@@ -63,6 +63,21 @@ class TicketOnHoldPauseTest {
                 .isEqualTo(fromReopen.plus(Duration.ofHours(0)));
     }
 
+    @Test
+    void highTicketPastTheOriginalButNotTheAdjustedDeadlineIsNotEscalated() {
+        // Given: High ticket created and assigned at 09:00 (24 h to resolve), On Hold 10:00 – 12:00
+        Ticket ticket = inProgressTicket();
+        ticket.changePriority(Priority.HIGH, 3L, Role.MANAGER, CLOCK);
+        ticket.hold(ASSIGNEE, HOLD_REASON, at(1));
+        ticket.resume(ASSIGNEE, at(3));
+
+        // When: the check runs after the original deadline (25 Dec 09:00), before the adjusted one (11:00)
+        ticket.checkEscalation(at(25));
+
+        // Then: the two hours On Hold do not count (CR-2, escalation uses the adjusted deadline)
+        assertThat(ticket.isEscalated()).isEqualTo(false);
+    }
+
     private static Ticket inProgressTicket() {
         Ticket ticket = Ticket.create("Projector in B-204 is broken", "It does not turn on.", "Hardware",
                 "ext. 2204", 1L, CLOCK);
