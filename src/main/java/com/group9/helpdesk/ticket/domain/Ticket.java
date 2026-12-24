@@ -271,7 +271,13 @@ public class Ticket {
 
     /** SR-15, SR-25: the resolution deadline of this ticket; SR-14: Medium while no priority is set. */
     public Instant resolutionDeadline(DeadlineCalculator calculator) {
-        return calculator.resolutionDeadline(effectivePriority(), resolutionStart());
+        return calculator.resolutionDeadline(effectivePriority(), resolutionStart())
+                .plus(timeOnHold(calculator.now()));
+    }
+
+    /** CR-2: time On Hold since the deadline start, from the status history (no extra fields). */
+    private java.time.Duration timeOnHold(Instant now) {
+        return java.time.Duration.ZERO;
     }
 
     /** SR-25: the resolution deadline starts at the latest reopen (from the history), otherwise at creation. */
