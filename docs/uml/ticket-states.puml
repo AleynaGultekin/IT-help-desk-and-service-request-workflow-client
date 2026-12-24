@@ -1,5 +1,5 @@
 @startuml ticket-states
-title Ticket lifecycle (v1.1, after CR-1; CR-2 planned)
+title Ticket lifecycle (v1.2, after CR-1 and CR-2)
 
 state "In Progress" as InProgress
 state "On Hold" as OnHold
@@ -32,10 +32,13 @@ note right of New
 end note
 
 note right of OnHold
-  CR-2 (approved, not implemented):
-  both deadlines pause while On Hold
+  CR-2 (implemented, HD-157):
+  the resolution deadline pauses while On Hold;
+  the first-response deadline
+  cannot pause in practice (F-a)
   and continue with the remaining time
-  after T6 (F1).
+  after T6 (resume) or a reassignment
+  by the manager (T16, HD-157 Red 5 / Green 5) (F1).
   CR-1: no escalation while On Hold (E8).
 end note
 
