@@ -53,14 +53,14 @@ Record: `docs/releases/rollback-rehearsal-2026-12-26.md`. **Not rehearsed:** a r
 
 - **Causes measured:** an N+1 query (every ticket's history loaded separately), bcrypt on every HTTP Basic request (`/actuator/info` p95 337 ms vs `/actuator/health` 18 ms) and about 759 KB of JSON per answer.
 - **Fix:** batch loading of the history and reading only open tickets (HD-138); `DashboardServiceQueryCountTest` fails if the N+1 comes back.
-- **Result:** met for the technician, **not met for the manager**. The team rejected limiting the lists (CR-5, D28): it would change SR-12 and need the client, and about 300 ms is the login. NFR-1 is a recorded **deviation** of v1.0; DEF-2 stays partly resolved.
+- **Result:** met for the technician, **not met for the manager**. The team rejected limiting the lists (CR-5, D28): it would change SR-12 and need the client, and about 300 ms is the login. NFR-1 is a recorded **deviation** of v1.0; DEF-2 stays partly resolved. It is also recorded on the requirements side: SRS 1.1.9 (NFR-1 row) and the change log (CR-5 rejected, D28).
 - **Measurement caveat:** ApacheBench ran on the same Mac as the app and the database, so they shared the CPU (`docs/nfr/NFR-1.md`, raw outputs in `docs/nfr/raw/`).
 
 ### NFR-4 – health UP within 60 s on a clean machine with only the README
 
 - Own runs: 12 s (v0.2 release check), 11 / 12 s (dry run), 19 / 22 / 14 s (rollback rehearsal) – all warm starts with images already pulled.
 - **Fresh-clone rehearsal of the README (HD-156):** health UP after 11 s, and two traps found and documented: shell variables override `.env` for Docker Compose, and a local PostgreSQL can block port 5432.
-- **Independent check:** the install test with an outside tester (Sinem, 26 – 27 Dec, protocol `docs/install-test/install-test-protocol.md`) gives the cold-start evidence. Result: pending at the time of writing (26 Dec).
+- **Independent check:** the install test with an outside tester (Sinem, 26 – 27 Dec, protocol `docs/install-test/install-test-protocol.md`) judges NFR-4 on the warm start after `docker compose down` (M1b); the cold start with the image download (M1a) is recorded only as information (Aleyna's review of #130). Result: pending at the time of writing (26 Dec).
 
 ## 4. Defect log and what we learned
 
@@ -101,7 +101,7 @@ Four defects were fixed before their PR was merged (DEF-3, 4, 6, 9). At the time
 - The paused time is **derived from the status history** that `hold` / `resume` already write – no new fields, no migration. Holds before the latest reopen do not count; a reassignment from On Hold ends the pause (DEF-9).
 - The resolution deadline, the overdue check, the dashboard and the escalation all use the adjusted deadline. The first-response deadline cannot pause in practice: a ticket can be On Hold only after it was assigned.
 
-**Dashboard** – `DashboardService`, `GET /api/dashboard` (HD-128, HD-132, HD-138, HD-152): open, overdue and escalated tickets; the manager sees all, a technician only his own (SR-12). Escalated items show the reason (missed deadline type) and the time of the latest escalation (D30). **Not built:** the reassignment suggestion for a Critical ticket escalated twice – SR-23 stays partial.
+**Dashboard** – `DashboardService`, `GET /api/dashboard` (HD-128, HD-132, HD-138, HD-152): open, overdue and escalated tickets; the manager sees all, a technician only his own on the dashboard (SR-12) – reading a single ticket by id is still allowed for any technician (D33). Escalated items show the reason (missed deadline type) and the time of the latest escalation (D30). **Not built:** the reassignment suggestion for a Critical ticket escalated twice – SR-23 stays partial.
 
 **Design choice and its cost:** deriving the escalation flag, the paused time and the latest escalation from the history keeps one source of truth and avoids migrations under time pressure. The cost: every status change must write an entry – DEF-9 showed what happens when one does not, and `start` and ordinary assignment are still not recorded (D32 amended, known limitation).
 
