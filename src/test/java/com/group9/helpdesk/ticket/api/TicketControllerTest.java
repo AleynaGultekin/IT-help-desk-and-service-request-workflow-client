@@ -40,6 +40,75 @@ class TicketControllerTest {
     }
 
     @Test
+    void blankDescriptionIsRejectedWith400AndFieldName() throws Exception {
+        // Given
+        String body = """
+                {"title": "Projector broken", "description": "",
+                 "category": "Hardware", "contactInfo": "ayse@example.com"}
+                """;
+
+        // When / Then
+        mockMvc.perform(post("/api/tickets")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.description").exists());
+    }
+
+    @Test
+    void blankCategoryIsRejectedWith400AndFieldName() throws Exception {
+        // Given
+        String body = """
+                {"title": "Projector broken", "description": "Projector in B-204 does not turn on",
+                 "category": "", "contactInfo": "ayse@example.com"}
+                """;
+
+        // When / Then
+        mockMvc.perform(post("/api/tickets")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.category").exists());
+    }
+
+    @Test
+    void blankContactInfoIsRejectedWith400AndFieldName() throws Exception {
+        // Given
+        String body = """
+                {"title": "Projector broken", "description": "Projector in B-204 does not turn on",
+                 "category": "Hardware", "contactInfo": ""}
+                """;
+
+        // When / Then
+        mockMvc.perform(post("/api/tickets")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.contactInfo").exists());
+    }
+
+    @Test
+    void twoBlankFieldsAreBothNamedIn400() throws Exception {
+        // Given
+        String body = """
+                {"title": "", "description": "Projector in B-204 does not turn on",
+                 "category": "", "contactInfo": "ayse@example.com"}
+                """;
+
+        // When / Then
+        mockMvc.perform(post("/api/tickets")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").exists())
+                .andExpect(jsonPath("$.errors.category").exists());
+    }
+
+    @Test
     void validTicketIsCreatedWith201StatusNewAndCreationTimeFromClock() throws Exception {
         // Given
         String body = """
