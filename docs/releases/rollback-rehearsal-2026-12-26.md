@@ -22,6 +22,8 @@ All three starts are well within NFR-4's 60 s. Upgrade and rollback each took on
 
 - The answer of the create request shows `createdAt` with nanoseconds (`…35.410051045Z`), the same ticket read later shows microseconds (`…35.410051Z`): PostgreSQL stores microseconds, the create answer shows the value before it was stored. Not a rollback problem; noted for clients that compare timestamps.
 - Health was checked by polling `/actuator/health` every 2 s; the times include container start and Spring Boot start-up under emulation.
+- **Warm starts:** both images were already pulled before the rehearsal, so the times do not include a download (a cold start is measured in the install test, NFR-4).
+- **Not rehearsed – rollback across a migration:** there is no migration after v0.2. If v1.0 added one, Flyway in v0.2 would not stop on it by default (`ignoreMigrationPatterns` defaults to `*:future`, so an applied migration newer than the code is ignored), but the schema change itself could break v0.2 – this is why `docs/deploy.md` asks for expand / contract. Under the scope freeze (D25) no migration is expected before v1.0.
 
 ## Raw log
 
@@ -43,3 +45,5 @@ flyway versions:
 flyway versions: 1,2,3,4
 
 ~~~
+
+Notes on the raw log: "version field: N" is the **number of times** the field `version` appears in the answer (0 = absent, 1 = present), not its value. A first Flyway query had a quoting error in my command (`\",\"` inside single quotes), so it printed nothing; the second line shows the result (1,2,3,4).

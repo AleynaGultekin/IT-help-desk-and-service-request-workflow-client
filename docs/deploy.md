@@ -53,8 +53,10 @@ Two consecutive `main` images, same database (5,000 seeded tickets, migrations V
 | B – upgrade | `4ed9d78` (HD-138) | 11 s | 5,000 | 200 |
 | C – rollback | `cf03edb` | 12 s | 5,000 | 200 |
 
-Both switches stay far below the 60 s of NFR-4 and keep the data. The real rehearsal on 26 Dec uses the release tags v0.2 → v0.3 → v0.2 and, unlike this dry run, a new migration.
+Both switches stay far below the 60 s of NFR-4 and keep the data. The rehearsal on 26 Dec used the CI image of `main` (`3e36bec`) instead of a v0.3 tag, and no migration was added after v0.2, so a rollback across a migration was not rehearsed (see the section at the end of this file).
 
 ## Rollback rehearsal (26 Dec 2026)
 
 v0.2 → `main` (`3e36bec`) → v0.2 with this procedure: health UP after 19 s / 22 s / 14 s, data kept, schema unchanged (no new migration since v0.2). Record: `docs/releases/rollback-rehearsal-2026-12-26.md` (HD-168).
+
+Not rehearsed: a rollback across a migration (none since v0.2). Flyway ignores applied migrations that are newer than the code by default (`ignoreMigrationPatterns = *:future`), so an older version would start, but it could still break on the changed schema – keep schema changes expand / contract.
