@@ -14,7 +14,8 @@ Every statement links to its evidence in the repository.
 - Git rules tied to the board: one branch per card, `HD-<n>:` commits, PR + CI + 1 approval, merge commits only (TDD history kept), third member reviews paired work.
 - Meetings: kick-off 3 Dec; team meetings 10, 17 and 24 Dec (notes in `docs/meetings/`, rotating note taker, D11). Decisions numbered D1 – D37.
 - Policy changes were made in meetings and dated: working agreement v1.0 (3 Dec) → v1.1 (10 Dec) → v1.2 (24 Dec); kanban policies 1.0 → 1.1.
-- TODO (Aleyna): one paragraph on why Kanban fits a 3-person team and a ticket workflow, and what we would keep.
+We chose Kanban because it was the method allowed for a three-person team, and because it has no fixed sprints: during a busy term at university we did not have to commit to a sprint goal, and the work could flow at the pace we actually had. The WIP limits made us plan together and finish work one item at a time instead of starting many things at once. Sometimes we had to wait – for example when Review was full on 9 Dec (5/2) – but we used that time to help each other with reviews. We would choose Kanban again and keep the WIP limits, because they kept the number of unfinished items very low (WIP was 0–1 at the end of every week, see section 2).
+
 
 ## 2. Flow metrics (weeks 1–4) and forecast
 
@@ -29,7 +30,14 @@ Every statement links to its evidence in the repository.
 - Reading: throughput depends on card size – Week 1 was setup cards, Weeks 2–3 mixed TDD cards (1–2 days) with small document cards; so throughput is used as a range, not a fixed rate.
 - Forecast (17 Dec): ≈ 40 card-sized items left; at 20–25 cards / week it fits with no buffer, at the TDD-card pace (8–12 / week) it takes 3–5 weeks. Update 21 Dec: ≈ 21 items, inflow ≈ outflow.
 - What the forecast changed: CR-3 rejected (17 Dec); SR-17 / SR-18 deferred (CR-6), NFR-6 removed (CR-4), confirm transition cut, scope freeze from 24 Dec (D25–D29).
-- TODO (Aleyna): one paragraph on what the metrics told us and what we did with them.
+For us, the metrics were less a performance score than a tool that supported decisions about scope. Throughput rose from 21 to 28 and then to 48 cards per week, but this did not mean that we became three times more productive. Most cards finished in the first week were setup tasks completed in one day, while the third week mixed one- to two-day TDD cards with smaller documentation cards. We therefore read the throughput values as a range, not as an exact measure of speed.
+
+The forecast of 17 Dec showed that about 40 card-sized items were left. This amount could fit into the remaining time only at our best throughput; at the pace of the TDD cards it could need three to five weeks. The forecast contributed to CR-3 being treated as the first candidate for a scope cut, and it was rejected the same day. Later, scope decisions were made on SR-17, SR-18, NFR-6 and the confirm transition, and from 24 Dec the scope was frozen. It should be noted, however, that these decisions were based not only on the throughput data but also on the project priorities and the time left.
+
+The update of 21 Dec showed that the numbers of finished and newly added cards were equal. Cycle time mostly stayed under one day, and the WIP at the end of each week was between 0 and 1. The main reason was that we kept cards small and finished the current work before starting new work.
+
+One important lesson from this experience is that coding cards and documentation cards should be measured separately from the start. This distinction would have helped us judge the completion times of different kinds of work more accurately and make more reliable forecasts in the future.
+
 
 ## 3. Process improvements with before / after
 
@@ -40,7 +48,12 @@ Every statement links to its evidence in the repository.
 | I-3 | The #105 slip showed hand-typed titles stay error-prone | D22: repo default merge message "Pull request title" – GitHub adds the PR number; squash / rebase turned off again | hand-typed, 1 slip in 18 | #132, #133, #134 … correct without typing; TODO 28 Dec: full count | Yes (working agreement v1.2) |
 
 - Evidence: `docs/flow-metrics.md` (Bottlenecks and improvements, I-2 check method), `docs/evidence/2026-12-24-merge-settings.png`, meeting notes 10, 17, 24 Dec.
-- TODO (Aleyna): lesson – a rule that people must remember (I-2) works for a while; a setting that removes the manual step (I-3) is more reliable.
+We treated each improvement as a small experiment: measure the problem, change one rule, measure again. **I-1** came from the board itself: on 9 Dec Review held five cards against a limit of two, so finished work waited and nobody pulled new work. The review slot (first 30 minutes of the day for reviews, no card into a full Review) removed the pile-up – Review never went above 3/2 again. But the three short violations on 17 Dec showed a gap: they came from opening PRs, not from moving cards, so on 24 Dec we extended the rule to "no new PR while Review is full" (D21).
+
+**I-2 and I-3** taught us something different. Merge titles without the real PR number broke the link between a card and its merge. A written rule (D15) raised the share of correct titles from 81 % to 100 % – but on 22 Dec I broke it myself on my own card (#105), as the process owner. A rule that people must remember works only while everyone remembers it. So instead of a stricter rule we removed the manual step: since 24 Dec GitHub writes the merge title from the PR title and adds the number itself (D22), and every merge since then has been correct without anyone typing it.
+
+The lesson for us: an improvement needs a number before and after, and the most reliable fix is one that does not depend on people remembering it.
+
 
 ## 4. Role-based status transitions
 
