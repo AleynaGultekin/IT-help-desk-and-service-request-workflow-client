@@ -35,6 +35,8 @@
 > Report this problem to the university IT help desk using the web page that is open in the browser.
 >
 > - Log in with user name **requester** and password **change-me**.
+>
+> *(Moderator note, not on the card: `change-me` is the demo placeholder from `.env.example`, not a real password.)*
 > - Use the category that fits the problem best.
 > - Give your e-mail address as contact (you may use **student@example.com**).
 >
@@ -62,7 +64,7 @@ the start time was noted by the moderator when the page was opened (see the limi
 |---|---|---|---|---|---|---|---|---|
 | P1 | 11:24 (no seconds noted) | 11:25:05 | ≤ 65 | yes | no | 0 | #13 | 95.0 |
 | P2 | 11:32:24 | 11:33:14 | 50 | yes | no | 0 | #14 | 85.0 |
-| P3 | 11:37:00 | 11:38:40 | 100 | yes | no | 0 | #15 | 97.5 |
+| P3 | 11:37:00 | 11:38:40 | 100 | yes | no | 0 (no validation message; see section 9) | #15 | 97.5 |
 | P4 | 11:44:19 | 11:45:00 | 41 | yes | no | 0 | #16 | 95.0 |
 | P5 | 11:46:57 | 11:47:55 | 58 | yes | no | 0 | #17 | 97.5 |
 
@@ -90,6 +92,17 @@ Answers to "What was confusing, if anything?":
 - P3: summarising the problem in a short title was difficult.
 - P4: easy to use overall, nothing difficult.
 - P5: had difficulty with the "What happened?" field.
+
+### Earlier attempts on the same day (not used)
+
+Before the valid sessions, the same five participants (P1 – P5) took part in two attempts that did not follow the protocol:
+
+| Attempt | Tickets (server time, TR) | What went against the protocol | Outcome |
+|---|---|---|---|
+| A | #3 – #7, 10:52:34 – 10:54:09 | The five tasks were run one right after another (17 – 33 s between two tickets, login included); no individual start or end times were recorded, and the times noted afterwards did not match the server times | Not used |
+| B | #8 – #12, 11:10:21 – 11:12:26 | All five tasks were run back to back and the SUS questionnaire was filled in afterwards for everyone; no individual start times, help or errors were recorded | Not used |
+
+Because of these attempts the participants had already used the form twice before the valid session (learning effect, section 9).
 
 Evidence: `docs/evidence/2026-12-26-nfr3-tickets.txt` (tickets #13 – #17 read from the API, `createdAt` in UTC).
 
@@ -123,10 +136,13 @@ Evidence: `docs/evidence/2026-12-26-nfr3-tickets.txt` (tickets #13 – #17 read 
 - The test runs on a local Docker set-up, not on a deployed server.
 - **Start times:** noted by the moderator from the phone clock when the page was opened, not with a separate stopwatch; P1's start
   has no seconds (11:24), so 65 s is an upper bound. The durations are therefore approximate; all are clearly below 120 s.
-- **P3 end time:** the moderator noted 11:38:02, the server created the ticket at 11:38:40; the server time is used, which gives
-  the longer duration (100 s instead of 62 s).
+- **P3 end time:** the moderator noted 11:38:02, the server created the ticket at 11:38:40. P3 saw no validation message and
+  submitted once, so the difference comes from the moderator's note; the server time is used, which gives the longer duration
+  (100 s instead of 62 s).
 - The API shows when a ticket was created, not who created it: all tickets use the same `requester` account, so participant
   identity and "no help" rest on the moderator's notes.
 - The SUS items were read in English and then in Turkish (informal translation), so that every participant understood them.
 - The user interface is in English (F3).
-- Tickets #3 – #12 were created on 26 Dec before these sessions (trial runs) and are **not** test data; only #13 – #17 are used.
+- **Learning effect:** the participants had used the form twice in the earlier attempts A and B (#3 – #12, section 6), so the
+  valid session was their third use. The times and SUS scores therefore show the form after short practice, not a true first
+  use; section 2 ("have not seen our product") is not fully met. Only #13 – #17 are used.
