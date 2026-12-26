@@ -31,7 +31,9 @@ cp .env.example .env
 
 The application does **not** start without the three `DEMO_*` passwords (they have no defaults). The `change-me` values from `.env.example` are fine for a first try.
 
-> **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. `DB_URL` picks up the port automatically.
+> **Login fails with the password from `.env`, or a port setting is ignored?** For Docker Compose, variables already exported in your shell take priority over `.env` (e.g. after `set -a; source .env` for path 2b and a later change of `.env`). Open a new terminal (or `unset` the variables) and run `docker compose up -d --force-recreate`.
+
+> **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. With path 2a the app talks to the database inside Docker (`db:5432`), so `DB_PORT` only changes the port on your machine. With path 2b the app runs on your machine and uses `DB_URL`, which takes the new port from `.env` (after `set -a; source .env`; on Windows set `DB_URL` as shown in 2b).
 >
 > **Port 8080 already in use?** Set `APP_PORT=8081` in your `.env` and use that port in the commands below.
 
@@ -62,11 +64,11 @@ The log should end with `Started HelpdeskApplication`. Stop it with `Ctrl+C`.
 ### 3. Try the API with the demo users
 The API uses HTTP Basic. The passwords are the ones in your `.env`.
 
-| User | Role | `POST /api/tickets` |
-|---|---|---|
-| `requester` | REQUESTER | 201 Created |
-| `technician` | TECHNICIAN | 403 Forbidden |
-| `manager` | MANAGER | 403 Forbidden |
+| User | Id | Role | `POST /api/tickets` |
+|---|---|---|---|
+| `requester` | 1 | REQUESTER | 201 Created |
+| `technician` | 2 | TECHNICIAN | 403 Forbidden |
+| `manager` | 3 | MANAGER | 403 Forbidden |
 
 ```bash
 set -a; source .env; set +a
@@ -75,6 +77,8 @@ curl -i -u requester:"$DEMO_REQUESTER_PASSWORD" -X POST localhost:8080/api/ticke
   -d '{"title":"Projector broken","description":"Projector in B-204 does not turn on","category":"Hardware","contactInfo":"ayse@example.com"}'
 ```
 Expected: `HTTP/1.1 201`. A wrong password gives `401`. `/actuator/health` needs no login.
+
+The ids are used in the API: the manager assigns a ticket with `"technicianId": 2`, and tickets created by `requester` have `"requesterId": 1`. The running app has only these three users; `technician2` (id 4) and `requester2` (id 5) are created only when their password property is set, which only the tests do.
 
 ### 4. Stop
 ```bash
@@ -90,7 +94,13 @@ docker compose down -v     # also deletes the data volume
 ```
 Docker must be running: integration tests start their own PostgreSQL container with Testcontainers (they do not use the compose database). CI runs the same command on every push and pull request.
 
-`verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` (later also `ticket.service`) must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
+The tests need **no** `DEMO_*` variables: they read test passwords from `src/test/resources/demo-users-test.properties`, and the scheduled jobs (auto-close, escalation) are switched off in `src/test/resources/config/application.properties`. If you exported the `DEMO_*` variables in your shell (e.g. for path 2b), check once without them before opening a pull request, so a test does not pass only on your machine (DEF-6):
+
+```bash
+env -u DEMO_REQUESTER_PASSWORD -u DEMO_TECHNICIAN_PASSWORD -u DEMO_MANAGER_PASSWORD ./mvnw -B clean verify
+```
+
+`verify` also runs the JaCoCo coverage check: line coverage of `ticket.domain` and `ticket.service` must be at least 80 %, otherwise the build fails even when all tests pass. Report: `target/site/jacoco/index.html`, details in `docs/coverage.md`.
 
 ## Contributing
 
@@ -116,4 +126,4 @@ The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) a
 | Design | [`uml/`](docs/uml/) – use cases, domain classes, ticket states, sequence diagrams (PlantUML) |
 | Testing and quality | [`tdd/`](docs/tdd/) (one record per TDD card), [`coverage.md`](docs/coverage.md) (JaCoCo rule), [`defect-log.md`](docs/defect-log.md) |
 | Process | [`working-agreement.md`](docs/working-agreement.md), [`kanban-policies.md`](docs/kanban-policies.md), [`flow-metrics.md`](docs/flow-metrics.md), [`evidence/`](docs/evidence/) (board and chart screenshots), [`meetings/`](docs/meetings/), [`pairing-log.md`](docs/pairing-log.md), [`risks.md`](docs/risks.md), [`ai-usage.md`](docs/ai-usage.md) |
-| Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1) |
+| Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1), [`deploy.md`](docs/deploy.md) – run a released image from GHCR, rollback |

@@ -1,5 +1,5 @@
 @startuml ticket-states
-title Ticket lifecycle (v1.1, after CR-1; CR-2 planned)
+title Ticket lifecycle (v1.3, after CR-1, CR-2 and the 24 Dec scope decisions)
 
 state "In Progress" as InProgress
 state "On Hold" as OnHold
@@ -7,7 +7,7 @@ state "On Hold" as OnHold
 [*] --> New : requester creates (SR-1)
 
 New --> Assigned : T1 manager assigns
-New --> Cancelled : T2 requester cancels with reason (SR-17)
+New --> Cancelled : T2 requester cancels with reason (SR-17) – deferred (CR-6)
 
 Assigned --> Assigned : T3 manager reassigns
 Assigned --> InProgress : T4 technician starts work
@@ -18,7 +18,7 @@ OnHold --> InProgress : T6 technician resumes work
 InProgress --> Resolved : T7 technician resolves
 OnHold -[dashed]-> Resolved : T8 (open question, currently not allowed)
 
-Resolved --> Closed : T9 requester confirms
+Resolved --> Closed : T9 requester confirms – cut for v1.0 (D29)
 Resolved --> Closed : T10 system auto-closes [now > resolvedAt + 7 days]
 
 Resolved --> Assigned : T12 owner or manager reopens with reason\n[reopens < 2 and now <= latest resolvedAt + 7 days]\n(SR-8, SR-9, SR-10, SR-13)
@@ -29,13 +29,17 @@ OnHold --> Assigned : T16 manager reassigns
 note right of New
   T11: IT Unit Manager can force close
   any non-terminal ticket with a reason (SR-18).
+  Deferred after v1.0 (CR-6).
 end note
 
 note right of OnHold
-  CR-2 (approved, not implemented):
-  both deadlines pause while On Hold
+  CR-2 (implemented, HD-157):
+  the resolution deadline pauses while On Hold;
+  the first-response deadline
+  cannot pause in practice (F-a)
   and continue with the remaining time
-  after T6 (F1).
+  after T6 (resume) or a reassignment
+  by the manager (T16, HD-157 Red 5 / Green 5) (F1).
   CR-1: no escalation while On Hold (E8).
 end note
 

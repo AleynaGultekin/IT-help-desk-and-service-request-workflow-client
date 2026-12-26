@@ -71,4 +71,26 @@ class DemoUsersTest {
                 .hasStatus(HttpStatus.CREATED)
                 .bodyJson().extractingPath("$.requesterId").isEqualTo(1);
     }
+
+    @Test
+    void secondTechnicianLogsInWhenHisPasswordIsSet() {
+        // Given: technician2's password is set in the test properties (HD-145)
+        // When / Then: he is authenticated - 403 because only a requester creates tickets, not 401
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(httpBasic("technician2", "test-technician2"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void secondRequesterLogsInWhenHerPasswordIsSet() {
+        // Given: requester2's password is set in the test properties (HD-145)
+        // When / Then: she is authenticated as a requester and creates a ticket
+        assertThat(mvc.post().uri("/api/tickets")
+                .with(httpBasic("requester2", "test-requester2"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                .hasStatus(HttpStatus.CREATED);
+    }
 }

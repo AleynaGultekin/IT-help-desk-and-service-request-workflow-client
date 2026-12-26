@@ -9,11 +9,12 @@ public record TicketResponse(
         String title,
         Status status,
         Instant createdAt,
-        Long requesterId
+        Long requesterId,
+        long version
 ) {
 
     static TicketResponse from(Ticket ticket) {
         return new TicketResponse(ticket.getId(), ticket.getTitle(), ticket.getStatus(),
-                ticket.getCreatedAt(), ticket.getRequesterId());
+                ticket.getCreatedAt(), ticket.getRequesterId(), ticket.getVersion());
     }
 }

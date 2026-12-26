@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT Help Desk – New ticket</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    p.hint { color: #555; margin-top: 0; }
+    label { display: block; font-weight: 600; margin-top: 16px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px; font-size: 1rem; margin-top: 4px; }
+    textarea { min-height: 100px; }
+    button { margin-top: 20px; padding: 10px 20px; font-size: 1rem; cursor: pointer; }
+    #result { margin-top: 20px; padding: 12px; border-radius: 6px; display: none; }
+    #result.ok { display: block; background: #e6f4ea; border: 1px solid #34a853; }
+    #result.error { display: block; background: #fce8e6; border: 1px solid #d93025; }
+  </style>
+</head>
+<body>
+  <h1>Report an IT problem</h1>
+  <p class="hint">Fill in all fields and press <strong>Submit ticket</strong>.</p>
+
+  <form id="ticket-form">
+    <label for="title">Short title</label>
+    <input id="title" name="title" maxlength="255" required placeholder="e.g. Projector does not turn on">
+
+    <label for="description">What happened?</label>
+    <textarea id="description" name="description" required placeholder="Where is it, what did you try?"></textarea>
+
+    <label for="category">Category</label>
+    <select id="category" name="category" required>
+      <option value="">Choose a category</option>
+      <option>Hardware</option>
+      <option>Software</option>
+      <option>Network</option>
+      <option>Account</option>
+      <option>Other</option>
+    </select>
+
+    <label for="contactInfo">Your e-mail or phone</label>
+    <input id="contactInfo" name="contactInfo" maxlength="255" required placeholder="e.g. ayse@example.com">
+
+    <button type="submit">Submit ticket</button>
+  </form>
+
+  <div id="result" role="status"></div>
+
+  <script>
+    const form = document.getElementById('ticket-form');
+    const result = document.getElementById('result');
+
+    function show(cssClass, text) {
+      result.className = cssClass;
+      result.textContent = text;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const body = {
+        title: form.title.value.trim(),
+        description: form.description.value.trim(),
+        category: form.category.value,
+        contactInfo: form.contactInfo.value.trim()
+      };
+      try {
+        const response = await fetch('/api/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (response.status === 201) {
+          const ticket = await response.json();
+          show('ok', 'Ticket #' + ticket.id + ' created. Status: ' + ticket.status + '.');
+          form.reset();
+        } else if (response.status === 400) {
+          show('error', 'Please check the fields: all of them are required.');
+        } else if (response.status === 401 || response.status === 403) {
+          show('error', 'Please log in as a requester to create a ticket.');
+        } else {
+          show('error', 'Something went wrong (HTTP ' + response.status + '). Please try again.');
+        }
+      } catch (e) {
+        show('error', 'The server cannot be reached. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>

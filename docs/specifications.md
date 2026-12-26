@@ -78,7 +78,7 @@ The transition decision table (role × current status × target status) is kept 
 | Part | Description |
 | --- | --- |
 | Initial state | A ticket owned by Ayşe, assigned to Mert, resolved on 1 Dec 10:00, reopen count 0. |
-| Normal flow | 1. 2 Dec – Ayşe reopens with the reason "Wi-Fi drops again" → Assigned, count 1. 2. 3 Dec 10:00 – Mert resolves again. 3. 4 Dec – Deniz (manager) reopens with a reason → Assigned, count 2 (manager reopens count, SR-9). 4. 5 Dec 10:00 – Mert resolves again. 5. 6 Dec – Ayşe tries a third reopen → **409**, status stays Resolved, count stays 2. |
+| Normal flow | 1. 2 Dec – Ayşe reopens with the reason "Wi-Fi drops again" → Assigned, count 1. 2. 3 Dec – Mert starts work again (a reopened ticket is Assigned, so it has to be started first) and resolves at 10:00. 3. 4 Dec – Deniz (manager) reopens with a reason → Assigned, count 2 (manager reopens count, SR-9). 4. 5 Dec – Mert starts work again and resolves at 10:00. 5. 6 Dec – Ayşe tries a third reopen → **409**, status stays Resolved, count stays 2. |
 | What can go wrong | Reopen without a reason → 400 (SR-13). Window: after step 2 (count 1, resolved 3 Dec 10:00), a reopen on 10 Dec 10:00:00 is still allowed, on 10 Dec 10:00:01 → 409 (SR-10). At step 5 the window does not matter: the limit is checked first (section 2, step 4), so any third reopen gets 409 because of SR-9. |
 | Final state | Resolved; auto-close at 12 Dec 10:00:01 (T10). Ayşe must open a new ticket if the problem comes back. |
 | Rule | The 7-day window counts from the latest resolution – confirmed by the client on 17 Dec 2026 (A7, `docs/elicitation/a7-a10-answers-raw.md`). |
@@ -97,11 +97,11 @@ The transition decision table (role × current status × target status) is kept 
 #### Acceptance criteria (Given – When – Then)
 
 - **AC3.1** Given a High ticket created at 09:00 and not assigned, when the clock is exactly 13:00:00, then the ticket is neither overdue nor escalated.
-- **AC3.2** Given the same ticket, when the clock is 13:00:01, then the ticket is overdue and escalated, its status is still New, and one escalation entry with reason, deadline type "first response" and priority High is in the history.
-- **AC3.3** Given an escalated ticket, when the IT Unit Manager opens the dashboard, then the ticket is listed with ticket ID, priority, escalation reason and escalation time.
+- **AC3.2** Given the same ticket, when the clock is 13:00:01, then the ticket is overdue and escalated, its status is still New, and one escalation entry is in the history with the deadline type "first response" as the new value and the priority High as the reason (D16). In the running application the escalation is recorded by the scheduled `EscalationJob`, which runs every 5 minutes (HD-149), so the entry appears at most 5 minutes after the deadline; the acceptance test calls the job directly.
+- **AC3.3** Given an escalated ticket, when the IT Unit Manager opens the dashboard, then the ticket is listed with ticket ID, priority, escalation reason and escalation time. The escalation reason is the missed deadline type (FIRST_RESPONSE or RESOLUTION, D16), and the time shown is the latest escalation if the ticket was escalated twice (HD-152, AC4).
 - **AC3.4** Given two managers who both read version 1 of the ticket, when both assign it at the same time, then exactly one assignment is saved and the other request gets 409 and changes nothing.
 - **AC3.5** Given an escalated ticket, when it is assigned after the deadline, then it stays escalated until it is resolved or the manager removes the flag.
-- **AC3.6** Given a High ticket that is On Hold, when the clock is 09:00:01 the next day (after its resolution deadline), then it is not escalated. Until CR-2 is implemented E8 only skips On Hold tickets (O3); after CR-2 the resolution deadline itself pauses while On Hold.
+- **AC3.6** Given a High ticket that is On Hold, when the clock is 09:00:01 the next day (after its resolution deadline), then it is not escalated. Since CR-2 (HD-157, 24 Dec 2026) the resolution deadline itself also pauses while On Hold, so after the resume only the remaining time counts and the ticket is escalated only after the adjusted deadline (`TicketOnHoldPauseTest.highTicketPastTheOriginalButNotTheAdjustedDeadlineIsNotEscalated`); E8 still skips On Hold tickets.
 
-These criteria are automated at API level in week 4 (acceptance scenario 3, team task). Dependencies: AC3.2 needs the ticket history (HD-102); AC3.3 needs the dashboard (SR-12, Esra); AC3.6 needs resolution deadlines (SR-15, Esra).
+These criteria are automated at API level in `Scenario3AcceptanceTest` (HD-161, 24 Dec 2026), AC3.3 (reason and latest escalation time on the dashboard) with HD-152 (#131, D30). Dependencies (all done by 24 Dec 2026): AC3.2 – ticket history (HD-102); AC3.3 – dashboard (SR-12, HD-132); AC3.6 – resolution deadlines (SR-15) and the On Hold pause (CR-2, HD-157).
 
