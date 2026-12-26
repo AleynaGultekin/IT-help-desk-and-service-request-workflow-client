@@ -4,15 +4,15 @@
 - **Requirement:** NFR-4 – after `docker compose up`, the application reports `/actuator/health` UP within 60 s.
 - **Why an outside tester:** every team member already has the project running. A person who has never seen the repository
   shows whether the README alone is enough (Aleyna's suggestion on #123: independent NFR-4 evidence).
-- **Date:** 26 or 27 Dec 2026 · **Observer:** Sinem Tanrıver
+- **Date:** 26 Dec 2026, 14:01 – 14:08 · **Observer:** Sinem Tanrıver
 
 ## 1. Tester
 
 | Item | Value |
 |---|---|
-| Tester code (e.g. T1) | |
-| Background | (e.g. student of another department, uses a computer daily, no Java project experience) |
-| Real name in the repo | only with the tester's explicit agreement – default is the code (working agreement: no real personal data) |
+| Tester code (e.g. T1) | T1 |
+| Background | not a member of Group 9; had never seen the repository or the README |
+| Real name in the repo | no – code only |
 
 The tester is not a member of Group 9 and has not seen the repository before.
 
@@ -20,13 +20,13 @@ The tester is not a member of Group 9 and has not seen the repository before.
 
 | Item | Value |
 |---|---|
-| Computer, OS and version | |
-| Processor (Intel / Apple Silicon / AMD) | |
-| Docker Desktop installed before the test? Version | |
-| Git installed? Version | |
-| Other PostgreSQL running on port 5432? | yes / no (checked after the test, not before – it is one of the traps) |
-| Network | |
-| Repository commit used (`git rev-parse --short HEAD` on `main` – v1.0 is tagged only on 28 Dec) | |
+| Computer, OS and version | MacBook Air (an older family laptop), macOS |
+| Processor (Intel / Apple Silicon / AMD) | not recorded |
+| Docker Desktop installed before the test? Version | yes – Docker 29.10.2, Docker Compose v5.8.1 |
+| Git installed? Version | yes – git 2.50.1 (Java 21.0.13.1 also installed, not needed by the README path) |
+| Other PostgreSQL running on port 5432? | no – the database container bound port 5432 without a conflict |
+| Network | home Wi-Fi |
+| Repository commit used (`git rev-parse --short HEAD` on `main` – v1.0 is tagged only on 28 Dec) | `821ac98` (main, 26 Dec 2026 12:22) |
 
 Docker Desktop and Git may be installed before the test. Their installation time is **not** part of the measurement.
 
@@ -66,21 +66,22 @@ For M1a and M1b the observer runs a stopwatch, or asks the tester to run the REA
 
 | Item | Result |
 |---|---|
-| M1a cold start (information) | s |
-| M1b warm start | s (first run; re-runs: …) |
-| NFR-4 (M1b ≤ 60 s) | met / not met |
-| M2 total setup time | min |
-| M3 hints | |
-| Completed | without help / with help / not completed |
-| Ticket created (HTTP 201, ticket id) | |
-| Trap T-1 hit? Solved by the README? | |
-| Trap T-2 hit? Solved by the README? | |
+| M1a cold start (information) | 173 s (`docker compose up` with the first image build at 14:03:03 → health UP at 14:05:56; image build 139.3 s) |
+| M1b warm start | 8 s (first run: `docker compose up -d` at 14:07:04 → health UP at 14:07:12; no re-runs) |
+| NFR-4 (M1b ≤ 60 s) | **met** |
+| M2 total setup time | about 5 min 16 s (README opened 14:01:12 → ticket created 14:06:28) |
+| M3 hints | 0 |
+| Completed | without help |
+| Ticket created (HTTP 201, ticket id) | HTTP 201, ticket #1 (fresh database), `createdAt` 2026-12-26T11:06:28Z |
+| Trap T-1 hit? Solved by the README? | no – the login with the `.env` password worked (201) |
+| Trap T-2 hit? Solved by the README? | no – no local PostgreSQL on port 5432 |
 
 ## 8. Findings
 
 | # | Step in the README | What happened | Severity (blocking / slowed down / cosmetic) | Follow-up (README fix, defect DEF-xx, none) |
 |---|---|---|---|---|
-| | | | | |
+| F1 | Start / health check | The README has no command that measures the time; the observer gave the timing commands (`date`, a loop on `/actuator/health`) | – (measurement only) | none |
+| F2 | First start | The first `docker compose up` builds the image (139.3 s, mostly downloading dependencies), so the cold start is well above 60 s; NFR-4 is judged on the warm start as planned | information | none |
 
 Every blocking finding becomes a defect in `docs/defect-log.md` and a README fix card.
 
@@ -89,8 +90,7 @@ Every blocking finding becomes a defect in `docs/defect-log.md` and a README fix
 Replace `2x` with the real date of the test day.
 
 
-- Terminal output of the health check that answered UP (screenshot): `docs/evidence/2026-12-2x-install-test-health.png`
-- Terminal output of the ticket creation (screenshot): `docs/evidence/2026-12-2x-install-test-ticket.png`
+- Terminal screenshots of the whole run (clone, build, health UP, ticket 201, down / up, final checks): `docs/evidence/2026-12-26-install-test-*.jpg`
 - Observer notes (this file, sections 7 and 8)
 
 ## 10. Limitations
@@ -98,3 +98,6 @@ Replace `2x` with the real date of the test day.
 - One tester only – this shows that the README *can* be followed without help, not how hard it is for most people.
 - The tester knows they are observed and may be more careful than usual.
 - Docker Desktop and Git were installed before the test, so the time a completely new user needs for them is not included.
+- **Timing commands from the observer:** T1 followed the README for clone, `.env`, start, health check and ticket; the observer
+  gave the extra commands that print the clock and measure the time to health UP. They do not change the setup steps.
+- Run on 26 Dec at 14:01 – 14:08 on a family member's older MacBook Air; processor and macOS version were not recorded.
