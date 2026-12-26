@@ -89,3 +89,17 @@ Assignment is where the most rules meet. SR-7 allows only the IT Unit Manager to
 
 I used an AI assistant throughout the project and logged each use in `docs/ai-usage.md` with its purpose and what I checked or changed. In the first two weeks I wrote my TDD tests and code myself and used the assistant to review them: I wrote the tests and the code of HD-64, HD-69, HD-70, HD-75 (paired with Sinem) and HD-76 myself. In HD-77, HD-93, HD-94, HD-101, HD-102, HD-111 and HD-120 I filled in the test values and expected results from templates, while most of the Green code came from the assistant. In the last week, under time pressure, the assistant wrote the tests and the code for HD-121, HD-134, HD-137, HD-142, HD-145, HD-139, HD-163 and HD-167; I ran every Red and Green myself, checked each output before committing and handled the review points. On 24 Dec I noticed that this did not match the rule that we write our TDD commits ourselves, so from then on I went back to templates with blanks for my cards. The assistant was useful for checking the code against our requirements and for finding gaps, but it also made mistakes that I had to catch: a wrong NFR-5 method (corrected after I showed the SRS text), the SR-13 reference behind D32, a wrong review claim on #119 and a wrong Spring 7 suggestion on #117. My lesson is that an assistant speeds up the work only if I keep checking it against the requirements and the code, and that I learn the most when I write the test myself.
 
+
+## 8. Top risks at the end of the project
+
+The risk register (`docs/risks.md`, R1 – R13) was reviewed on 3, 19 and 26 Dec. The highest risks and what happened to them:
+
+| Risk | Score | What happened | Status (26 Dec) |
+|---|---|---|---|
+| R2 – not enough time, scope grows | 9 | Happened: the forecast showed the full list would not fit. Managed by cutting CR-3, SR-17 / SR-18, NFR-6 and the confirm transition, and by a scope freeze from 24 Dec (D25 – D29) | Mitigated (scope cut) |
+| R1 – TDD Red commits get lost | 6 | Squash and rebase merging were found enabled again on 24 Dec and turned off; no squash or rebase merge reached `main` | Mitigated |
+| R3 – cards pile up in Review | 6 | Happened on 9 Dec (5/2) and briefly on 17 Dec (3/2); handled by I-1 and its extension D21 | Open (Week 4 on 28 Dec) |
+| R7 – one member's individual evidence stays weak | 3 | Partly happened for me: several of my last-week TDD cards were written by the AI assistant (section 7); recorded honestly, templates only since 24 Dec | Occurred – recorded |
+| R13 – the instructor cannot open the repository or the board | 6 | New on 26 Dec; access is granted and checked on 28 Dec, with a Jira export as a backup | Open |
+
+The lesson: a risk register is useful only if it is reviewed when the project changes. R2 and R3 were caught early because the flow metrics showed them, while R1 came back silently through a repository setting and was found only by checking it.
