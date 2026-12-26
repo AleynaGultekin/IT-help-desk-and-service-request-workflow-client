@@ -43,7 +43,7 @@ Students and staff of a university ask the IT unit for help by e-mail, phone or 
 
 ### 2.2 System boundary
 
-- **Inside:** tickets, users with roles (Requester, Technician, Manager), status changes, deadlines, the dashboard. The ticket history records priority changes (SR-6), reopens (SR-13), resolve, On Hold and the reassignment from On Hold, escalations (SR-22) and auto-close (SR-26); starting work and ordinary assignment are not recorded in v1.0 (D32).
+- **Inside:** tickets, users with roles (Requester, Technician, Manager), status changes, deadlines, the dashboard. The ticket history records priority changes (SR-6), reopens (SR-13), resolve, On Hold and resume, the reassignment from On Hold, escalations and the removal of the escalation flag (SR-22, SR-24) and auto-close (SR-26); starting work and ordinary assignment are not recorded in v1.0 (D32).
 - **Outside:** e-mail, campus login (SSO), the equipment being repaired. Users are seeded test accounts; all data is synthetic. Time is read from an injected `Clock`.
 
 ### 2.3 Out of scope

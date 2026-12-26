@@ -8,12 +8,10 @@ Every deliverable the assignment asks for, with the file that proves it. Release
 | Quick start (setup, run, tests) | `README.md` |
 | Elicitation – interview, document analysis, reviews, written answers | `docs/elicitation/` |
 | SRS – user, system and non-functional requirements | `docs/SRS.md` |
-| Change requests (CR-1 – CR-6) and impact analyses | `docs/change-log.md` |
-|  | `docs/change-requests/` |
+| Change requests (CR-1 – CR-6) and impact analyses | `docs/change-log.md`, `docs/change-requests/` |
 | Specifications and acceptance criteria | `docs/specifications.md` |
 | Acceptance tests (scenarios 1 – 3, real HTTP) | `docs/acceptance-tests.md` |
-| UML (use cases, classes, states, sequences) and their changes | `docs/uml/` |
-|  | `docs/uml/CHANGES.md` |
+| UML (use cases, classes, states, sequences) and their changes | `docs/uml/`, `docs/uml/CHANGES.md` |
 | Traceability (UR → SR → card → test → commit → PR) | `docs/traceability.md` |
 | TDD records (Red / Green / Refactor with hashes) | `docs/tdd/` |
 | Pairing log | `docs/pairing-log.md` |
@@ -21,13 +19,13 @@ Every deliverable the assignment asks for, with the file that proves it. Release
 | NFR-3 usability test | `docs/usability/NFR-3-usability-test.md` |
 | NFR-4 independent install test | `docs/install-test/install-test-protocol.md` |
 | Coverage (JaCoCo 80 % gate) | `docs/coverage.md` |
+| CI and quality gates – `mvn -B verify` on every push and PR (incl. the JaCoCo 80 % gate), image to GHCR for main and `v*` tags | `.github/workflows/ci.yml` |
 | Fault injection | `docs/fault-injection.md` |
 | Defect log | `docs/defect-log.md` |
 | Releases (v0.1, v0.2, v1.0) | `docs/releases/` |
 | Deploy and rollback | `docs/deploy.md` |
 | Rollback rehearsal | `docs/releases/rollback-rehearsal-2026-12-26.md` |
-| Kanban policies, working agreement | `docs/kanban-policies.md` |
-|  | `docs/working-agreement.md` |
+| Kanban policies, working agreement | `docs/kanban-policies.md`, `docs/working-agreement.md` |
 | Flow metrics and forecast | `docs/flow-metrics.md` |
 | Meetings and decisions (D1 – D37) | `docs/meetings/` |
 | Risk register | `docs/risks.md` |
