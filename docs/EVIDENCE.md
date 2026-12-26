@@ -1,0 +1,38 @@
+# Evidence index – Group 9, IT Help Desk (Kanban)
+
+Every deliverable the assignment asks for, with the file that proves it. Release under assessment: **v1.0** – tag `v1.0` → commit `________` (filled in after the tag on 28 Dec 2026).
+
+| Deliverable | Evidence |
+|---|---|
+| Proposal | `docs/proposal.md` |
+| Quick start (setup, run, tests) | `README.md` |
+| Elicitation – interview, document analysis, reviews, written answers | `docs/elicitation/` |
+| SRS – user, system and non-functional requirements | `docs/SRS.md` |
+| Change requests (CR-1 – CR-6) and impact analyses | `docs/change-log.md` |
+|  | `docs/change-requests/` |
+| Specifications and acceptance criteria | `docs/specifications.md` |
+| Acceptance tests (scenarios 1 – 3, real HTTP) | `docs/acceptance-tests.md` |
+| UML (use cases, classes, states, sequences) and their changes | `docs/uml/` |
+|  | `docs/uml/CHANGES.md` |
+| Traceability (UR → SR → card → test → commit → PR) | `docs/traceability.md` |
+| TDD records (Red / Green / Refactor with hashes) | `docs/tdd/` |
+| Pairing log | `docs/pairing-log.md` |
+| NFR measurements (NFR-1, NFR-5) | `docs/nfr/` |
+| NFR-3 usability test | `docs/usability/NFR-3-usability-test.md` |
+| NFR-4 independent install test | `docs/install-test/install-test-protocol.md` |
+| Coverage (JaCoCo 80 % gate) | `docs/coverage.md` |
+| Fault injection | `docs/fault-injection.md` |
+| Defect log | `docs/defect-log.md` |
+| Releases (v0.1, v0.2, v1.0) | `docs/releases/` |
+| Deploy and rollback | `docs/deploy.md` |
+| Rollback rehearsal | `docs/releases/rollback-rehearsal-2026-12-26.md` |
+| Kanban policies, working agreement | `docs/kanban-policies.md` |
+|  | `docs/working-agreement.md` |
+| Flow metrics and forecast | `docs/flow-metrics.md` |
+| Meetings and decisions (D1 – D37) | `docs/meetings/` |
+| Risk register | `docs/risks.md` |
+| AI use log | `docs/ai-usage.md` |
+| Screenshots and raw evidence | `docs/evidence/` |
+| Final report (sections per member) | `docs/report/` |
+
+Status counts (26 Dec 2026, `docs/traceability.md`): system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 5 ✅ / 2 🟡 / 2 ⏳ / 1 removed.

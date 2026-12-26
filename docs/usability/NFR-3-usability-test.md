@@ -56,7 +56,7 @@
 
 ## 6. Results (26 Dec 2026)
 
-All five sessions were face to face on Sinem's Mac, one participant at a time: task, then the SUS questionnaire and the open question,
+The participants were five students from another project group of the course (section 2). All five sessions were face to face on Sinem's Mac, one participant at a time: task, then the SUS questionnaire and the open question,
 then the next participant. The end time is the server's `createdAt` of the ticket (converted from UTC to Turkish time, UTC+3);
 the start time was noted by the moderator when the page was opened (see the limitations in section 9).
 
