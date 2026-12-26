@@ -15,7 +15,7 @@ Every statement links to its evidence in the repository.
 
 **Quality gates**
 - **Branch protection on `main`:** changes only through a pull request with one approval, the `build` check green, branch up to date, conversations resolved, no bypass; merge commits only (working agreement; D22 since 24 Dec: the merge message is the PR title).
-- **Coverage:** JaCoCo fails the build below 80 % line coverage in `ticket.domain` and `ticket.service` (HD-96, `docs/coverage.md`).
+- **Coverage:** JaCoCo fails the build below 80 % line coverage in `ticket.domain` and `ticket.service` (HD-96, `docs/coverage.md`); measured on 26 Dec at `c1771bc`: domain 99.6 % (247/248 lines), service 100 % (90/90) – NFR-10 met (HD-176).
 - **Definition of Done (D34, 24 Dec):** run `./mvnw verify` without the local `DEMO_*` variables before opening a PR – a lesson from DEF-6, where a test passed only on a machine that had them set.
 
 **What the pipeline caught or prevented**
@@ -60,7 +60,7 @@ Record: `docs/releases/rollback-rehearsal-2026-12-26.md`. **Not rehearsed:** a r
 
 - Own runs: 12 s (v0.2 release check), 11 / 12 s (dry run), 19 / 22 / 14 s (rollback rehearsal) – all warm starts with images already pulled.
 - **Fresh-clone rehearsal of the README (HD-156):** health UP after 11 s, and two traps found and documented: shell variables override `.env` for Docker Compose, and a local PostgreSQL can block port 5432.
-- **Independent check:** the install test with an outside tester (Sinem, 26 – 27 Dec, protocol `docs/install-test/install-test-protocol.md`) judges NFR-4 on the warm start after `docker compose down` (M1b); the cold start with the image download (M1a) is recorded only as information (Aleyna's review of #130). Result: pending at the time of writing (26 Dec).
+- **Independent check (HD-174, #143):** the install test with an outside tester (T1, not in Group 9, had never seen the repository; observer Sinem; protocol `docs/install-test/install-test-protocol.md`) judges NFR-4 on the warm start after `docker compose down` (M1b); the cold start with the image build (M1a) is information only (Aleyna's review of #130). Result on 26 Dec: **M1b 8 s – met**; M1a ≤ 173 s (upper bound, image build 139.3 s); README only, 0 hints; findings F1 (timing commands from the observer), F2 (the first start builds the image), F3 (Docker Desktop not started yet, about 40 s). Limitation: one tester, on team member Aleyna's laptop (fresh clone, new image and database volume).
 
 ## 4. Defect log and what we learned
 
