@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.1.9 (baseline 1.0 + CR-1, CR-2, CR-4, CR-6)\
+**Version:** 1.2 – release v1.0 (baseline 1.0 + CR-1, CR-2, CR-4, CR-6)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -43,7 +43,7 @@ Students and staff of a university ask the IT unit for help by e-mail, phone or 
 
 ### 2.2 System boundary
 
-- **Inside:** tickets, users with roles (Requester, Technician, Manager), status changes and their history, deadlines, the dashboard.
+- **Inside:** tickets, users with roles (Requester, Technician, Manager), status changes, deadlines, the dashboard. The ticket history records priority changes (SR-6), reopens (SR-13), resolve, On Hold and resume, the reassignment from On Hold, escalations and the removal of the escalation flag (SR-22, SR-24) and auto-close (SR-26); starting work and ordinary assignment are not recorded in v1.0 (D32).
 - **Outside:** e-mail, campus login (SSO), the equipment being repaired. Users are seeded test accounts; all data is synthetic. Time is read from an injected `Clock`.
 
 ### 2.3 Out of scope
@@ -57,6 +57,7 @@ Students and staff of a university ask the IT unit for help by e-mail, phone or 
 | Cancel by the requester (SR-17, T2) and force close by the manager (SR-18, T11) | Deferred after v1.0 (CR-6, 24 Dec 2026 scope freeze) |
 | Requester confirms the resolution (T9) | Cut for v1.0 (D29): a resolved ticket is closed by the 7-day auto-close (SR-26) |
 | Reassignment suggestion on the dashboard (part of SR-23) | Known limitation of v1.0 (D30) |
+| History entries for starting work and for ordinary assignment | Known limitation of v1.0 (D32 narrowed, 24 Dec 2026): no SR asks for them |
 | Working-hours calendar for deadlines | v1 uses calendar hours (decision D-6); see document analysis DR-8 |
 | Real campus login (SSO) | Users are simulated with Spring Security and seeded accounts |
 
@@ -225,7 +226,7 @@ Each system requirement refines one user requirement. Times always come from the
 | SR-20 | When two users update the same ticket at the same time, the system shall save only the first update; the second shall receive HTTP 409 Conflict and change nothing (optimistic locking with a version number). | UR-4 |
 | SR-21 | The system shall mark a High or Critical ticket that is New, Assigned or In Progress as escalated when the current time from the configured `Clock` is strictly later than (a) its first-response deadline and the ticket has not been assigned yet (first response = assignment, glossary; stored as `firstRespondedAt`, HD-77), or (b) its resolution deadline. A ticket shall not be escalated exactly at the deadline, while it is On Hold, when it is Resolved, Closed or Cancelled, or when its priority is Medium or Low. Escalation is an event: a ticket is escalated at most once per deadline type (first response, resolution) (A8), and a late first response does not remove the flag (SR-24). Escalation shall not change the ticket status. (CR-1, E1 – E3, E8, E9) | UR-6 |
 | SR-22 | The system shall record every escalation in the ticket history with the time from the configured `Clock`, the reason, the type of missed deadline (first response or resolution) and the ticket priority. (CR-1, E4) | UR-6 |
-| SR-23 | The dashboard shall list escalated tickets for the IT Unit Manager with ticket ID, priority, escalation reason and escalation time. For a Critical ticket that was escalated for its first-response deadline and then also misses its resolution deadline, the dashboard shall suggest reassignment; the system shall not reassign automatically. A Technician sees the escalated tickets among his own assigned tickets (A11). (CR-1, E5, E7) **Partial in v1.0 (D30):** the escalated tickets are listed; reason and latest escalation time follow in HD-152; the reassignment suggestion is a known limitation. | UR-6 |
+| SR-23 | The dashboard shall list escalated tickets for the IT Unit Manager with ticket ID, priority, escalation reason and escalation time. For a Critical ticket that was escalated for its first-response deadline and then also misses its resolution deadline, the dashboard shall suggest reassignment; the system shall not reassign automatically. A Technician sees the escalated tickets among his own assigned tickets (A11). (CR-1, E5, E7) **Partial in v1.0 (D30):** the escalated tickets are listed with the reason and the time of the latest escalation (HD-152); the reassignment suggestion is a known limitation. | UR-6 |
 | SR-24 | An escalation shall stay active until the ticket is resolved, also if the first response or resolution happens after the deadline. The IT Unit Manager shall be able to remove the escalation flag manually; the removal shall be recorded in the ticket history, and the ticket shall not be escalated again for a deadline that was already escalated (A8). (CR-1, E6) | UR-6 |
 | SR-25 | When a resolved ticket is reopened, the system shall set a new resolution deadline from the reopening time (time from the configured `Clock`) using the resolution time of the ticket's priority (SR-15). The previous resolution deadline shall be kept in the ticket history and shall no longer apply. A missed new resolution deadline counts as a different deadline for escalation (SR-21). (CR-1, F3) | UR-5, UR-6 |
 | SR-26 | The system shall close a Resolved ticket automatically when the current time from the configured `Clock` is strictly later than 7 days after its latest resolution time, and shall record the closing in the ticket history with no user (the system), the reason and that time. A ticket in any other status shall not be changed. At exactly 7 days the ticket stays Resolved and can still be reopened (SR-10); there is no moment when both are possible. (A2, T10) | UR-5, UR-8 |
@@ -318,3 +319,4 @@ Answered on 17 Dec 2026: A7 (window from the latest resolution) and A10 (priorit
 
 | 1.1.8 | 2026-12-24 | CR-2 implemented (HD-157, TDD #9): A5 superseded; SR-15 – time On Hold does not count towards the resolution deadline, the first-response deadline cannot pause in practice (F-a); SR-11 – overdue uses the adjusted deadline | Sinem |
 | 1.1.9 | 2026-12-24 | Team meeting 24 Dec (`docs/meetings/2026-12-24-team.md`): SR-17 / SR-18 deferred (CR-6, D26); NFR-6 removed (CR-4, D27, client confirmed); NFR-1 deviation for the manager (CR-5 rejected, D28); T9 cut (D29); SR-23 partial until HD-152 (D30); SR-4 – technicians may read any ticket by id (D33); out-of-scope table updated | Sinem |
+| 1.2 | 2026-12-26 | Release v1.0: scope sentence – which changes the history records (D32); SR-23 – reason and latest escalation time done (HD-152); out of scope – no history for start and ordinary assignment; no new rule | Sinem |
