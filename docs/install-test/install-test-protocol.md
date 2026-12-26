@@ -11,7 +11,7 @@
 | Item | Value |
 |---|---|
 | Tester code (e.g. T1) | T1 |
-| Background | not a member of Group 9; had never seen the repository or the README |
+| Background | not a member of Group 9 – Sinem's friend and the younger sister of team member Aleyna; had never seen the repository or the README |
 | Real name in the repo | no – code only |
 
 The tester is not a member of Group 9 and has not seen the repository before.
@@ -20,12 +20,12 @@ The tester is not a member of Group 9 and has not seen the repository before.
 
 | Item | Value |
 |---|---|
-| Computer, OS and version | MacBook Air (an older family laptop), macOS |
+| Computer, OS and version | Aleyna's older MacBook Air, macOS, user account `aaley` (Aleyna agreed to the screenshots in the repo) |
 | Processor (Intel / Apple Silicon / AMD) | not recorded |
 | Docker Desktop installed before the test? Version | yes – Docker 29.10.2, Docker Compose v5.8.1 |
 | Git installed? Version | yes – git 2.50.1 (Java 21.0.13.1 also installed, not needed by the README path) |
 | Other PostgreSQL running on port 5432? | no – the database container bound port 5432 without a conflict |
-| Network | home Wi-Fi |
+| Network | not recorded |
 | Repository commit used (`git rev-parse --short HEAD` on `main` – v1.0 is tagged only on 28 Dec) | `821ac98` (main, 26 Dec 2026 12:22) |
 
 Docker Desktop and Git may be installed before the test. Their installation time is **not** part of the measurement.
@@ -66,13 +66,13 @@ For M1a and M1b the observer runs a stopwatch, or asks the tester to run the REA
 
 | Item | Result |
 |---|---|
-| M1a cold start (information) | 173 s (`docker compose up` with the first image build at 14:03:03 → health UP at 14:05:56; image build 139.3 s) |
+| M1a cold start (information) | ≤ 173 s – upper bound (`docker compose up -d --build` at 14:03:03 → app UP by 14:05:56; image build 139.3 s; the health loop started only after the command returned, when the app was already UP) |
 | M1b warm start | 8 s (first run: `docker compose up -d` at 14:07:04 → health UP at 14:07:12; no re-runs) |
 | NFR-4 (M1b ≤ 60 s) | **met** |
-| M2 total setup time | about 5 min 16 s (README opened 14:01:12 → ticket created 14:06:28) |
-| M3 hints | 0 |
+| M2 total setup time | about 5 min 15 s (terminal opened 14:01:13 → ticket created 14:06:28) |
+| M3 hints | 0 – T1 started Docker Desktop herself after the first error (F3) |
 | Completed | without help |
-| Ticket created (HTTP 201, ticket id) | HTTP 201, ticket #1 (fresh database), `createdAt` 2026-12-26T11:06:28Z |
+| Ticket created (HTTP 201, ticket id) | response body with ticket id 1 (fresh database), `createdAt` 2026-12-26T11:06:28Z; the status line `201` is not in the screenshot |
 | Trap T-1 hit? Solved by the README? | no – the login with the `.env` password worked (201) |
 | Trap T-2 hit? Solved by the README? | no – no local PostgreSQL on port 5432 |
 
@@ -82,6 +82,7 @@ For M1a and M1b the observer runs a stopwatch, or asks the tester to run the REA
 |---|---|---|---|---|
 | F1 | Start / health check | The README has no command that measures the time; the observer gave the timing commands (`date`, a loop on `/actuator/health`) | – (measurement only) | none |
 | F2 | First start | The first `docker compose up` builds the image (139.3 s, mostly downloading dependencies), so the cold start is well above 60 s; NFR-4 is judged on the warm start as planned | information | none |
+| F3 | Start | The first `docker compose up -d --build` at 14:02:24 failed ("failed to connect to the docker API") because Docker Desktop was not running; T1 opened Docker Desktop herself and retried at 14:03:03 | slowed down (≈ 40 s) | none – the README already says to start Docker Desktop first; T1 had not done it yet |
 
 Every blocking finding becomes a defect in `docs/defect-log.md` and a README fix card.
 
@@ -100,4 +101,4 @@ Replace `2x` with the real date of the test day.
 - Docker Desktop and Git were installed before the test, so the time a completely new user needs for them is not included.
 - **Timing commands from the observer:** T1 followed the README for clone, `.env`, start, health check and ticket; the observer
   gave the extra commands that print the clock and measure the time to health UP. They do not change the setup steps.
-- Run on 26 Dec at 14:01 – 14:08 on a family member's older MacBook Air; processor and macOS version were not recorded.
+- **Machine and people:** run on 26 Dec at 14:01 – 14:08 on team member Aleyna's older MacBook Air, in her user account `aaley`; present: T1 and Sinem (observer). The repository was cloned fresh, and the build downloaded every image layer and created a new database volume, so nothing from an earlier set-up was reused. The account name is visible in the screenshots; Aleyna agreed. Processor and macOS version were not recorded.
