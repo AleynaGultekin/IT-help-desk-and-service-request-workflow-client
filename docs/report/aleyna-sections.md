@@ -59,10 +59,13 @@ The lesson for us: an improvement needs a number before and after, and the most 
 
 - Transition table: role × current status × target status (T1 – T16), `docs/transition-permissions-draft.md`, versions v0.3 → v0.6 after the client reviews.
 - HTTP rules (SR-8): wrong role or no relation to the ticket → 403; transition not allowed in the current status → 409; allowed actor and transition but invalid input → 400; status unchanged in every case.
-- My TDD cycles: **#1 HD-64** (SR-19: a technician who is not the assignee cannot start → 403), **#2 HD-75** (SR-16: resolution note 19 characters → 400, 20 → Resolved; paired with Sinem). Records: `docs/tdd/HD-64.md`, `docs/tdd/HD-75.md`.
+- My TDD cycles: **#1 HD-64** (SR-19, row T7: a technician who is not the assignee cannot resolve → 403), **#2 HD-75** (SR-16: resolution note 19 characters → 400, 20 → Resolved; paired with Sinem). Records: `docs/tdd/HD-64.md`, `docs/tdd/HD-75.md`.
 - Endpoints for assign / start / resolve / reopen / priority (HD-121) and hold / resume (HD-134).
 - Lesson: in my review of #119 I wrote that start already checked the assignee; HD-155 (Sinem) showed it did not (DEF-8). Since then I check the code before claiming a rule is implemented.
-- TODO (Aleyna): one paragraph on why the table came first and the TDD cycles came from it.
+Before writing the transition code, I prepared a rule table that shows, for each role, whether a change from the current status to a target status is allowed. After the reviews by the team and the client role-player, the table went through four versions, v0.3 – v0.6. It then became a shared reference for the SRS (SR-8, SR-16, SR-19), the state diagram and the tests. Each rule in the table could be turned directly into a test case, and the table was the basis of my first TDD work. For example, HD-64 checked the rule that a technician who is not the assignee cannot resolve a ticket (403). HD-75, which I did in a pair with Sinem, tested the limit of the resolution note: a 19-character note was rejected and a 20-character note was accepted. The table also helped us agree early on the error codes: 403 for a wrong role, 409 for a wrong status and 400 for invalid input. Another important rule was that a rejected request does not change the ticket's status.
+
+A review mistake I made in this process also became an important lesson. In my review of #119 I wrote, without checking the code, that starting a ticket already checked the assignee. Sinem's work in HD-155 showed that this was not true (DEF-8). After this experience I started to check the code itself before saying that a rule is implemented, instead of relying only on the design table or my memory.
+
 
 ## 5. Security
 
