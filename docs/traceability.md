@@ -64,7 +64,7 @@ Status: ✅ tested · 🟡 partly tested · ⏳ planned (no test yet)
 | NFR-7 BCrypt passwords | HD-93 (#60) | `DemoUsersTest.requesterLogsInWithHttpBasicAndCreatesTicket` (login checked against the hash from `DemoUsersConfig` – bcrypt via the delegating encoder, the default `{bcrypt}` prefix), `wrongPasswordIsUnauthorized` (401) | `c402c14` (Red), `21fd88d` (Green), guard `a16e711`, PR #60 | 🟡 – demo users only; no test checks the stored hash format; real users come later |
 | NFR-8 401 without credentials | HD-93 (#60) | `TicketSecurityTest.createTicketWithoutLoginIsUnauthorized`, `DemoUsersTest.wrongPasswordIsUnauthorized`; full context with Testcontainers: `HealthEndpointTest.infoEndpointNeedsLogin` | guard tests `55193fc`, `82cb5d1`, `a16e711`, PR #60 | ✅ |
 | NFR-9 Injectable Clock | HD-9 | `HelpdeskApplicationTests.contextLoadsAndProvidesUtcClock`; every time test uses `Clock.fixed` | `987d751`, PR #3 | ✅ |
-| NFR-10 80% domain coverage (JaCoCo) | JaCoCo card (Esra) | JaCoCo report in CI | – | ⏳ |
+| NFR-10 80% domain coverage (JaCoCo) | HD-96 (Esra) | JaCoCo `check` in every `./mvnw -B verify` (CI on every push and PR): the build fails below 80 % line coverage in `ticket.domain` and `ticket.service`; rule checked at 0.95 → BUILD FAILURE (17 Dec, `docs/coverage.md`) | HD-96 | ✅ – met: 26 Dec 2026 at `c1771bc` domain 99.6 % (247/248 lines), service 100 % (90/90), CI run 51942082707 "All coverage checks have been met" (HD-176) |
 
 ## 4. Summary (26 Dec 2026)
 
