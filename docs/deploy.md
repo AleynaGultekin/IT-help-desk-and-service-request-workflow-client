@@ -54,3 +54,7 @@ Two consecutive `main` images, same database (5,000 seeded tickets, migrations V
 | C – rollback | `cf03edb` | 12 s | 5,000 | 200 |
 
 Both switches stay far below the 60 s of NFR-4 and keep the data. The real rehearsal on 26 Dec uses the release tags v0.2 → v0.3 → v0.2 and, unlike this dry run, a new migration.
+
+## Rollback rehearsal (26 Dec 2026)
+
+v0.2 → `main` (`3e36bec`) → v0.2 with this procedure: health UP after 19 s / 22 s / 14 s, data kept, schema unchanged (no new migration since v0.2). Record: `docs/releases/rollback-rehearsal-2026-12-26.md` (HD-168).
