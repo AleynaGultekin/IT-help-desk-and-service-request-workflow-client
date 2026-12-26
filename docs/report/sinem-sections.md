@@ -13,7 +13,7 @@ Every statement links to its evidence in the repository.
 - **Requirements reviews 1 and 2** with the client, 10 Dec: open questions answered, assumptions confirmed (A1, A3, A4, A6), UR-7 / UR-8 added. Evidence: `docs/elicitation/requirements-review-1.md`, `requirements-review-2.md`.
 - **Follow-ups in writing:** F1 – F3 and A7 / A10 on 17 Dec (`docs/elicitation/a7-a10-answers-raw.md`), CR-4 on 24 Dec (`docs/elicitation/cr4-answer-raw.md`, screenshot in `docs/evidence/`).
 
-TODO paragraph: why we combined an interview with a document analysis; what the client changed in the reviews (e.g. reopen reason, same window for the manager, the On Hold pause that became CR-2).
+We used both interviews and document analysis because we wanted to understand the client's needs and see how other university IT units work. The interview helped us understand the client's expectations, while document analysis helped us identify possible rules for priorities and deadlines. During the requirements reviews, we clarified several rules, such as the reopen reason and the reopen window for managers. We also discussed pausing the resolution deadline when a ticket is On Hold, which later became CR-2.
 
 ## 2. The SRS
 
@@ -22,7 +22,7 @@ TODO paragraph: why we combined an interview with a document analysis; what the 
 - Testable wording: boundaries in the text (e.g. "strictly after", "not later than 7 days", 19 vs 20 characters), HTTP codes per rule (SR-8: 403 / 409 / 400), time from the configured `Clock`.
 - Decisions recorded as assumptions or notes, not hidden: SR-4 "403 rather than 404 by design", D33 (technicians read any ticket by id), A11 (technician sees own escalated tickets).
 
-TODO paragraph: what made a requirement testable for us; one example of a vague first version and its final testable form.
+We tried to make every requirement clear and testable. Instead of using general expressions, we defined specific conditions, limits and expected results. For example, instead of simply saying that users can reopen a ticket within a certain period, we defined a seven-day window and a maximum of two reopens. This made it easier to write tests and check whether the system behaved as expected.
 
 ## 3. Change management
 
@@ -38,7 +38,7 @@ TODO paragraph: what made a requirement testable for us; one example of a vague 
 - Every CR has requester, reason, affected requirements, impact, decision and status (`docs/change-log.md`); impact analyses in `docs/change-requests/` (CR-2 by Esra, CR-3 questions).
 - CR-2 changed an implemented rule (A5 superseded); the existing tests were listed before the change (CR-2 impact, section 5).
 
-TODO paragraph: how a change request flowed (client → change log → impact → SRS version → cards → traceability); what we learned from rejecting CR-3 and CR-5 instead of building them.
+When a change was requested, we first recorded it in the change log and analysed its impact on the existing requirements and implementation. After approval, we updated the SRS, Jira cards and traceability matrix as needed. We did not accept every change because some changes were outside the project scope or would require additional work. Rejecting CR-3 and CR-5 showed us the importance of controlling the project scope instead of trying to implement every new idea.
 
 ## 4. Specifications and acceptance tests
 
@@ -46,7 +46,7 @@ TODO paragraph: how a change request flowed (client → change log → impact �
 - All three automated over real HTTP: `Scenario1AcceptanceTest` (HD-141), `Scenario2AcceptanceTest` (HD-144, mine – 4 tests incl. the window boundary on the last second), `Scenario3AcceptanceTest` (HD-161, HD-152). Overview: `docs/acceptance-tests.md`.
 - Specifications updated when the rules changed: AC3.6 after CR-2 (HD-158), AC3.2 with the 5-minute job (HD-165), scenario 1 step 6 after T9 was cut.
 
-TODO paragraph: why acceptance tests were written after the features (and why a failure there counts as a defect).
+We wrote the acceptance tests after implementing the features because we wanted to check how the complete system worked in real scenarios. These tests were based on the acceptance criteria and used real HTTP requests. Unlike unit tests, they checked how different parts of the system worked together. If the system did not meet an agreed acceptance criterion, we treated it as a defect.
 
 ## 5. UML
 
@@ -59,7 +59,7 @@ TODO paragraph: why acceptance tests were written after the features (and why a 
 
 - Every change after the baseline is in `docs/uml/CHANGES.md` with the card that caused it; the diagrams follow the code, not the other way round (e.g. planned fields removed when CR-2 was built differently).
 
-TODO paragraph: one place where drawing the diagram found a gap (e.g. terminal states, who triggers T9, the check order in the reopen sequence).
+The UML diagrams helped us understand the system and identify details that needed more attention. For example, the reopen sequence diagram helped us clarify the order of the checks and the expected HTTP responses. We also updated the diagrams when the implementation changed. This was important because we wanted the diagrams to represent the actual system rather than an outdated design.
 
 ## 6. Traceability
 
@@ -69,7 +69,7 @@ TODO paragraph: one place where drawing the diagram found a gap (e.g. terminal s
 - Process rule D24: only I edit the summary line; everyone edits only their own rows (three merge conflicts on 22 Dec before the rule).
 - Counts are recounted from the status column of the rows, not shifted by hand (lesson from HD-151, where an old summary had missed three updates).
 
-TODO paragraph: how the matrix was used during the project (finding gaps such as SR-19 start, SR-7, SR-20 version) rather than filled in at the end.
+We used the traceability matrix throughout the project, not only at the end. It helped us connect requirements with Jira cards, tests, commits and pull requests. It also helped us identify missing parts, such as the start operation in SR-19 and the version check in SR-20. After experiencing merge conflicts, we decided that each team member should update only their own rows. I was responsible for updating the summary based on the actual status of the requirements.
 
 ## 7. My non-functional requirement: NFR-3 usability
 
@@ -78,7 +78,7 @@ TODO paragraph: how the matrix was used during the project (finding gaps such as
 - Two earlier attempts that day did not follow the protocol and are written down as not used; the valid session was the participants' third use (learning effect) – stated as a limitation.
 - Findings for later: description and title help texts, English UI.
 
-TODO paragraph: in my own words – what went wrong in the first two attempts, why we wrote them down, and why the result still holds (the SRS rule does not require a first use).
+We tested five participants face to face, one at a time, using a written task card and a stopwatch. All five participants created a ticket without help in less than 120 seconds, and the average SUS score was 94. In the first two attempts, the tasks were performed one after another, the completion times were not recorded properly, and in the second attempt, the SUS questionnaire was completed as a group. We documented these attempts because we wanted our results to be transparent. Although our original test plan required first-time users, the SRS did not include this condition. Therefore, the result meets NFR-3, but we reported the learning effect as a limitation.
 
 ## 8. My TDD and domain work (short)
 
@@ -93,11 +93,11 @@ TODO paragraph: in my own words – what went wrong in the first two attempts, w
 | HD-157 | CR-2 | pair with Esra (I drove prep – Green 2) |
 | HD-171 | SR-2 | guard tests for every required field – written by me without AI code |
 
-TODO paragraph: one cycle I can explain step by step at the defence (Red output, Green line, why).
+One important example from my work was HD-155. I initially planned to write a guard test for the start operation, but the test failed because the system did not check whether the technician was the assigned technician. This revealed a defect in the existing implementation, which was recorded as DEF-8. The expected behaviour was to prevent an unauthorized technician from starting the ticket. This example showed me that even an already implemented feature can miss a check that the requirement asks for.
 
 ## 9. AI use in my part
 
-TODO (in my own words, honestly, like Aleyna's section 7): which parts the assistant wrote (scripts for docs, many tests and Green changes as terminal commands, review wording), what I ran and checked myself, where it was wrong (e.g. SR-13 overstated in my meeting prep), and that from 26 Dec I wrote the SR-2 tests myself. All uses are logged in `docs/ai-usage.md`.
+I used AI extensively during the project, especially for writing tests, implementation code, documentation scripts and review documents. For HD-55, HD-105, HD-113, HD-116, HD-119, HD-123, HD-127, HD-131, HD-155 and HD-157, AI generated tests and Green implementation code, mostly as terminal commands. I ran these commands myself, checked the test results, verified that the RED tests failed because of the expected assertions, and made the commits myself. AI also made mistakes; for example, during meeting preparation, it incorrectly suggested that SR-13 required history records for start and assign operations, although SR-13 only concerns reopening, and Aleyna noticed this mistake, so D32 was narrowed. From 26 December, I started writing my own test code, and I wrote the SR-2 guard tests in HD-171 without AI-generated code. I also used AI to help organise and write the English paragraphs in my final report.
 
 ## 10. Evidence index
 
