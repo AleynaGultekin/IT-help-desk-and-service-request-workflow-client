@@ -59,6 +59,7 @@ The log should end with `Started HelpdeskApplication`. Stop it with `Ctrl+C`.
 
 > **Windows (PowerShell):** set at least the three demo passwords first, then start the app:
 > `$env:DEMO_REQUESTER_PASSWORD="change-me"; $env:DEMO_TECHNICIAN_PASSWORD="change-me"; $env:DEMO_MANAGER_PASSWORD="change-me"; .\mvnw.cmd spring-boot:run`
+>
 > The database settings in `application.properties` default to the values in `.env.example`. If you changed them (e.g. port 5433), set them too, e.g. `$env:DB_URL="jdbc:postgresql://localhost:5433/helpdesk"`.
 
 ### 3. Try the API with the demo users
@@ -127,3 +128,7 @@ The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) a
 | Testing and quality | [`tdd/`](docs/tdd/) (one record per TDD card), [`coverage.md`](docs/coverage.md) (JaCoCo rule), [`defect-log.md`](docs/defect-log.md) |
 | Process | [`working-agreement.md`](docs/working-agreement.md), [`kanban-policies.md`](docs/kanban-policies.md), [`flow-metrics.md`](docs/flow-metrics.md), [`evidence/`](docs/evidence/) (board and chart screenshots), [`meetings/`](docs/meetings/), [`pairing-log.md`](docs/pairing-log.md), [`risks.md`](docs/risks.md), [`ai-usage.md`](docs/ai-usage.md) |
 | Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1), [`deploy.md`](docs/deploy.md) – run a released image from GHCR, rollback |
+
+## License
+
+No license chosen – course project (Group 9, agreed on 27 Dec 2026). The repository is public so that the instructor can read it; no right to reuse the code is granted. The third-party dependencies and their licenses (Apache-2.0, MIT, BSD, EPL-2.0 / LGPL-2.1, EDL and others) are listed in `docs/third-party-licenses.txt`.
