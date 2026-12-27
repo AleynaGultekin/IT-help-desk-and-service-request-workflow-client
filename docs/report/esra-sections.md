@@ -33,7 +33,7 @@ Every statement links to its evidence in the repository. The evidence index for 
 
 **Release notes** list what is new by capability (C1 – C6) with the PRs, the known limitations and the release checks. v0.2's limitations L1 – L9 were updated after the release when cards resolved them (HD-153), but a defect found after the tag was not added to the old notes – it goes into the defect log and the next notes (DEF-8, SR-19).
 
-**Deploy and rollback** – `docs/deploy.md` (HD-143): deploy a version with `APP_VERSION=<tag or SHA>` and `docker-compose.deploy.yml`; roll back by starting the previous version on the same database; back up with `pg_dump`; schema changes must be expand / contract so that the previous version still runs.
+**Deploy and rollback** – `docs/deploy.md` (HD-143): deploy a version with `APP_VERSION=<tag or SHA>` and `docker-compose.deploy.yml`; roll back by starting the previous version on the same database; back up with `pg_dump`; schema changes must be expand / contract so that the previous version still runs. Deployment is manual with `docs/deploy.md`: CI builds and publishes the image, but no pipeline step deploys it – a stated limitation.
 
 | Rehearsal | Path | Health UP | Result |
 |---|---|---|---|
