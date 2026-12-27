@@ -15,7 +15,7 @@ Every statement links to its evidence in the repository.
 
 **Quality gates**
 - **Branch protection on `main`:** changes only through a pull request with one approval, the `build` check green, branch up to date, conversations resolved, no bypass; merge commits only (working agreement; D22 since 24 Dec: the merge message is the PR title).
-- **Coverage:** JaCoCo fails the build below 80 % line coverage in `ticket.domain` and `ticket.service` (HD-96, `docs/coverage.md`); measured on 26 Dec at `c1771bc`: domain 99.6 % (247/248 lines), service 100 % (90/90) – NFR-10 met (HD-176).
+- **Coverage:** JaCoCo fails the build below 80 % line coverage in `ticket.domain` and `ticket.service` (HD-96, `docs/coverage.md`); measured on 26 Dec at `c1771bc`: domain 99.6 % (247/248 lines), service 100 % (90/90) – NFR-10 met (HD-176). No code changed between `c1771bc` and the v1.0 tag `66597a9` (`git diff c1771bc v1.0 -- src pom.xml` is empty), so the measurement holds for v1.0.
 - **Definition of Done (D34, 24 Dec):** run `./mvnw verify` without the local `DEMO_*` variables before opening a PR – a lesson from DEF-6, where a test passed only on a machine that had them set.
 
 **What the pipeline caught or prevented**
@@ -33,7 +33,7 @@ Every statement links to its evidence in the repository.
 
 **Release notes** list what is new by capability (C1 – C6) with the PRs, the known limitations and the release checks. v0.2's limitations L1 – L9 were updated after the release when cards resolved them (HD-153), but a defect found after the tag was not added to the old notes – it goes into the defect log and the next notes (DEF-8, SR-19).
 
-**Deploy and rollback** – `docs/deploy.md` (HD-143): deploy a version with `APP_VERSION=<tag or SHA>` and `docker-compose.deploy.yml`; roll back by starting the previous version on the same database; backup with `pg_dump`; schema changes must be expand / contract so that the previous version still runs.
+**Deploy and rollback** – `docs/deploy.md` (HD-143): deploy a version with `APP_VERSION=<tag or SHA>` and `docker-compose.deploy.yml`; roll back by starting the previous version on the same database; back up with `pg_dump`; schema changes must be expand / contract so that the previous version still runs.
 
 | Rehearsal | Path | Health UP | Result |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Record: `docs/releases/rollback-rehearsal-2026-12-26.md`. **Not rehearsed:** a r
 
 - Own runs: 12 s (v0.2 release check), 11 / 12 s (dry run), 19 / 22 / 14 s (rollback rehearsal) – all warm starts with images already pulled.
 - **Fresh-clone rehearsal of the README (HD-156):** health UP after 11 s, and two traps found and documented: shell variables override `.env` for Docker Compose, and a local PostgreSQL can block port 5432.
-- **Independent check (HD-174, #143):** the install test with an outside tester (T1, not in Group 9, had never seen the repository; observer Sinem; protocol `docs/install-test/install-test-protocol.md`) judges NFR-4 on the warm start after `docker compose down` (M1b); the cold start with the image build (M1a) is information only (Aleyna's review of #130). Result on 26 Dec: **M1b 8 s – met**; M1a ≤ 173 s (upper bound, image build 139.3 s); README only, 0 hints; findings F1 (timing commands from the observer), F2 (the first start builds the image), F3 (Docker Desktop not started yet, about 40 s). Limitation: one tester, on team member Aleyna's laptop (fresh clone, new image and database volume).
+- **Independent check (HD-174, #143):** the install test with an outside tester (T1, not in Group 9, had never seen the repository; observer Sinem; protocol `docs/install-test/install-test-protocol.md`) judges NFR-4 on the warm start after `docker compose down` (M1b); the cold start with the image build (M1a) is information only (Aleyna's review of #130). Result on 26 Dec: **M1b 8 s – met**; M1a ≤ 173 s (upper bound, image build 139.3 s); README only, 0 hints; findings F1 (timing commands from the observer), F2 (the first start builds the image), F3 (Docker Desktop not started yet, about 40 s). Limitation: one tester, on team member Aleyna's laptop (fresh clone, new image and database volume). Judging NFR-4 on the warm start was a team decision (Aleyna's review of #130, protocol HD-164); the cold start with the first image build (≤ 173 s) would not meet the 60 s limit.
 
 ## 4. Defect log and what we learned
 
@@ -106,3 +106,7 @@ Four defects were fixed before their PR was merged (DEF-3, 4, 6, 9). At the time
 **Design choice and its cost:** deriving the escalation flag, the paused time and the latest escalation from the history keeps one source of truth and avoids migrations under time pressure. The cost: every status change must write an entry – DEF-9 showed what happens when one does not, and `start` and ordinary assignment are still not recorded (D32 amended, known limitation).
 
 **TDD evidence:** records for every cycle in `docs/tdd/` – HD-56, HD-79, HD-91, HD-106, HD-107, HD-112, HD-115, HD-124, HD-126, HD-128, HD-132, HD-138, HD-149, HD-152, HD-157 (pair). Each Red failed on an assertion, captured on its RED commit.
+
+## 6. AI use in my part
+
+I used AI (Claude) throughout the project, most of all in the TDD cycles: it planned the steps, wrote the skeletons and the Red test templates with blanks, explained failing tests, suggested alternative solutions and placed the code in the files with perl commands. I chose the test values, mostly wrote the Green code from its hints, ran every command and checked that each Red test failed on its assertion; some tests – the scenario 3 acceptance tests and some guard tests – were written by the AI. Most of my infrastructure and documentation also started as AI drafts: the Dockerfile, the CI and JaCoCo configuration, the NFR-1 seed script, the release notes, the defect log structure and this report. I ran the measurements, the releases and the rollback rehearsal myself and checked every number against the outputs. The AI also made mistakes that I had to catch: a card text assumed the wrong behaviour of the DEMO_* variables (HD-156), the first draft of this report had a typo and a claim I could not verify (HD-169), and the v1.0 notes gave a wrong date (HD-181). Looking back, the AI did a large part of the writing, so my share in TDD lies mainly in the decisions, the test values, the Green code and the checking rather than in the test code itself. Every use is recorded in `docs/ai-usage.md`.

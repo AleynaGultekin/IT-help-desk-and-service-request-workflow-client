@@ -34,7 +34,7 @@ The application does **not** start without the three `DEMO_*` passwords (they ha
 > **Login fails with the password from `.env`, or a port setting is ignored?** For Docker Compose, variables already exported in your shell take priority over `.env` (e.g. after `set -a; source .env` for path 2b and a later change of `.env`). Open a new terminal (or `unset` the variables) and run `docker compose up -d --force-recreate`.
 
 > **Port 5432 already in use?** If you have a local PostgreSQL installed, set `DB_PORT=5433` in your `.env`. With path 2a the app talks to the database inside Docker (`db:5432`), so `DB_PORT` only changes the port on your machine. With path 2b the app runs on your machine and uses `DB_URL`, which takes the new port from `.env` (after `set -a; source .env`; on Windows set `DB_URL` as shown in 2b).
->
+
 > **Port 8080 already in use?** Set `APP_PORT=8081` in your `.env` and use that port in the commands below.
 
 ### 2a. Run everything with Docker (quickest)
@@ -127,3 +127,7 @@ The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) a
 | Testing and quality | [`tdd/`](docs/tdd/) (one record per TDD card), [`coverage.md`](docs/coverage.md) (JaCoCo rule), [`defect-log.md`](docs/defect-log.md) |
 | Process | [`working-agreement.md`](docs/working-agreement.md), [`kanban-policies.md`](docs/kanban-policies.md), [`flow-metrics.md`](docs/flow-metrics.md), [`evidence/`](docs/evidence/) (board and chart screenshots), [`meetings/`](docs/meetings/), [`pairing-log.md`](docs/pairing-log.md), [`risks.md`](docs/risks.md), [`ai-usage.md`](docs/ai-usage.md) |
 | Releases | [`releases/`](docs/releases/) – release notes and verification (v0.1), [`deploy.md`](docs/deploy.md) – run a released image from GHCR, rollback |
+
+## License
+
+No license chosen – course project (Group 9, agreed on 27 Dec 2026). The repository is public so that the instructor can read it; no right to reuse the code is granted. The third-party dependencies and their licenses (Apache-2.0, MIT, BSD, EPL-2.0 / LGPL-2.1, EDL and others) are listed in `docs/third-party-licenses.txt`.
