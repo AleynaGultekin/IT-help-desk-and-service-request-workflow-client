@@ -20,6 +20,7 @@ Every deliverable the assignment asks for, with the file that proves it. Release
 | NFR-3 usability test | `docs/usability/NFR-3-usability-test.md` |
 | NFR-4 independent install test | `docs/install-test/install-test-protocol.md` |
 | Coverage (JaCoCo 80 % gate) | `docs/coverage.md` |
+| Licenses – third-party dependencies and the project's own license | `docs/third-party-licenses.txt`, `README.md` (section "License") |
 | CI and quality gates – `mvn -B verify` on every push and PR (incl. the JaCoCo 80 % gate), image to GHCR for main and `v*` tags | `.github/workflows/ci.yml` |
 | Fault injection | `docs/fault-injection.md` |
 | Defect log | `docs/defect-log.md` |

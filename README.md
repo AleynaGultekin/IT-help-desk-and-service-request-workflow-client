@@ -111,11 +111,10 @@ The full rules are in [`docs/working-agreement.md`](docs/working-agreement.md) a
 - **Branch:** `HD-<n>-short-name`, e.g. `HD-91-medium-low-deadlines`.
 - **Commits:** `HD-<n>: <what changed>`. TDD cycles use separate commits: `HD-<n>: RED – …`, `HD-<n>: GREEN – …`, `HD-<n>: REFACTOR – …`. A Red must fail on an assertion, not on a compile error. Record each cycle in `docs/tdd/HD-<n>.md`.
 - **Pull request:** fill in the template (`.github/pull_request_template.md`): Jira key, TDD box, test notes. Log any AI use in `docs/ai-usage.md`.
-- **Merge:** `main` is protected – 1 approval, green CI, branch up to date, all conversations resolved. Use a merge commit whose title starts with the card key and contains the PR number (D4):
+- **Merge:** `main` is protected – 1 approval, green CI, branch up to date, all conversations resolved. Merge commits only (squash and rebase merging are off). GitHub writes the merge title from the PR title and adds the PR number (D22, D4 v1.2), so start the PR title with the card key:
   ```bash
-  gh pr merge <PR> --merge --delete-branch --subject "HD-<n>: Merge pull request #<PR> – <title>"
+  gh pr merge <PR> --merge --delete-branch
   ```
-  Type the PR number yourself – do not leave a placeholder.
 
 ## Project documents
 
