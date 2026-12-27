@@ -7,6 +7,7 @@ Every deliverable the assignment asks for, with the file that proves it. Release
 | Proposal | `docs/proposal.md` |
 | Quick start (setup, run, tests) | `README.md` |
 | Elicitation – interview, document analysis, reviews, written answers | `docs/elicitation/` |
+| Final client acceptance of v1.0 (week 6) – accepted as the delivered MVP | `docs/elicitation/v1.0-acceptance-raw.md`, `docs/evidence/2026-12-27-v1.0-acceptance-whatsapp-1.png` |
 | SRS – user, system and non-functional requirements | `docs/SRS.md` |
 | Change requests (CR-1 – CR-6) and impact analyses | `docs/change-log.md`, `docs/change-requests/` |
 | Specifications and acceptance criteria | `docs/specifications.md` |
