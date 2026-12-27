@@ -63,7 +63,7 @@ The UML diagrams helped us understand the system and identify details that neede
 ## 6. Traceability
 
 - Matrix: UR → SR → Jira card → test → commit → PR → status (`docs/traceability.md`).
-- **Final status (27 Dec):** system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 6 ✅ / 2 🟡 / 1 ⏳ / 1 removed of 10 (9 active, NFR-6 removed) (NFR-3 and NFR-4 met on 26 Dec, NFR-10 with HD-176).
+- **Final status (27 Dec):** system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 6 ✅ / 2 🟡 / 1 ⏳ / 1 removed (NFR-6) of 10, 9 active; NFR-3 and NFR-4 met on 26 Dec, NFR-10 with HD-176.
 - The 🟡 rows and why: SR-8 – the domain rules and the HTTP mapping (403 / 409 / 400 as ProblemDetail, HD-121, HD-137) are done; the parameterised test over every cell of the decision table (NFR-2) is still open. SR-12 – the dashboard for the manager (all tickets) and the technician (own tickets) is done (HD-128, HD-132); the first-response deadline is not shown yet. SR-14 – a ticket without a priority uses Medium (HD-126, HD-127); recalculation after a priority change needs no code because deadlines are calculated (HD-122), but it has no test of its own yet. SR-23 – partial in v1.0 (D30): the reason and the latest escalation time are done (HD-152); the reassignment suggestion is a known limitation.
 - Process rule D24: only I edit the summary line; everyone edits only their own rows (three merge conflicts on 22 Dec before the rule).
 - Counts are recounted from the status column of the rows, not shifted by hand (lesson from HD-151, where an old summary had missed three updates).
