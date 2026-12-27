@@ -29,7 +29,7 @@ Every statement links to its evidence in the repository.
 |---|---|---|---|---|
 | v0.1 | 11 Dec 2026 | `v0.1` → `af63b82` | local build (`helpdesk:0.1`) | health UP, repeated independently by Sinem (`docs/releases/v0.1.md`) |
 | v0.2 | 22 Dec 2026 | `v0.2` → `7b74751` | `ghcr.io/…/helpdesk:v0.2` from CI run 51000113976 | deployed by version (`APP_VERSION=v0.2`, `docker-compose.deploy.yml`), health UP after 12 s, acceptance scenario 1 with curl (`docs/releases/v0.2.md`) |
-| v1.0 | 28 Dec 2026 | planned | from CI | release notes `docs/releases/v1.0.md` |
+| v1.0 | 27 Dec 2026 | `v1.0` → `66597a9` | `ghcr.io/…/helpdesk:v1.0` from CI run 52086729733 | upgraded from v0.2 on the same database (`APP_VERSION=v1.0`), health UP after 13 s, Flyway 1 – 4 unchanged, acceptance scenario 1 with curl using the returned versions (`docs/releases/v1.0.md`) |
 
 **Release notes** list what is new by capability (C1 – C6) with the PRs, the known limitations and the release checks. v0.2's limitations L1 – L9 were updated after the release when cards resolved them (HD-153), but a defect found after the tag was not added to the old notes – it goes into the defect log and the next notes (DEF-8, SR-19).
 
