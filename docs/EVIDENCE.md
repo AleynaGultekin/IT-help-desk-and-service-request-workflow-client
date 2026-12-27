@@ -1,6 +1,6 @@
 # Evidence index – Group 9, IT Help Desk (Kanban)
 
-Every deliverable the assignment asks for, with the file that proves it. Release under assessment: **v1.0** – tag `v1.0` → commit `________` (filled in after the tag on 28 Dec 2026).
+Every deliverable the assignment asks for, with the file that proves it. Release under assessment: **v1.0** – tag `v1.0` → commit `66597a9` (tagged 27 Dec 2026; CI run 52086729733: build and image green; image `ghcr.io/aleynagultekin/helpdesk:v1.0`). Release notes: `docs/releases/v1.0.md`. Documents added after the tag (Week 4 flow metrics, report cells) are read from the latest `main`.
 
 | Deliverable | Evidence |
 |---|---|
