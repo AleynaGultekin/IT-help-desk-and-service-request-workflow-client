@@ -16,7 +16,8 @@ We used both interviews and document analysis because we wanted to understand th
 ## 2. The SRS
 
 - Structure: introduction, scope and out of scope, stakeholders (goal, conflict, decision authority), glossary, 8 user requirements (UR-1 – UR-8), 26 system requirements (SR-1 – SR-26), 10 NFRs, assumptions A1 – A11, feasibility, change history. Evidence: `docs/SRS.md`.
-- Versions: v0 (3 Dec) → reviews → **baseline 1.0 (10 Dec)** → 1.1.x through the change log → **1.1.9 (24 Dec)** → **1.2 (26 Dec, release v1.0)**.
+- Versions: v0 (3 Dec) → reviews → **baseline 1.0 (10 Dec)** → 1.1.x through the change log → **1.1.9 (24 Dec)** → **1.2 (26 Dec, for release v1.0 on 27 Dec)**.
+- **Final client acceptance (27 Dec):** the client role-player accepted v1.0 as the delivered MVP within the agreed scope and its known limitations; her priorities for a next version are the first-response deadline on the dashboard (SR-12), then manager dashboard performance (NFR-1), then reassignment suggestions for Critical tickets (SR-23) – answer verbatim in `docs/elicitation/v1.0-acceptance-raw.md`.
 - Testable wording: boundaries in the text (e.g. "strictly after", "not later than 7 days", 19 vs 20 characters), HTTP codes per rule (SR-8: 403 / 409 / 400), time from the configured `Clock`.
 - Decisions recorded as assumptions or notes, not hidden: SR-4 "403 rather than 404 by design", D33 (technicians read any ticket by id), A11 (technician sees own escalated tickets).
 
@@ -62,7 +63,7 @@ The UML diagrams helped us understand the system and identify details that neede
 ## 6. Traceability
 
 - Matrix: UR → SR → Jira card → test → commit → PR → status (`docs/traceability.md`).
-- **Final status (27 Dec):** system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 6 ✅ / 2 🟡 / 1 ⏳ / 1 removed (NFR-3 and NFR-4 met on 26 Dec, NFR-10 with HD-176).
+- **Final status (27 Dec):** system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 6 ✅ / 2 🟡 / 1 ⏳ / 1 removed of 10 (9 active, NFR-6 removed) (NFR-3 and NFR-4 met on 26 Dec, NFR-10 with HD-176).
 - The 🟡 rows and why: SR-8 – the domain rules and the HTTP mapping (403 / 409 / 400 as ProblemDetail, HD-121, HD-137) are done; the parameterised test over every cell of the decision table (NFR-2) is still open. SR-12 – the dashboard for the manager (all tickets) and the technician (own tickets) is done (HD-128, HD-132); the first-response deadline is not shown yet. SR-14 – a ticket without a priority uses Medium (HD-126, HD-127); recalculation after a priority change needs no code because deadlines are calculated (HD-122), but it has no test of its own yet. SR-23 – partial in v1.0 (D30): the reason and the latest escalation time are done (HD-152); the reassignment suggestion is a known limitation.
 - Process rule D24: only I edit the summary line; everyone edits only their own rows (three merge conflicts on 22 Dec before the rule).
 - Counts are recounted from the status column of the rows, not shifted by hand (lesson from HD-151, where an old summary had missed three updates).
