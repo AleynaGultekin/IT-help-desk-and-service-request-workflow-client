@@ -27,7 +27,7 @@ We chose Kanban because it was the method allowed for a three-person team, and b
 
 - Sources: JQL `status CHANGED TO Done DURING (…)`, Jira Cycle Time report, screenshots in `docs/evidence/`. Definitions in `docs/flow-metrics.md`.
 - Weeks are calendar weeks (Monday – Sunday); the project started with the kick-off on 3 Dec, inside week 1. Cycle time = calendar time from entering In Progress to entering Done (`docs/kanban-policies.md`).
-- Work item age (oldest unfinished card at the end of the week, from the board): week 1 none, week 2 HD-72 (< 1 day), week 3 HD-128 (Done the same evening), week 4 none open.
+- Work item age (oldest unfinished card at the time of the weekly measurement, from the board – not at the end of the week): week 1 none, week 2 HD-72 (< 1 day, 11 Dec evening), week 3 HD-128 (21 Dec 20:10; Done the same evening), week 4 none open (27 Dec 12:33).
 - Reading: throughput depends on card size – Week 1 was setup cards, Weeks 2–3 mixed TDD cards (1–2 days) with small document cards; so throughput is used as a range, not a fixed rate.
 - Forecast (17 Dec): ≈ 40 card-sized items left; at 20–25 cards / week it fits with no buffer, at the TDD-card pace (8–12 / week) it takes 3–5 weeks. Update 21 Dec: ≈ 21 items, inflow ≈ outflow.
 - What the forecast changed: CR-3 rejected (17 Dec, decided in the team chat); SR-17 / SR-18 deferred (CR-6), NFR-6 removed (CR-4), confirm transition cut, scope freeze from 24 Dec (D25–D29).
@@ -36,7 +36,7 @@ For us, the metrics were less a performance score than a tool that supported dec
 
 The forecast of 17 Dec showed that about 40 card-sized items were left. This amount could fit into the remaining time only at our best throughput; at the pace of the TDD cards it could need three to five weeks. The forecast contributed to CR-3 being treated as the first candidate for a scope cut, and it was rejected the same day. Later, scope decisions were made on SR-17, SR-18, NFR-6 and the confirm transition, and from 24 Dec the scope was frozen. It should be noted, however, that these decisions were based not only on the throughput data but also on the project priorities and the time left.
 
-The update of 21 Dec showed that about as many cards were added as were finished (48 created by the evening of 21 Dec, 48 finished in week 3). Cycle time mostly stayed under one day, and the WIP at the end of each week was between 0 and 1. The main reason was that we kept cards small and finished the current work before starting new work.
+The update of 21 Dec showed that about as many cards were added as were finished (48 created by 20:57 on 21 Dec – 49 with HD-134, created later that evening – and 48 finished in week 3). Cycle time mostly stayed under one day, and the WIP at the end of each week was between 0 and 1. The main reason was that we kept cards small and finished the current work before starting new work.
 
 One important lesson from this experience is that coding cards and documentation cards should be measured separately from the start. This distinction would have helped us judge the completion times of different kinds of work more accurately and make more reliable forecasts in the future.
 
