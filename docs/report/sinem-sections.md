@@ -16,7 +16,7 @@ We used both interviews and document analysis because we wanted to understand th
 ## 2. The SRS
 
 - Structure: introduction, scope and out of scope, stakeholders (goal, conflict, decision authority), glossary, 8 user requirements (UR-1 – UR-8), 26 system requirements (SR-1 – SR-26), 10 NFRs, assumptions A1 – A11, feasibility, change history. Evidence: `docs/SRS.md`.
-- Versions: v0 (3 Dec) → reviews → **baseline 1.0 (10 Dec)** → 1.1.x through the change log → **1.1.9 (24 Dec)**; final version row on 28 Dec.
+- Versions: v0 (3 Dec) → reviews → **baseline 1.0 (10 Dec)** → 1.1.x through the change log → **1.1.9 (24 Dec)** → **1.2 (26 Dec, release v1.0)**.
 - Testable wording: boundaries in the text (e.g. "strictly after", "not later than 7 days", 19 vs 20 characters), HTTP codes per rule (SR-8: 403 / 409 / 400), time from the configured `Clock`.
 - Decisions recorded as assumptions or notes, not hidden: SR-4 "403 rather than 404 by design", D33 (technicians read any ticket by id), A11 (technician sees own escalated tickets).
 
