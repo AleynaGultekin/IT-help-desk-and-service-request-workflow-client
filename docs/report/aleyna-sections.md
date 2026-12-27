@@ -4,8 +4,6 @@
 
 Every statement links to its evidence in the repository.
 
-> Week 4 numbers (the Week 4 row in section 2 and the I-1 / I-3 "after" cells in section 3) are added on 28 Dec.
-
 ## 1. Process: Kanban board, WIP limits and policies
 
 - Board (Jira, project HD): Backlog → Ready → In Progress → Review → Done. WIP limits: Ready 4, In Progress 3 (one per person), Review 2. Entry / exit rule per column. Evidence: `docs/kanban-policies.md`, `docs/working-agreement.md`.
@@ -24,7 +22,7 @@ We chose Kanban because it was the method allowed for a three-person team, and b
 | 1 | 1–7 Dec | 21 | same day (Jira ≈ 50 min) | 0 | 1 (tooling: CSV imported twice, 20/3) |
 | 2 | 8–14 Dec | 28 | < 1 day (≈ 2–14 h) | 1 | 1 (Review 5/2, 9 Dec) |
 | 3 | 15–21 Dec | 48 (Esra 18, Sinem 17, Aleyna 13) | mostly < 1 day (peak ≈ 37 h) | 1 | 3 (each 3/2 for minutes, 17 Dec) |
-| 4 | 22–28 Dec | TODO 28 Dec (17 by 24 Dec 11:20) | TODO | TODO | TODO |
+| 4 | 22–27 Dec (measured 27 Dec) | 44 (without HD-1 – HD-6 and HD-60, closed on 26 Dec) | < 1 day (≈ 0–13 h per completion day) | 0 | 6 (open PRs 3/2 – 4/2 for minutes, all before D21) |
 
 - Sources: JQL `status CHANGED TO Done DURING (…)`, Jira Cycle Time report, screenshots in `docs/evidence/`. Definitions in `docs/flow-metrics.md`.
 - Reading: throughput depends on card size – Week 1 was setup cards, Weeks 2–3 mixed TDD cards (1–2 days) with small document cards; so throughput is used as a range, not a fixed rate.
@@ -43,14 +41,14 @@ One important lesson from this experience is that coding cards and documentation
 
 | # | Problem (metric) | Action | Before | After | Kept? |
 |---|---|---|---|---|---|
-| I-1 | Review bottleneck: Review 5/2 on 9 Dec | First 30 min of each day for reviews; no card into a full Review (D8, 10 Dec) | Review 5/2 | Never above 3/2 again; three short 3/2 cases on 17 Dec, all from opening PRs | Yes, extended by D21 (24 Dec): no PR while Review is full. Week 4: TODO 28 Dec |
-| I-2 | Merge titles without the real PR number: 5 of 26 merges on 17 Dec | D15: title `HD-<n>: Merge pull request #<PR> – <title>` | 21 / 26 correct (81 %) | 20 / 20 (100 %, #77–#97); then 17 / 18 from 22 Dec (#105 slip, on my own card) | Replaced by I-3 |
-| I-3 | The #105 slip showed hand-typed titles stay error-prone | D22: repo default merge message "Pull request title" – GitHub adds the PR number; squash / rebase turned off again | hand-typed, 1 slip in 18 | #132, #133, #134 … correct without typing; TODO 28 Dec: full count | Yes (working agreement v1.2) |
+| I-1 | Review bottleneck: Review 5/2 on 9 Dec | First 30 min of each day for reviews; no card into a full Review (D8, 10 Dec) | Review 5/2 | 5/2 did not happen again; short cases from opening PRs: three times 3/2 on 17 Dec, five periods of 2–12 min on 22 Dec (peak 4/2) | Yes, extended by D21 (24 Dec): no PR while Review is full – no case after D21 (checked 27 Dec) |
+| I-2 | Merge titles without the real PR number: 5 of 26 merges on 17 Dec | D15: title `HD-<n>: Merge pull request #<PR> – <title>` | 21 / 26 correct (81 %) | 20 / 20 (100 %, #77–#97); then 28 / 29 from 22 Dec until the setting (#105 slip, on my own card) | Replaced by I-3 |
+| I-3 | The #105 slip showed hand-typed titles stay error-prone | D22: repo default merge message "Pull request title" – GitHub adds the PR number; squash / rebase turned off again | hand-typed: 28 / 29 correct (22 – 24 Dec) | 17 / 17 correct (#129 – #146), none typed by hand | Yes (working agreement v1.2) |
 
 - Evidence: `docs/flow-metrics.md` (Bottlenecks and improvements, I-2 check method), `docs/evidence/2026-12-24-merge-settings.png`, meeting notes 10, 17, 24 Dec.
-We treated each improvement as a small experiment: measure the problem, change one rule, measure again. **I-1** came from the board itself: on 9 Dec Review held five cards against a limit of two, so finished work waited and nobody pulled new work. The review slot (first 30 minutes of the day for reviews, no card into a full Review) removed the pile-up – Review never went above 3/2 again. But the three short violations on 17 Dec showed a gap: they came from opening PRs, not from moving cards, so on 24 Dec we extended the rule to "no new PR while Review is full" (D21).
+We treated each improvement as a small experiment: measure the problem, change one rule, measure again. **I-1** came from the board itself: on 9 Dec Review held five cards against a limit of two, so finished work waited and nobody pulled new work. The review slot (first 30 minutes of the day for reviews, no card into a full Review) removed the big pile-up – 5/2 never happened again. But short violations from opening PRs remained – three on 17 Dec and five on 22 Dec with a peak of 4/2, some of them on my own cards – which showed a gap: the rule covered moving cards, not opening PRs. So on 24 Dec we extended it to "no new PR while Review is full" (D21), and the open-PR check on 27 Dec found no violation after D21.
 
-**I-2 and I-3** taught us something different. Merge titles without the real PR number broke the link between a card and its merge. A written rule (D15) raised the share of correct titles from 81 % to 100 % – but on 22 Dec I broke it myself on my own card (#105), as the process owner. A rule that people must remember works only while everyone remembers it. So instead of a stricter rule we removed the manual step: since 24 Dec GitHub writes the merge title from the PR title and adds the number itself (D22), and every merge since then has been correct without anyone typing it.
+**I-2 and I-3** taught us something different. Merge titles without the real PR number broke the link between a card and its merge. A written rule (D15) raised the share of correct titles from 81 % to 100 % – but on 22 Dec I broke it myself on my own card (#105), as the process owner. A rule that people must remember works only while everyone remembers it. So instead of a stricter rule we removed the manual step: since 24 Dec GitHub writes the merge title from the PR title and adds the number itself (D22), and every merge since then has been correct – 17 titles written by GitHub, one (#131) still typed by hand.
 
 The lesson for us: an improvement needs a number before and after, and the most reliable fix is one that does not depend on people remembering it.
 
@@ -85,7 +83,7 @@ The risk register (`docs/risks.md`, R1 – R13) was reviewed on 3, 19 and 26 Dec
 |---|---|---|---|
 | R2 – not enough time, scope grows | 9 | Happened: the forecast showed the full list would not fit. Managed by cutting CR-3, SR-17 / SR-18, NFR-6 and the confirm transition, and by a scope freeze from 24 Dec (D25 – D29) | Mitigated (scope cut) |
 | R1 – TDD Red commits get lost | 6 | Squash and rebase merging were found enabled again on 24 Dec and turned off; no squash or rebase merge reached `main` | Mitigated |
-| R3 – cards pile up in Review | 6 | Happened on 9 Dec (5/2) and briefly on 17 Dec (3/2); handled by I-1 and its extension D21 | Open (Week 4 on 28 Dec) |
+| R3 – cards pile up in Review | 6 | Happened on 9 Dec (5/2), briefly on 17 Dec (3/2) and on 22 Dec (up to 4/2, from open PRs); handled by I-1 and its extension D21 | Mitigated – no case after D21 (checked 27 Dec) |
 | R7 – one member's individual evidence stays weak | 3 | Partly happened for me: several of my last-week TDD cards were written by the AI assistant (section 7); recorded honestly, templates only since 24 Dec | Occurred – recorded |
 | R13 – the instructor cannot open the repository or the board | 6 | New on 26 Dec; access is granted and checked on 28 Dec, with a Jira export as a backup | Open |
 
