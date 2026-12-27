@@ -8,7 +8,7 @@ Every statement links to its evidence in the repository.
 
 - Board (Jira, project HD): Backlog → Ready → In Progress → Review → Done. WIP limits: Ready 4, In Progress 3 (one per person), Review 2. Entry / exit rule per column. Evidence: `docs/kanban-policies.md`, `docs/working-agreement.md`.
 - Work item = story, bug or technical task, ≤ 3 days; bigger cards are split. Blocked rule (flag + comment, meeting if > 1 day). WIP violation rule (reason as comment, reviewed weekly).
-- Definition of Done: 6 items from 3 Dec; item 7 added on 24 Dec (D34: `verify` without `DEMO_*` before code / test / build PRs, after DEF-6).
+- Definition of Done (`docs/working-agreement.md`): acceptance criteria met, related tests pass, reviewed by another member, CI green, related docs updated, no open critical bug that blocks use – 6 items from 3 Dec; item 7 added on 24 Dec (D34: `verify` without `DEMO_*` before code / test / build PRs, after DEF-6).
 - Git rules tied to the board: one branch per card, `HD-<n>:` commits, PR + CI + 1 approval, merge commits only (TDD history kept), third member reviews paired work.
 - Meetings: kick-off 3 Dec; team meetings 10, 17 and 24 Dec (notes in `docs/meetings/`, rotating note taker, D11). Decisions numbered D1 – D37.
 - Policy changes were made in meetings and dated: working agreement v1.0 (3 Dec) → v1.1 (10 Dec) → v1.2 (24 Dec); kanban policies 1.0 → 1.1.
@@ -26,6 +26,8 @@ We chose Kanban because it was the method allowed for a three-person team, and b
 | 4 | 22–27 Dec (measured 27 Dec) | 44 (without HD-1 – HD-6 and HD-60, closed on 26 – 27 Dec) | < 1 day (≈ 0–13 h per completion day) | 0 | 6 (open PRs 3/2 – 4/2 for minutes, all before D21) |
 
 - Sources: JQL `status CHANGED TO Done DURING (…)`, Jira Cycle Time report, screenshots in `docs/evidence/`. Definitions in `docs/flow-metrics.md`.
+- Weeks are calendar weeks (Monday – Sunday); the project started with the kick-off on 3 Dec, inside week 1. Cycle time = calendar time from entering In Progress to entering Done (`docs/kanban-policies.md`).
+- Work item age (oldest unfinished card at the end of the week, from the board): week 1 none, week 2 HD-72 (< 1 day), week 3 HD-128 (Done the same evening), week 4 none open.
 - Reading: throughput depends on card size – Week 1 was setup cards, Weeks 2–3 mixed TDD cards (1–2 days) with small document cards; so throughput is used as a range, not a fixed rate.
 - Forecast (17 Dec): ≈ 40 card-sized items left; at 20–25 cards / week it fits with no buffer, at the TDD-card pace (8–12 / week) it takes 3–5 weeks. Update 21 Dec: ≈ 21 items, inflow ≈ outflow.
 - What the forecast changed: CR-3 rejected (17 Dec, decided in the team chat); SR-17 / SR-18 deferred (CR-6), NFR-6 removed (CR-4), confirm transition cut, scope freeze from 24 Dec (D25–D29).
@@ -34,7 +36,7 @@ For us, the metrics were less a performance score than a tool that supported dec
 
 The forecast of 17 Dec showed that about 40 card-sized items were left. This amount could fit into the remaining time only at our best throughput; at the pace of the TDD cards it could need three to five weeks. The forecast contributed to CR-3 being treated as the first candidate for a scope cut, and it was rejected the same day. Later, scope decisions were made on SR-17, SR-18, NFR-6 and the confirm transition, and from 24 Dec the scope was frozen. It should be noted, however, that these decisions were based not only on the throughput data but also on the project priorities and the time left.
 
-The update of 21 Dec showed that the numbers of finished and newly added cards were equal. Cycle time mostly stayed under one day, and the WIP at the end of each week was between 0 and 1. The main reason was that we kept cards small and finished the current work before starting new work.
+The update of 21 Dec showed that about as many cards were added as were finished (48 created by the evening of 21 Dec, 48 finished in week 3). Cycle time mostly stayed under one day, and the WIP at the end of each week was between 0 and 1. The main reason was that we kept cards small and finished the current work before starting new work.
 
 One important lesson from this experience is that coding cards and documentation cards should be measured separately from the start. This distinction would have helped us judge the completion times of different kinds of work more accurately and make more reliable forecasts in the future.
 
@@ -86,7 +88,7 @@ The risk register (`docs/risks.md`, R1 – R13) was reviewed on 3, 19 and 26 Dec
 |---|---|---|---|
 | R2 – not enough time, scope grows | 9 | Happened: the forecast showed the full list would not fit. Managed by cutting CR-3, SR-17 / SR-18, NFR-6 and the confirm transition, and by a scope freeze from 24 Dec (D25 – D29) | Mitigated (scope cut) |
 | R1 – TDD Red commits get lost | 6 | Squash and rebase merging were found enabled again on 24 Dec and turned off; no squash or rebase merge reached `main` | Mitigated |
-| R3 – cards pile up in Review | 6 | Happened on 9 Dec (5/2), briefly on 17 Dec (3/2) on 22 Dec (up to 4/2, from open PRs) and on 24 Dec (8 min, before D21); handled by I-1 and its extension D21 | Mitigated – no case after D21 (checked 27 Dec) |
+| R3 – cards pile up in Review | 6 | Happened on 9 Dec (5/2), briefly on 17 Dec (3/2), on 22 Dec (up to 4/2, from open PRs) and on 24 Dec (8 min, before D21); handled by I-1 and its extension D21 | Mitigated – no case after D21 (checked 27 Dec) |
 | R7 – one member's individual evidence stays weak | 3 | Partly happened for me: several of my last-week TDD cards were written by the AI assistant (section 7); recorded honestly, templates only since 24 Dec | Occurred – recorded |
 | R13 – the instructor cannot open the repository or the board | 6 | New on 26 Dec. The repository is public (checked 27 Dec); Jira is covered by the CSV export of all 153 cards and the board and report screenshots in `docs/evidence/` | Mitigated |
 
