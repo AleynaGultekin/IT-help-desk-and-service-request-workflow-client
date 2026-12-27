@@ -2,7 +2,7 @@
 
 **Author:** Esra Sepik (CI and infrastructure owner; domain: deadlines, overdue, escalation, dashboard) · **Card:** HD-169 · **Decision:** D36 (24 Dec 2026)
 
-Every statement links to its evidence in the repository.
+Every statement links to its evidence in the repository. The evidence index for the whole project is `docs/EVIDENCE.md`.
 
 ## 1. Continuous integration and quality gates
 
@@ -101,7 +101,7 @@ Four defects were fixed before their PR was merged (DEF-3, 4, 6, 9). At the time
 - The paused time is **derived from the status history** that `hold` / `resume` already write – no new fields, no migration. Holds before the latest reopen do not count; a reassignment from On Hold ends the pause (DEF-9).
 - The resolution deadline, the overdue check, the dashboard and the escalation all use the adjusted deadline. The first-response deadline cannot pause in practice: a ticket can be On Hold only after it was assigned.
 
-**Dashboard** – `DashboardService`, `GET /api/dashboard` (HD-128, HD-132, HD-138, HD-152): open, overdue and escalated tickets; the manager sees all, a technician only his own on the dashboard (SR-12) – reading a single ticket by id is still allowed for any technician (D33). Escalated items show the reason (missed deadline type) and the time of the latest escalation (D30). **Not built:** the reassignment suggestion for a Critical ticket escalated twice – SR-23 stays partial.
+**Dashboard** – `DashboardService`, `GET /api/dashboard` (HD-128, HD-132, HD-138, HD-152): open, overdue and escalated tickets; the manager sees all, a technician only their own on the dashboard (SR-12) – reading a single ticket by id is still allowed for any technician (D33). Escalated items show the reason (missed deadline type) and the time of the latest escalation (D30). **Not built:** the reassignment suggestion for a Critical ticket escalated twice – SR-23 stays partial.
 
 **Design choice and its cost:** deriving the escalation flag, the paused time and the latest escalation from the history keeps one source of truth and avoids migrations under time pressure. The cost: every status change must write an entry – DEF-9 showed what happens when one does not, and `start` and ordinary assignment are still not recorded (D32 amended, known limitation).
 
