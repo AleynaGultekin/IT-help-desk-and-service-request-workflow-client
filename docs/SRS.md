@@ -1,7 +1,7 @@
 # Software Requirements Specification – IT Help Desk
 
 **Group 9 – Topic 4: IT Help Desk and Service Request Workflow**\
-**Version:** 1.2 – release v1.0 (baseline 1.0 + CR-1, CR-2, CR-4, CR-6)\
+**Version:** 1.2.1 – release v1.0 (baseline 1.0 + CR-1, CR-2, CR-4, CR-6; 1.2.1: status fields only)\
 **Owner:** Sinem Tanrıver (requirements); sections 2–3 to be reviewed by the whole team\
 **Status:** Reviewed with the client role-player on 10 Dec 2026 (`docs/elicitation/requirements-review-1.md`, `docs/elicitation/requirements-review-2.md`). Baselined as v1.0 on 10 Dec 2026. From now on every change goes through the change log (`docs/change-log.md`).
 
@@ -103,8 +103,8 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Rationale | Requests must not get lost in e-mails (Q2, Q5). |
 | Priority | Must |
 | Dependency | – |
-| Status | Proposed |
-| Version | 0.1 |
+| Status | Baselined in SRS 1.0 (10 Dec); implemented and tested in v1.0 (SR-1, SR-2 ✅); accepted by the client with v1.0 (27 Dec) |
+| Version | 0.1 (statement unchanged since) |
 | Verification | Acceptance test: a ticket with all fields is created with status New; a ticket with a missing required field is rejected. |
 
 ### UR-2 Follow own tickets
@@ -116,8 +116,8 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Rationale | The client's first priority is "submit and follow requests"; requests are private. |
 | Priority | Must |
 | Dependency | UR-1 |
-| Status | Proposed |
-| Version | 0.1 |
+| Status | Baselined in SRS 1.0 (10 Dec); implemented as reading by id (SR-3, SR-4 ✅); the ticket list for a requester was removed by CR-4 (client confirmed 24 Dec); accepted by the client with v1.0 (27 Dec) |
+| Version | 0.1 (statement unchanged since) |
 | Verification | Test: requester A sees their tickets; requests for requester B's ticket return 403. |
 
 ### UR-3 Set priority
@@ -129,8 +129,8 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Rationale | Users tend to mark every problem as urgent (Q10). |
 | Priority | Must |
 | Dependency | UR-1 |
-| Status | Proposed |
-| Version | 0.1 |
+| Status | Baselined in SRS 1.0 (10 Dec); implemented in v1.0 (SR-5, SR-6 ✅; SR-14 🟡); accepted by the client with v1.0 (27 Dec) |
+| Version | 0.1 (statement unchanged since) |
 | Verification | Test: manager changes priority and the change is recorded in history; requester or technician gets 403. |
 
 ### UR-4 Assign a technician
@@ -142,8 +142,8 @@ Fields: **ID · Statement · Type · Source · Rationale · Priority · Dependen
 | Rationale | One person controls workload; unavailable technicians' tickets can be moved (Q16). |
 | Priority | Must |
 | Dependency | UR-1 |
-| Status | Proposed |
-| Version | 0.1 |
+| Status | Baselined in SRS 1.0 (10 Dec); implemented in v1.0 (SR-7, SR-19, SR-20 ✅; SR-8 🟡 – parameterised test open, NFR-2); accepted by the client with v1.0 (27 Dec) |
+| Version | 0.1 (statement unchanged since) |
 | Verification | Parameterised permission test over the transition table (SR-8). |
 
 ### UR-5 Reopen a resolved ticket
@@ -320,3 +320,4 @@ Answered on 17 Dec 2026: A7 (window from the latest resolution) and A10 (priorit
 | 1.1.8 | 2026-12-24 | CR-2 implemented (HD-157, TDD #9): A5 superseded; SR-15 – time On Hold does not count towards the resolution deadline, the first-response deadline cannot pause in practice (F-a); SR-11 – overdue uses the adjusted deadline | Sinem |
 | 1.1.9 | 2026-12-24 | Team meeting 24 Dec (`docs/meetings/2026-12-24-team.md`): SR-17 / SR-18 deferred (CR-6, D26); NFR-6 removed (CR-4, D27, client confirmed); NFR-1 deviation for the manager (CR-5 rejected, D28); T9 cut (D29); SR-23 partial until HD-152 (D30); SR-4 – technicians may read any ticket by id (D33); out-of-scope table updated | Sinem |
 | 1.2 | 2026-12-26 | Release v1.0: scope sentence – which changes the history records (D32); SR-23 – reason and latest escalation time done (HD-152); out of scope – no history for start and ordinary assignment; no new rule | Sinem |
+| 1.2.1 | 2026-12-27 | Status fields of UR-1 – UR-4 updated (baselined, implemented, accepted with v1.0); no requirement changed | Sinem |
