@@ -33,4 +33,4 @@ Every deliverable the assignment asks for, with the file that proves it. Release
 | Screenshots and raw evidence | `docs/evidence/` |
 | Final report (sections per member) | `docs/report/` |
 
-Status counts (26 Dec 2026, `docs/traceability.md`): system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 5 ✅ / 2 🟡 / 2 ⏳ / 1 removed.
+Status counts (27 Dec 2026, `docs/traceability.md`): system requirements 20 ✅ / 4 🟡 / 0 ⏳ / 2 deferred of 26; NFRs 6 ✅ / 2 🟡 / 1 ⏳ / 1 removed.
