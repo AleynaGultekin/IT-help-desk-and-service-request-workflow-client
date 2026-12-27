@@ -3,7 +3,7 @@
 `2026-12-27-jira-export.csv`: all cards of the Jira project HD (153 cards, HD-1 – HD-182), exported on 27 Dec 2026 from "Issues" with the JQL `project = HD ORDER BY key ASC`, "CSV (all fields)". It is the backup of the board for the evidence index (risk R13).
 
 - **Snapshot:** taken while HD-182 (this export) was still in progress; every other card is Done.
-- **Removed columns:** the six account-ID columns (project lead, assignee, reporter, creator, watchers ×2), because they identify people and add nothing to the evidence. The export has no e-mail addresses.
+- **Removed columns:** the six account-ID columns (project lead, assignee, reporter, creator, watchers ×2), because they identify people and add nothing to the evidence; the same account IDs inside the comment cells (each comment starts with "date;account id;text") were replaced with "[account id removed]". The export has no e-mail addresses.
 - **Language:** the Jira interface was Turkish, so column and status names are Turkish: Özet = Summary, Konu anahtarı = Issue key, Konu Türü = Issue type (Görev = Task, Hikaye = Story), Durum = Status (Tamam = Done, Devam Ediyor = In Progress), Atanan Kişi = Assignee, Oluşturulan = Created, Çözülme Tarihi = Resolved, Açıklama = Description, Etiketler = Labels.
 - **Missing numbers:**
   - HD-23 – HD-44: the backlog CSV was imported twice on 3 Dec; the duplicate set was deleted the same day (WIP violation 20/3 in `docs/flow-metrics.md`).

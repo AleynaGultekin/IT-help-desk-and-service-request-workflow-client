@@ -88,6 +88,6 @@ The risk register (`docs/risks.md`, R1 – R13) was reviewed on 3, 19 and 26 Dec
 | R1 – TDD Red commits get lost | 6 | Squash and rebase merging were found enabled again on 24 Dec and turned off; no squash or rebase merge reached `main` | Mitigated |
 | R3 – cards pile up in Review | 6 | Happened on 9 Dec (5/2), briefly on 17 Dec (3/2) on 22 Dec (up to 4/2, from open PRs) and on 24 Dec (8 min, before D21); handled by I-1 and its extension D21 | Mitigated – no case after D21 (checked 27 Dec) |
 | R7 – one member's individual evidence stays weak | 3 | Partly happened for me: several of my last-week TDD cards were written by the AI assistant (section 7); recorded honestly, templates only since 24 Dec | Occurred – recorded |
-| R13 – the instructor cannot open the repository or the board | 6 | New on 26 Dec. The repository is public (checked 27 Dec); Jira is covered by the CSV export of all 151 cards and the board and report screenshots in `docs/evidence/` | Mitigated |
+| R13 – the instructor cannot open the repository or the board | 6 | New on 26 Dec. The repository is public (checked 27 Dec); Jira is covered by the CSV export of all 153 cards and the board and report screenshots in `docs/evidence/` | Mitigated |
 
 The lesson: a risk register is useful only if it is reviewed when the project changes. R2 and R3 were caught early because the flow metrics showed them, while R1 came back silently through a repository setting and was found only by checking it.
