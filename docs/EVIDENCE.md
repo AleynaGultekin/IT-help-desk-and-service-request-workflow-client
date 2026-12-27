@@ -26,6 +26,7 @@ Every deliverable the assignment asks for, with the file that proves it. Release
 | Deploy and rollback | `docs/deploy.md` |
 | Rollback rehearsal | `docs/releases/rollback-rehearsal-2026-12-26.md` |
 | Kanban policies, working agreement | `docs/kanban-policies.md`, `docs/working-agreement.md` |
+| Jira board – all 153 cards with status, comments and links (CSV export 27 Dec 2026, account ids removed) | `docs/evidence/2026-12-27-jira-export.csv`, `docs/evidence/2026-12-27-jira-export.md` |
 | Flow metrics and forecast | `docs/flow-metrics.md` |
 | Meetings and decisions (D1 – D37) | `docs/meetings/` |
 | Risk register | `docs/risks.md` |
